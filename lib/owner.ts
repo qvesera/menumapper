@@ -59,7 +59,20 @@ const MESSAGES: Record<string, string> = {
   invalid_status: 'Unknown report status.',
   report_not_found: 'That report no longer exists.',
   menu_version_not_found: 'That menu version no longer exists.',
+  auth_required: 'Sign in first.',
+  invalid_name: 'Enter a name (2–80 characters).',
+  invalid_area: 'Area is too long (max 80 characters).',
+  invalid_cuisine: 'Cuisine is too long (max 40 characters).',
+  invalid_currency: 'Currency must be a 3-letter code.',
+  invalid_tax_rate: 'Tax rate must be between 0 and 50%.',
+  too_many_venues: 'You already own 10 venues — that is the cap.',
 };
+
+export interface CreatedVenue {
+  id: string;
+  slug: string;
+  name: string;
+}
 
 export function ownerErrorMessage(err: unknown): string {
   const raw = (err as { message?: string } | null)?.message ?? '';
@@ -75,6 +88,18 @@ async function rpc<T>(db: SupabaseClient, fn: string, args: Record<string, unkno
 }
 
 export const ownerApi = {
+  /** Any signed-in user can add a place; they become its owner. */
+  createVenue: (
+    db: SupabaseClient,
+    input: { name: string; area?: string; cuisine?: string; taxRatePercent?: number }
+  ) =>
+    rpc<CreatedVenue>(db, 'create_venue', {
+      p_name: input.name,
+      p_area: input.area ?? '',
+      p_cuisine: input.cuisine ?? '',
+      p_tax_rate_percent: input.taxRatePercent ?? 5,
+    }),
+
   stats: (db: SupabaseClient, venueId: string) =>
     rpc<OwnerStats>(db, 'owner_venue_stats', { p_venue_id: venueId }),
 

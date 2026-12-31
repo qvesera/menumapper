@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Search, MapPin, Clock } from 'lucide-react';
 import type { Venue } from '@/lib/repo';
+import { AddPlaceSheet } from '@/components/AddPlaceSheet';
 
 export function VenuesBrowser({ venues, signedIn }: { venues: Venue[]; signedIn: boolean }) {
   const [query, setQuery] = useState('');
@@ -54,6 +55,8 @@ export function VenuesBrowser({ venues, signedIn }: { venues: Venue[]; signedIn:
           </Link>
         </p>
       )}
+
+      <AddPlaceSheet signedIn={signedIn} />
 
       <div className="space-y-3">
         {filtered.length === 0 ? (

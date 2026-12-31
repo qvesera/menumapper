@@ -4,14 +4,15 @@ import { useMemo, useRef, useState } from 'react';
 import { UtensilsCrossed } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import {
-  createScanJob,
-  processScanJob,
+  createDishRequest,
   scanErrorMessage,
   uploadScanImages,
   validateScanFile,
   MAX_SCAN_IMAGES,
 } from '@/lib/scan/client';
+import { parseRupeesToMinor } from '@/lib/owner-utils';
 import { Sheet } from '@/components/sheet';
+import { cn } from '@/components/ui/utils';
 
 interface DinerMissingDishProps {
   venueId: string;
@@ -20,12 +21,16 @@ interface DinerMissingDishProps {
   onToast: (message: string) => void;
 }
 
-/** Diner side of the scan pipeline: report a missing dish with a note + photo.
- *  The request never changes the live menu; the owner reviews it. */
+/** Diner manually adds a dish that is missing from the menu. The request never
+ *  changes the live menu — the venue owner reviews it and can approve it into
+ *  their draft menu. */
 export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMissingDishProps) {
   const db = useMemo(() => createClient(), []);
   const fileRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [price, setPrice] = useState('');
+  const [dietary, setDietary] = useState<'veg' | 'nonveg'>('veg');
   const [note, setNote] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
@@ -44,31 +49,45 @@ export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMiss
     setFiles(next.slice(0, MAX_SCAN_IMAGES));
   };
 
-  const submit = async () => {
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!viewer) {
-      onToast('Sign in to request a missing dish');
+      onToast('Sign in to add a dish');
       return;
     }
     if (!online) {
       onToast('Offline — requests need a connection');
       return;
     }
-    if (!note.trim() && files.length === 0) {
-      onToast('Add a note or a photo');
+    const cleanName = name.trim();
+    if (!cleanName) {
+      onToast('Enter the dish name');
       return;
     }
+    let priceMinor: number | null = null;
+    if (price.trim()) {
+      priceMinor = parseRupeesToMinor(price);
+      if (priceMinor === null) {
+        onToast('That price looks wrong — use 320 or 320.50');
+        return;
+      }
+    }
+
     setBusy(true);
     try {
       const imagePaths = files.length > 0 ? await uploadScanImages(db, viewer.id, files) : [];
-      const jobId = await createScanJob(db, {
+      await createDishRequest(db, {
         venueId,
-        kind: 'diner_request',
-        imagePaths,
+        name: cleanName,
+        priceMinor,
+        dietary,
         note: note.trim(),
+        imagePaths,
       });
-      // Best-effort extraction; the owner can review with or without OCR.
-      await processScanJob(jobId).catch(() => {});
       setOpen(false);
+      setName('');
+      setPrice('');
+      setDietary('veg');
       setNote('');
       setFiles([]);
       onToast('Sent to the venue owner for review');
@@ -87,19 +106,80 @@ export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMiss
           onClick={() => setOpen(true)}
           className="w-full rounded-xl border border-dashed border-[#C85A32] py-2.5 text-[11px] font-bold text-[#8C4A32] flex items-center justify-center gap-1.5"
         >
-          <UtensilsCrossed className="w-3.5 h-3.5" /> Missing a dish on this menu?
+          <UtensilsCrossed className="w-3.5 h-3.5" /> Add a dish that&apos;s missing
         </button>
       </div>
 
-      <Sheet open={open} onClose={() => setOpen(false)} label="Request a missing dish">
-        <div className="pt-6 space-y-4">
+      <Sheet open={open} onClose={() => setOpen(false)} label="Add a missing dish">
+        <form onSubmit={submit} className="pt-6 space-y-4">
           <div>
             <h2 className="text-base font-extrabold tracking-tight text-[#231B16]">
-              Request a missing dish
+              Add a missing dish
             </h2>
             <p className="text-[11px] text-[#6E6259] mt-1">
-              Goes to the venue owner for review. The menu stays unchanged until they publish.
+              Goes to the venue owner for review. The menu stays unchanged until they publish it.
             </p>
+          </div>
+
+          <div>
+            <label
+              htmlFor="missingDishName"
+              className="block text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]"
+            >
+              Dish name
+            </label>
+            <input
+              id="missingDishName"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={120}
+              required
+              placeholder="e.g. Kulcha"
+              className="mt-2 w-full rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
+            />
+          </div>
+
+          <div className="flex gap-3">
+            <div className="flex-1">
+              <label
+                htmlFor="missingDishPrice"
+                className="block text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]"
+              >
+                Price (₹, optional)
+              </label>
+              <input
+                id="missingDishPrice"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                inputMode="decimal"
+                placeholder="60"
+                className="mt-2 w-full rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
+              />
+            </div>
+            <fieldset>
+              <legend className="block text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]">
+                Type
+              </legend>
+              <div className="mt-2 flex gap-2" role="radiogroup" aria-label="Veg or non-veg">
+                {(['veg', 'nonveg'] as const).map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    role="radio"
+                    aria-checked={dietary === option}
+                    onClick={() => setDietary(option)}
+                    className={cn(
+                      'rounded-xl border px-3 py-2 text-[11px] font-bold transition',
+                      dietary === option
+                        ? 'bg-[#C85A32] text-white border-[#C85A32]'
+                        : 'bg-white text-[#6E6259] border-[#EBE4DA]'
+                    )}
+                  >
+                    {option === 'veg' ? 'Veg' : 'Non-veg'}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
           </div>
 
           <div>
@@ -107,15 +187,15 @@ export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMiss
               htmlFor="missingDishNote"
               className="block text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]"
             >
-              What is missing?
+              Note (optional)
             </label>
             <textarea
               id="missingDishNote"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              rows={3}
+              rows={2}
               maxLength={300}
-              placeholder="Dish name, price, where it is on the menu…"
+              placeholder="Where it is on the menu, portion size…"
               className="mt-2 w-full rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
             />
           </div>
@@ -126,7 +206,9 @@ export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMiss
               onClick={() => fileRef.current?.click()}
               className="w-full rounded-xl border border-[#EBE4DA] bg-white py-2.5 text-[11px] font-bold text-[#231B16]"
             >
-              {files.length > 0 ? `${files.length} photo${files.length === 1 ? '' : 's'} attached` : 'Attach a photo (optional)'}
+              {files.length > 0
+                ? `${files.length} photo${files.length === 1 ? '' : 's'} attached`
+                : 'Attach a photo (optional)'}
             </button>
             <input
               ref={fileRef}
@@ -142,19 +224,21 @@ export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMiss
                 e.target.value = '';
               }}
             />
-            <p className="text-[10px] text-[#6E6259]">JPEG/PNG/WebP, up to 5 MB each, {MAX_SCAN_IMAGES} max.</p>
+            <p className="text-[10px] text-[#6E6259]">
+              JPEG/PNG/WebP, up to 5 MB each, {MAX_SCAN_IMAGES} max.
+            </p>
           </div>
 
           <button
-            type="button"
+            type="submit"
             disabled={busy}
-            onClick={() => void submit()}
             className="w-full rounded-xl bg-[#C85A32] py-3 text-xs font-bold text-white shadow-sm active:scale-95 disabled:opacity-60"
           >
             {busy ? 'Sending…' : 'Send to owner'}
           </button>
-        </div>
+        </form>
       </Sheet>
     </>
   );
 }
+

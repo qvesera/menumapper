@@ -134,6 +134,7 @@ npm run lint       # next lint
 node scripts/check-shared-table.mjs   # Phase 3 acceptance against the linked DB (two devices)
 node scripts/check-owner-console.mjs  # Phase 4 acceptance (draft → publish, RLS, reports, stats)
 node scripts/check-scan-pipeline.mjs  # Phase 5 acceptance (storage upload, scan jobs, approve → draft)
+node scripts/check-manual-additions.mjs  # manual dish request + user-added places
 ```
 
 CI runs lint, typecheck, tests and build on every push/PR (`.github/workflows/ci.yml`).
@@ -160,4 +161,5 @@ CI runs lint, typecheck, tests and build on every push/PR (`.github/workflows/ci
 - Sample venue (`is_sample = true`) is labelled in the UI; production venues are owner-entered.
 - **Dish ids are per menu version.** Publishing a new version mints new ids (the draft is a clone), so diner logs/votes tied to older versions stop matching the live menu. `npm run seed:test-users` re-points its seeded logs at the published version. A stable cross-version dish identity is a Phase 6 item.
 - Owner flow: edits happen on a draft (`ensure_menu_draft` clones published), `publish_menu_version` archives the old version, publishes the draft and clears `stale_at`.
+- **Manual additions**: diners can type a missing dish (name, optional price, veg/non-veg, note/photo) → `create_dish_request` stores it as a `needs_review` diner_request with one extracted item, so owner approval adds it to the draft like an OCR result. Any signed-in user can add a place (`create_venue` → unique slug, they become its `owner` member, cap 10 owned venues).
 - Offline is read-only: cached pages render, mutations are disabled with a banner.
