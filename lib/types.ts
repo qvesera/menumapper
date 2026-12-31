@@ -6,6 +6,30 @@ export type MenuStatus = 'draft' | 'published';
 export type VenueStatus = 'active' | 'closed';
 export type VerificationStatus = 'unverified' | 'verified';
 
+/** Community menu-currency vote. */
+export type VerificationVote = 'accurate' | 'changed';
+export type MenuFreshness = 'unverified' | 'fresh' | 'stale';
+
+export interface VerificationCounts {
+  accurateCount: number;
+  changedCount: number;
+  freshness: MenuFreshness;
+}
+
+export interface VisitedVenue {
+  venue: Venue;
+  triedCount: number;
+  lastTriedAt: string;
+}
+
+export interface ReportInput {
+  venueId: string;
+  dishId?: string | null;
+  reporterId: string;
+  type: 'price' | 'discontinued' | 'other';
+  note?: string;
+}
+
 export interface Dish {
   id: string;
   name: string;
@@ -19,7 +43,7 @@ export interface Dish {
   imageUrl?: string | null;
   position: number;
   badges: string[];
-  source: 'seed' | 'venue';
+  source: 'seed' | 'venue' | 'scan';
   verified: boolean;
 }
 
@@ -31,10 +55,11 @@ export interface MenuCategory {
 
 export interface MenuVersion {
   id: string;
-  menuId: string;
+  venueId: string;
   version: number;
   status: MenuStatus;
   publishedAt: string | null;
+  staleAt?: string | null;
   categories: MenuCategory[];
   dishes: Dish[];
 }
@@ -51,6 +76,7 @@ export interface Venue {
   status: VenueStatus;
   verificationStatus: VerificationStatus;
   imageUrl?: string | null;
+  isSample?: boolean;
 }
 
 export interface DishLog {
@@ -62,7 +88,7 @@ export interface DishLog {
   tags: string[];
   note: string;
   triedAt: string;
-  source: 'manual' | 'table';
+  source: 'manual' | 'table' | 'import';
 }
 
 export interface Profile {
@@ -76,3 +102,4 @@ export interface SeedData {
   venues: Venue[];
   menus: Record<string, MenuVersion>;
 }
+

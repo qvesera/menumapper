@@ -1,0 +1,69 @@
+# DishLog
+
+Multi-venue menu checklist + shared table app. Next.js 14 (App Router) + TypeScript + Tailwind, backed by Supabase (Postgres + Auth + RLS).
+
+Source plan: `~/.local/share/kilo/plans/1798712393805-dishlog-production-plan.md`
+v1 roadmap: `~/.local/share/kilo/plans/1798713860232-dishlog-v1-roadmap.md`
+
+## Status
+
+| Phase | State |
+|---|---|
+| 0 — contracts / schema / acceptance | schema in `supabase/migrations`, decisions in plan docs |
+| 1 — foundation | repo, CI, migrations, typed schema, auth (magic link + Google), RLS, PWA shell, health endpoint, JSON export/import |
+| 2 — diner core | discovery + search, menu browse/filter/sort, check/rate/note/tags, flags, community menu verification, derived Picks + real History, read-only offline cache |
+| 3 — shared table | not started (split maths + tests only) |
+| 4 — owner console | not started |
+| 5 — scan pipeline | not started |
+| 6 — harden | unit tests in place; e2e/a11y/perf/security passes pending |
+| 7 — rollout / ops | not started |
+
+No simulated behaviours ship: the POC's fake room code, fake "verified 3 days ago", fake history and simulated friend orders are gone.
+
+## Setup
+
+1. `cp .env.example .env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from the Supabase dashboard (Project Settings → API).
+2. Apply migrations to the project:
+   ```bash
+   supabase login
+   supabase link --project-ref <project-ref>
+   supabase db push
+   ```
+3. Enable auth providers in Supabase → Authentication → Providers: **Email (magic link)** and **Google**. Add `<app-url>/auth/callback` to the redirect allow-list.
+4. `npm install && npm run dev`.
+
+Without Supabase env vars the app shows a setup notice instead of fake data.
+
+## Scripts
+
+```bash
+npm run dev        # dev server
+npm run build      # production build
+npm run typecheck  # tsc --noEmit
+npm test           # vitest (pure logic + repo)
+npm run lint       # next lint
+```
+
+CI runs lint, typecheck, tests and build on every push/PR (`.github/workflows/ci.yml`).
+
+## Structure
+
+- `app/venues` — venue discovery (search by name/area/cuisine)
+- `app/venue/[slug]` — menu, picks, profile tabs for one venue
+- `app/login`, `app/auth/callback`, `app/auth/signout` — auth (magic link + Google)
+- `app/api/health` — health/feature probe
+- `lib/supabase/{client,server}.ts` — browser + request-scoped clients (`@supabase/ssr`)
+- `lib/supabase-repo.ts` — Postgres repo implementing `Repo`
+- `lib/repo.ts` — `Repo` interface, types, `LocalStorageRepo` (tests/offline reference)
+- `lib/split.ts` — bill maths, largest-remainder rounding (Phase 3 groundwork)
+- `lib/verification.ts` — community menu freshness thresholds
+- `lib/transfer.ts` — JSON export/import with zod validation
+- `supabase/migrations` — schema, RLS policies, seed sample venue
+
+## Data rules worth knowing
+
+- Money is integer minor units (paise).
+- `user_dish_logs` is owner-only under RLS; flags (`reports`) are reporter-readable and venue-member-readable.
+- Community verification: any signed-in diner with ≥1 log at the venue may vote `accurate` / `changed` once per menu version. 3 accurate votes → fresh; 1 changed vote → `menu_versions.stale_at` set (trigger), cron sweep comes in Phase 6.
+- Sample venue (`is_sample = true`) is labelled in the UI; production venues are owner-entered.
+- Offline is read-only: cached pages render, mutations are disabled with a banner.

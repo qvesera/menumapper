@@ -1,204 +1,236 @@
 'use client';
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
-import { NotebookPen, Share2, Plus, Settings } from 'lucide-react';
-import { TABLE_PEOPLE } from '@/lib/menu';
+import { useCallback, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { NotebookPen, Share2, Plus, Settings, WifiOff } from 'lucide-react';
 import {
   filterAndSortDishes,
   groupByCategory,
   computeProgress,
-  type DishFilter,
   DEFAULT_FILTER,
+  type DishFilter,
 } from '@/lib/dish-filter';
 import { cn } from '@/components/ui/utils';
-import { Sheet } from '@/components/sheet';
 import { Toast } from '@/components/toast';
-import { repo, type Dish, type Venue } from '@/lib/repo';
 import { MenuTab } from '@/components/MenuTab';
-import { TableTab } from '@/components/TableTab';
 import { PicksTab } from '@/components/PicksTab';
 import { ProfileTab } from '@/components/ProfileTab';
+import { RateNoteSheet } from '@/components/RateNoteSheet';
+import { FlagSheet, type ReportType } from '@/components/FlagSheet';
+import { VerifySheet } from '@/components/VerifySheet';
+import { createClient } from '@/lib/supabase/client';
+import { SupabaseRepo } from '@/lib/supabase-repo';
+import { useOnline } from '@/lib/use-online';
+import type { Dish, DishLog, MenuVersion, Venue } from '@/lib/repo';
+import type { VerificationCounts, VerificationVote, VisitedVenue } from '@/lib/types';
 
-const TABS: { id: string; label: string; icon: ReactNode }[] = [
+type SheetState =
+  | { kind: 'rate'; dish: Dish }
+  | { kind: 'flag'; dish: Dish }
+  | { kind: 'verify' }
+  | null;
+
+const TABS: { id: 'menu' | 'table' | 'picks' | 'profile'; label: string; icon: React.ReactNode }[] = [
   { id: 'menu', label: 'Menu', icon: <NotebookPen className="w-4 h-4" /> },
   { id: 'table', label: 'Table', icon: <Share2 className="w-4 h-4" /> },
   { id: 'picks', label: 'Picks', icon: <Plus className="w-4 h-4" /> },
   { id: 'profile', label: 'Profile', icon: <Settings className="w-4 h-4" /> },
 ];
 
-interface VenueShellProps {
+export interface VenueShellProps {
   venue: Venue;
-  dishes: Dish[];
-  userId: string;
+  menu: MenuVersion | null;
+  logs: DishLog[];
+  verification: VerificationCounts;
+  myVote: VerificationVote | null;
+  visitedVenues: VisitedVenue[];
+  viewer: { id: string; email: string; displayName: string } | null;
 }
 
-export function VenueShell({ venue, dishes, userId }: VenueShellProps) {
+function errorMessage(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  return 'Something went wrong';
+}
+
+export function VenueShell({
+  venue,
+  menu,
+  logs,
+  verification,
+  myVote,
+  visitedVenues,
+  viewer,
+}: VenueShellProps) {
+  const router = useRouter();
+  const online = useOnline();
+  const repo = useMemo(() => new SupabaseRepo(createClient()), []);
+
+  const dishes = useMemo(() => menu?.dishes ?? [], [menu]);
+  const categories = useMemo(() => menu?.categories ?? [], [menu]);
+
   const [activeTab, setActiveTab] = useState<'menu' | 'table' | 'picks' | 'profile'>('menu');
   const [filter, setFilter] = useState<DishFilter>(DEFAULT_FILTER);
-  const [triedIds, setTriedIds] = useState<Set<string>>(new Set());
-  const [dishLogs, setDishLogs] = useState<Map<string, any>>(new Map());
-  const [verifyCount, setVerifyCount] = useState(14);
-  const [flaggedCount, setFlaggedCount] = useState(0);
-  const [toast, setToast] = useState<{ message: string } | null>(null);
+  const [sheet, setSheet] = useState<SheetState>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
-  const tableRef = useRef<{
-    roomCode: string;
-    members: string[];
-    items: { id: string; dishId: string; name: string; priceMinor: number; qty: number; addedBy: string; splitWith: string[] }[];
-    splitMode: 'equal' | 'per-item' | 'item';
-  }>({
-    roomCode: '4827',
-    members: TABLE_PEOPLE,
-    items: [],
-    splitMode: 'equal',
-  });
+  const showToast = useCallback((message: string) => setToast(message), []);
 
-  const showToast = useCallback((message: string) => {
-    setToast({ message });
-    setTimeout(() => setToast(null), 2500);
-  }, []);
+  const dishLogs = useMemo(() => new Map(logs.map((l) => [l.dishId, l] as const)), [logs]);
+  const triedIds = useMemo(() => new Set(logs.map((l) => l.dishId)), [logs]);
+  const progress = useMemo(() => computeProgress(dishes, triedIds), [dishes, triedIds]);
+  const filtered = useMemo(() => filterAndSortDishes(dishes, filter), [dishes, filter]);
+  const grouped = useMemo(() => groupByCategory(filtered, categories), [filtered, categories]);
 
-  useEffect(() => {
-    repo.listDishLogs(userId, venue.id).then((logs) => {
-      const map = new Map<string, any>();
-      logs.forEach((l) => map.set(l.dishId, l));
-      setDishLogs(map);
-      setTriedIds(new Set(logs.map((l) => l.dishId)));
-    });
-  }, [userId, venue.id]);
+  const guard = useCallback(() => {
+    if (!viewer) {
+      showToast('Sign in to keep your dish log');
+      return false;
+    }
+    if (!online) {
+      showToast('Offline — changes are read-only');
+      return false;
+    }
+    return true;
+  }, [viewer, online, showToast]);
 
-  const progress = useMemo(() => computeProgress(dishes, triedIds), [triedIds, dishes]);
-  const filteredDishes = useMemo(
-    () => filterAndSortDishes(dishes, filter),
-    [dishes, filter]
-  );
-
-  // Build category list from dishes preserving first-seen order + position
-  const categories = useMemo(() => {
-    const seen = new Set<string>();
-    const out: { id: string; name: string; position: number }[] = [];
-    dishes.forEach((d) => {
-      if (!seen.has(d.categoryId)) {
-        seen.add(d.categoryId);
-        out.push({ id: d.categoryId, name: d.categoryId, position: d.position });
-      }
-    });
-    return out.sort((a, b) => a.position - b.position);
-  }, [dishes]);
-
-  const grouped = useMemo(
-    () => groupByCategory(filteredDishes, categories),
-    [filteredDishes, categories]
-  );
-
-  const handleToggleTried = useCallback(
+  const toggleTried = useCallback(
     async (dish: Dish) => {
-      const next = new Set(triedIds);
-      const willTry = !next.has(dish.id);
-      if (willTry) next.add(dish.id);
-      else next.delete(dish.id);
-      setTriedIds(next);
-
-      const existing = dishLogs.get(dish.id);
-      await repo.upsertDishLog(userId, {
-        venueId: venue.id,
-        dishId: dish.id,
-        rating: existing?.rating ?? null,
-        tags: existing?.tags ?? [],
-        note: existing?.note ?? '',
-        source: 'manual',
-      });
-      setDishLogs((prev) => {
-        const m = new Map(prev);
-        if (willTry) {
-          m.set(dish.id, {
-            ...(existing ?? {
-              id: '', userId, venueId: venue.id, dishId: dish.id,
-              rating: null, tags: [], note: '', triedAt: '', source: 'manual',
-            }),
-            dishId: dish.id,
-          });
+      if (!guard() || !viewer) return;
+      try {
+        if (dishLogs.has(dish.id)) {
+          await repo.deleteDishLog(viewer.id, dish.id);
         } else {
-          m.delete(dish.id);
+          await repo.upsertDishLog(viewer.id, { venueId: venue.id, dishId: dish.id });
         }
-        return m;
-      });
+        router.refresh();
+      } catch (err) {
+        showToast(errorMessage(err));
+      }
     },
-    [dishLogs, triedIds, userId, venue.id]
+    [dishLogs, guard, repo, router, showToast, venue.id, viewer]
   );
 
-  const handleRate = useCallback(
+  const rate = useCallback(
     async (dishId: string, rating: number) => {
-      const existing = dishLogs.get(dishId);
-      await repo.upsertDishLog(userId, {
-        venueId: venue.id,
-        dishId,
-        rating,
-        tags: existing?.tags ?? [],
-        note: existing?.note ?? '',
-        source: 'manual',
-      });
-      setDishLogs((prev) => {
-        const m = new Map(prev);
-        m.set(dishId, {
-          ...(existing ?? {
-            id: '', userId, venueId: venue.id, dishId,
-            rating: null, tags: [], note: '', triedAt: '', source: 'manual',
-          }),
-          rating,
-        });
-        return m;
-      });
+      if (!guard() || !viewer) return;
+      try {
+        await repo.upsertDishLog(viewer.id, { venueId: venue.id, dishId, rating });
+        router.refresh();
+      } catch (err) {
+        showToast(errorMessage(err));
+      }
     },
-    [dishLogs, userId, venue.id]
+    [guard, repo, router, showToast, venue.id, viewer]
   );
 
-  const handleFlag = useCallback(async (dish: Dish) => {
-    setFlaggedCount((c) => c + 1);
-    showToast(`Flagged "${dish.name}" for review`);
-  }, [showToast]);
+  const saveNote = useCallback(
+    async (dish: Dish, next: { rating: number | null; tags: string[]; note: string }) => {
+      if (!guard() || !viewer) return;
+      try {
+        await repo.upsertDishLog(viewer.id, {
+          venueId: venue.id,
+          dishId: dish.id,
+          rating: next.rating,
+          tags: next.tags,
+          note: next.note,
+        });
+        setSheet(null);
+        showToast('Saved');
+        router.refresh();
+      } catch (err) {
+        showToast(errorMessage(err));
+      }
+    },
+    [guard, repo, router, showToast, venue.id, viewer]
+  );
 
-  const handleVerify = useCallback(() => {
-    setVerifyCount((c) => c + 1);
-    showToast('Menu marked as still accurate');
-  }, [showToast]);
+  const sendFlag = useCallback(
+    async (dish: Dish, type: ReportType, note: string) => {
+      if (!guard() || !viewer) return;
+      try {
+        await repo.createReport({
+          venueId: venue.id,
+          dishId: dish.id,
+          reporterId: viewer.id,
+          type,
+          note,
+        });
+        setSheet(null);
+        showToast(`Flagged “${dish.name}” for review`);
+        router.refresh();
+      } catch (err) {
+        showToast(errorMessage(err));
+      }
+    },
+    [guard, repo, router, showToast, venue.id, viewer]
+  );
 
-  const handleFilterChange = useCallback((next: DishFilter) => setFilter(next), []);
+  const vote = useCallback(
+    async (choice: VerificationVote) => {
+      if (!guard() || !viewer || !menu) return;
+      try {
+        await repo.voteMenuVerification(menu.id, viewer.id, choice);
+        setSheet(null);
+        showToast(choice === 'accurate' ? 'Thanks — marked still accurate' : 'Reported as changed');
+        router.refresh();
+      } catch (err) {
+        showToast(errorMessage(err));
+      }
+    },
+    [guard, menu, repo, router, showToast, viewer]
+  );
+
+  const sheetDishLog = sheet?.kind === 'rate' ? dishLogs.get(sheet.dish.id) : undefined;
 
   return (
     <div className="app-shell min-h-screen flex flex-col">
       <header className="relative h-44 w-full overflow-hidden bg-[#2F231C]">
         <div className="absolute inset-0 bg-gradient-to-t from-[#1E1510]/85 via-[#1E1510]/30 to-transparent" />
         <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 pt-3.5">
-          <div className="flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur px-2.5 py-1 shadow-sm">
+          <Link
+            href="/venues"
+            className="flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur px-2.5 py-1 shadow-sm"
+          >
             <NotebookPen className="w-3.5 h-3.5 text-[#C85A32]" />
             <span className="text-[11px] font-bold tracking-tight text-[#231B16]">DishLog</span>
-          </div>
-          <button
-            id="btnShareRestaurant"
-            type="button"
-            aria-label="Share restaurant picks"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#231B16] backdrop-blur shadow-sm active:scale-95 transition"
-          >
-            <Share2 className="w-4 h-4" />
-          </button>
+          </Link>
+          {!viewer && (
+            <Link
+              href={`/login?next=/venue/${venue.slug}`}
+              className="rounded-full bg-white/90 backdrop-blur px-3 py-1 text-[11px] font-bold text-[#231B16]"
+            >
+              Sign in
+            </Link>
+          )}
+        </div>
+        <div className="absolute bottom-3 left-4 right-4">
+          <h1 className="text-lg font-extrabold tracking-tight text-white drop-shadow">{venue.name}</h1>
+          <p className="text-[11px] text-white/80">
+            {venue.area} · {venue.cuisine}
+            {venue.isSample ? ' · Sample data' : ''}
+          </p>
         </div>
       </header>
 
-      <nav className="border-b border-[#EBE4DA] bg-[#FAF7F2] sticky top-44 z-20">
+      {!online && (
+        <div
+          role="status"
+          className="flex items-center justify-center gap-1.5 bg-[#231B16] px-3 py-1.5 text-[11px] font-semibold text-white"
+        >
+          <WifiOff className="w-3 h-3" /> Offline — cached menu, changes disabled
+        </div>
+      )}
+
+      <nav className="border-b border-[#EBE4DA] bg-[#FAF7F2] sticky top-0 z-20">
         <div className="flex overflow-x-auto no-scrollbar px-2">
           {TABS.map((t) => (
             <button
               key={t.id}
               id={`nav-${t.id}`}
-              onClick={() => setActiveTab(t.id as any)}
+              type="button"
+              aria-current={activeTab === t.id ? 'page' : undefined}
+              onClick={() => setActiveTab(t.id)}
               className={cn(
                 'flex items-center gap-2 px-4 py-3.5 text-xs font-bold tracking-tight transition',
                 activeTab === t.id
@@ -210,17 +242,6 @@ export function VenueShell({ venue, dishes, userId }: VenueShellProps) {
               <span>{t.label}</span>
             </button>
           ))}
-          {activeTab === 'table' && (
-            <span
-              id="navTableBadge"
-              className={cn(
-                'absolute top-0.5 right-3 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#C85A32] px-1 text-[9px] font-bold text-white',
-                tableRef.current.items.reduce((a, b) => a + b.qty, 0) === 0 ? 'hidden' : ''
-              )}
-            >
-              {tableRef.current.items.reduce((a, b) => a + b.qty, 0)}
-            </span>
-          )}
         </div>
       </nav>
 
@@ -228,24 +249,26 @@ export function VenueShell({ venue, dishes, userId }: VenueShellProps) {
         <MenuTab
           active={activeTab === 'menu'}
           grouped={grouped}
-          categories={categories}
           triedIds={triedIds}
           dishLogs={dishLogs}
           filter={filter}
-          onFilterChange={handleFilterChange}
-          onToggleTried={handleToggleTried}
-          onRate={handleRate}
-          onFlag={handleFlag}
+          onFilterChange={setFilter}
+          onToggleTried={toggleTried}
+          onRate={rate}
+          onNote={(dish) => setSheet({ kind: 'rate', dish })}
+          onFlag={(dish) => setSheet({ kind: 'flag', dish })}
           progress={progress}
-          verifyCount={verifyCount}
-          onVerify={handleVerify}
+          verification={verification}
+          myVote={myVote}
+          onVerify={() => setSheet({ kind: 'verify' })}
         />
         {activeTab === 'table' && (
-          <TableTab
-            table={tableRef.current}
-            dishes={dishes}
-            onToast={showToast}
-          />
+          <section className="px-4 py-10 text-center space-y-2">
+            <h2 className="text-lg font-extrabold tracking-tight">Shared table</h2>
+            <p className="text-xs text-[#6E6259] max-w-xs mx-auto">
+              Live table carts, split maths and QR join ship in Phase 3. Nothing here is simulated.
+            </p>
+          </section>
         )}
         {activeTab === 'picks' && (
           <PicksTab dishes={dishes} dishLogs={dishLogs} triedIds={triedIds} />
@@ -255,14 +278,39 @@ export function VenueShell({ venue, dishes, userId }: VenueShellProps) {
             dishes={dishes}
             dishLogs={dishLogs}
             triedIds={triedIds}
-            verifyCount={verifyCount}
-            flaggedCount={flaggedCount}
+            verification={verification}
+            visitedVenues={visitedVenues}
+            viewer={viewer}
+            online={online}
+            onToast={showToast}
           />
         )}
       </main>
 
-      <Sheet />
-      <Toast open={!!toast} message={toast?.message ?? ''} onClose={() => setToast(null)} />
+      <RateNoteSheet
+        key={sheet?.kind === 'rate' ? sheet.dish.id : 'none'}
+        dish={sheet?.kind === 'rate' ? sheet.dish : null}
+        rating={sheetDishLog?.rating ?? null}
+        tags={sheetDishLog?.tags ?? []}
+        note={sheetDishLog?.note ?? ''}
+        onSave={(next) => sheet?.kind === 'rate' && saveNote(sheet.dish, next)}
+        onClose={() => setSheet(null)}
+      />
+      <FlagSheet
+        key={sheet?.kind === 'flag' ? sheet.dish.id : 'flag-none'}
+        dish={sheet?.kind === 'flag' ? sheet.dish : null}
+        onSubmit={(type, note) => sheet?.kind === 'flag' && sendFlag(sheet.dish, type, note)}
+        onClose={() => setSheet(null)}
+      />
+      <VerifySheet
+        open={sheet?.kind === 'verify'}
+        counts={verification}
+        myVote={myVote}
+        canVote={Boolean(viewer) && triedIds.size > 0}
+        onVote={vote}
+        onClose={() => setSheet(null)}
+      />
+      <Toast open={toast !== null} message={toast ?? ''} onClose={() => setToast(null)} />
     </div>
   );
 }

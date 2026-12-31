@@ -6,7 +6,12 @@ import type {
   Profile,
   SeedData,
   MenuCategory,
+  VerificationCounts,
+  VerificationVote,
+  VisitedVenue,
+  ReportInput,
 } from './types';
+import { computeFreshness } from './verification';
 
 export interface DishLogInput {
   venueId: string;
@@ -14,13 +19,28 @@ export interface DishLogInput {
   rating?: number | null;
   tags?: string[];
   note?: string;
-  source?: 'manual' | 'table';
+  source?: 'manual' | 'table' | 'import';
+}
+
+/** Local-only record shapes (mirror the Postgres tables). */
+interface VoteRecord {
+  menuVersionId: string;
+  userId: string;
+  vote: VerificationVote;
+  createdAt: string;
+}
+
+interface ReportRecord extends ReportInput {
+  id: string;
+  createdAt: string;
+  status: 'open' | 'resolved' | 'dismissed';
 }
 
 export interface Repo {
   // Venues
   listVenues(): Promise<Venue[]>;
   getVenue(slug: string): Promise<Venue | null>;
+  getVenueById(id: string): Promise<Venue | null>;
 
   // Menus
   getPublishedMenu(venueId: string): Promise<MenuVersion | null>;
@@ -36,7 +56,25 @@ export interface Repo {
   getProfile(userId: string): Promise<Profile | null>;
   upsertProfile(userId: string, profile: Partial<Profile>): Promise<Profile>;
 
-  // Seed
+  // Community menu verification
+  getVerificationCounts(menuVersionId: string): Promise<VerificationCounts>;
+  getMyVerification(
+    menuVersionId: string,
+    userId: string
+  ): Promise<VerificationVote | null>;
+  voteMenuVerification(
+    menuVersionId: string,
+    userId: string,
+    vote: VerificationVote
+  ): Promise<void>;
+
+  // Flags / reports
+  createReport(input: ReportInput): Promise<void>;
+
+  // Derived history
+  listVisitedVenues(userId: string): Promise<VisitedVenue[]>;
+
+  // Seed (local/demo only; no-op on Postgres)
   loadSeed(): Promise<SeedData>;
 }
 
@@ -45,6 +83,8 @@ const STORAGE_KEYS = {
   menus: 'dishlog_v1_menus',
   dishLogs: 'dishlog_v1_dish_logs',
   profiles: 'dishlog_v1_profiles',
+  verifications: 'dishlog_v1_verifications',
+  reports: 'dishlog_v1_reports',
 } as const;
 
 function jsonGet<T>(key: string, fallback: T): T {
@@ -76,10 +116,15 @@ export class LocalStorageRepo implements Repo {
     return data.venues.find((v) => v.slug === slug) ?? null;
   }
 
+  async getVenueById(id: string): Promise<Venue | null> {
+    const data = await this.loadSeed();
+    return data.venues.find((v) => v.id === id) ?? null;
+  }
+
   async getPublishedMenu(venueId: string): Promise<MenuVersion | null> {
     const data = await this.loadSeed();
     const menu = Object.values(data.menus).find(
-      (m) => m.menuId === venueId && m.status === 'published'
+      (m) => m.venueId === venueId && m.status === 'published'
     );
     return menu ?? null;
   }
@@ -158,8 +203,92 @@ export class LocalStorageRepo implements Repo {
     return next;
   }
 
+  async getVerificationCounts(menuVersionId: string): Promise<VerificationCounts> {
+    const votes: VoteRecord[] = jsonGet(STORAGE_KEYS.verifications, []);
+    const forVersion = votes.filter((v) => v.menuVersionId === menuVersionId);
+    const accurateCount = forVersion.filter((v) => v.vote === 'accurate').length;
+    const changedCount = forVersion.filter((v) => v.vote === 'changed').length;
+    return {
+      accurateCount,
+      changedCount,
+      freshness: computeFreshness(accurateCount, changedCount),
+    };
+  }
+
+  async getMyVerification(
+    menuVersionId: string,
+    userId: string
+  ): Promise<VerificationVote | null> {
+    const votes: VoteRecord[] = jsonGet(STORAGE_KEYS.verifications, []);
+    return (
+      votes.find((v) => v.menuVersionId === menuVersionId && v.userId === userId)?.vote ??
+      null
+    );
+  }
+
+  async voteMenuVerification(
+    menuVersionId: string,
+    userId: string,
+    vote: VerificationVote
+  ): Promise<void> {
+    // Mirrors the RLS rule: needs at least one dish log at the menu's venue.
+    const data = await this.loadSeed();
+    const menu = Object.values(data.menus).find((m) => m.id === menuVersionId);
+    if (!menu) throw new Error('Unknown menu version');
+    const logs = await this.listDishLogs(userId, menu.venueId);
+    if (logs.length === 0) throw new Error('Log a dish here before voting');
+    const votes: VoteRecord[] = jsonGet(STORAGE_KEYS.verifications, []);
+    const next = votes.filter(
+      (v) => !(v.menuVersionId === menuVersionId && v.userId === userId)
+    );
+    next.push({
+      menuVersionId,
+      userId,
+      vote,
+      createdAt: new Date().toISOString(),
+    });
+    jsonSet(STORAGE_KEYS.verifications, next);
+  }
+
+  async createReport(input: ReportInput): Promise<void> {
+    const reports: ReportRecord[] = jsonGet(STORAGE_KEYS.reports, []);
+    reports.push({
+      ...input,
+      id: `rep_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      createdAt: new Date().toISOString(),
+      status: 'open',
+    });
+    jsonSet(STORAGE_KEYS.reports, reports);
+  }
+
+  async listVisitedVenues(userId: string): Promise<VisitedVenue[]> {
+    const logs = await this.listDishLogs(userId);
+    if (logs.length === 0) return [];
+    const data = await this.loadSeed();
+    const byVenue = new Map<string, { count: number; lastTriedAt: string }>();
+    for (const l of logs) {
+      const cur = byVenue.get(l.venueId);
+      if (cur) {
+        cur.count += 1;
+        if (l.triedAt > cur.lastTriedAt) cur.lastTriedAt = l.triedAt;
+      } else {
+        byVenue.set(l.venueId, { count: 1, lastTriedAt: l.triedAt });
+      }
+    }
+    return Array.from(byVenue.entries())
+      .map(([venueId, agg]) => {
+        const venue = data.venues.find((v) => v.id === venueId);
+        return venue
+          ? { venue, triedCount: agg.count, lastTriedAt: agg.lastTriedAt }
+          : null;
+      })
+      .filter((x): x is VisitedVenue => x !== null)
+      .sort((a, b) => (a.lastTriedAt < b.lastTriedAt ? 1 : -1));
+  }
+
   async loadSeed(): Promise<SeedData> {
     if (this.seed) return this.seed;
+
     const stored = jsonGet<SeedData | null>(STORAGE_KEYS.venues, null);
     if (stored) {
       this.seed = stored;
@@ -191,6 +320,7 @@ function createSeedData(): SeedData {
     status: 'active',
     verificationStatus: 'unverified',
     imageUrl: null,
+    isSample: true,
   };
 
   const categories: MenuCategory[] = [
@@ -348,10 +478,11 @@ function createSeedData(): SeedData {
 
   const menu: MenuVersion = {
     id: 'menu_kora_v1',
-    menuId: venue.id,
+    venueId: venue.id,
     version: 1,
     status: 'published',
     publishedAt: new Date().toISOString(),
+    staleAt: null,
     categories,
     dishes,
   };
@@ -364,5 +495,17 @@ function createSeedData(): SeedData {
 
 export const repo = new LocalStorageRepo();
 
-export type { Venue, MenuVersion, Dish, DishLog, Profile, SeedData, MenuCategory };
+export type {
+  Venue,
+  MenuVersion,
+  Dish,
+  DishLog,
+  Profile,
+  SeedData,
+  MenuCategory,
+  VerificationCounts,
+  VerificationVote,
+  VisitedVenue,
+  ReportInput,
+};
 export { createSeedData };

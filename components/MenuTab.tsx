@@ -1,25 +1,27 @@
 'use client';
 
 import { useCallback } from 'react';
-import { Search, Check, CheckCheck } from 'lucide-react';
-import type { Dish } from '@/lib/repo';
-import type { DishLog } from '@/lib/repo';
+import { Search, Check, CheckCheck, NotebookPen } from 'lucide-react';
+import type { Dish, DishLog } from '@/lib/repo';
 import type { DishFilter } from '@/lib/dish-filter';
+import type { VerificationCounts, VerificationVote } from '@/lib/types';
+import { freshnessLabel, voteLabel } from '@/lib/verification';
 import { cn } from '@/components/ui/utils';
 
 interface MenuTabProps {
   active: boolean;
   grouped: { category: { id: string; name: string }; dishes: Dish[] }[];
-  categories: { id: string; name: string; position: number }[];
   triedIds: Set<string>;
   dishLogs: Map<string, DishLog>;
   filter: DishFilter;
   onFilterChange: (next: DishFilter) => void;
   onToggleTried: (dish: Dish) => void;
   onRate: (dishId: string, rating: number) => void;
+  onNote: (dish: Dish) => void;
   onFlag: (dish: Dish) => void;
   progress: { total: number; tried: number; percent: number };
-  verifyCount: number;
+  verification: VerificationCounts;
+  myVote: VerificationVote | null;
   onVerify: () => void;
 }
 
@@ -36,9 +38,11 @@ export function MenuTab({
   onFilterChange,
   onToggleTried,
   onRate,
+  onNote,
   onFlag,
   progress,
-  verifyCount,
+  verification,
+  myVote,
   onVerify,
 }: MenuTabProps) {
   const handleSearch = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -61,7 +65,7 @@ export function MenuTab({
           className="text-[11px] font-semibold text-[#8C4A32] flex items-center gap-1 hover:underline"
           onClick={onVerify}
         >
-          <Check className="w-3 h-3 fill-[#8C4A32]" /> Still accurate
+          <Check className="w-3 h-3 fill-[#8C4A32]" /> Verify menu
         </button>
       </div>
 
@@ -166,6 +170,18 @@ export function MenuTab({
                           ‘{log.note}’
                         </p>
                       )}
+                      {log && log.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-1.5">
+                          {log.tags.map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-full bg-[#F5EFE6] text-[#785E45] px-2 py-0.5 text-[9px] font-semibold"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="flex gap-1">
@@ -189,6 +205,13 @@ export function MenuTab({
                       <button
                         type="button"
                         className="text-[11px] font-semibold text-[#8C4A32] hover:underline"
+                        onClick={() => onNote(dish)}
+                      >
+                        Note
+                      </button>
+                      <button
+                        type="button"
+                        className="text-[11px] font-semibold text-[#8C4A32] hover:underline"
                         onClick={() => onFlag(dish)}
                       >
                         Flag
@@ -202,14 +225,28 @@ export function MenuTab({
         ))}
       </div>
 
-      <div className="pt-4 border-t border-[#EBE4DA] flex items-center justify-between">
-        <span className="text-xs font-extrabold uppercase tracking-wider text-[#6E6259]">
-          Freshness
-        </span>
-        <span className="text-xs font-bold text-[#231B16]">
-          Menu verified {verifyCount > 0 ? 'just now' : '3 days ago'} ·
-          {verifyCount} diner checks
-        </span>
+      <div className="pt-4 border-t border-[#EBE4DA] space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-[#6E6259]">
+            Freshness
+          </span>
+          <button
+            type="button"
+            id="btnOpenVerify"
+            onClick={onVerify}
+            className="text-[11px] font-semibold text-[#8C4A32] hover:underline flex items-center gap-1"
+          >
+            <NotebookPen className="w-3 h-3" />
+            {myVote ? 'Change your vote' : 'Vote on this menu'}
+          </button>
+        </div>
+        <p className="text-xs font-semibold text-[#231B16]">
+          {freshnessLabel(verification.freshness, verification)}
+        </p>
+        <p className="text-[10px] text-[#6E6259]">
+          {verification.accurateCount} accurate · {verification.changedCount} changed
+          {myVote ? ` · ${voteLabel(myVote)}` : ''}
+        </p>
       </div>
     </section>
   );
