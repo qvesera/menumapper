@@ -20,7 +20,32 @@ v1 roadmap: `~/.local/share/kilo/plans/1798713860232-dishlog-v1-roadmap.md`
 
 No simulated behaviours ship: the POC's fake room code, fake "verified 3 days ago", fake history and simulated friend orders are gone.
 
-## Setup
+## Testing / staging environment (Netlify)
+
+Site: <https://menumapper.netlify.app> (Netlify project `menumapper`, repo `qvesera/menumapper`).
+
+- `main` → production deploy at the URL above. Treat it as **staging/testing** until a real production domain exists.
+- Every PR gets a deploy preview at `https://<branch>--menumapper.netlify.app`.
+- Build settings live in `netlify.toml` (Next.js runtime plugin, Node 20, `noindex` + basic security headers — drop the `X-Robots-Tag` line at public launch).
+- Env vars are set in Netlify for all contexts:
+  - `NEXT_PUBLIC_SUPABASE_URL=https://ptsduwwizdjizcziypqn.supabase.co`
+  - `NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key>` (public by design)
+- Supabase auth allow-list includes `https://menumapper.netlify.app/auth/callback`, `https://*--menumapper.netlify.app/auth/callback` and the local origins.
+
+Usage:
+
+```bash
+netlify link --id 640eb38d-5202-46b6-8673-45455501e0ae   # once per clone
+netlify deploy --build --context deploy-preview         # manual preview
+git push                                                # main → staging deploy
+```
+
+Notes / limits:
+
+- Staging currently shares the Supabase project with dev (only the labeled sample venue, no real users). Move to a separate Supabase project or branch database before real diners sign up.
+- **Do not run `supabase config push` with the generated `supabase/config.jsonc`** — it declares local defaults and would rewrite remote Auth settings (OTP length, email confirmations, MFA). Push auth changes with a trimmed config or the dashboard.
+- Offline/PWA shell works on HTTPS only; `menumapper.netlify.app` is HTTPS.
+
 
 1. `cp .env.example .env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from the Supabase dashboard (Project Settings → API).
 2. Apply migrations to the project:
