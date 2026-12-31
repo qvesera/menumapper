@@ -42,6 +42,8 @@ export interface TableSession {
   id: string;
   join_code: string;
   venue_id: string;
+  venue_slug: string;
+  venue_name: string;
   menu_version_id: string | null;
   status: 'open' | 'closed' | 'expired';
   currency: string;

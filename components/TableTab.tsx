@@ -349,6 +349,7 @@ export function TableTab({
           <p className="text-[11px] text-[#6E6259]">
             {isOpen ? 'Open' : state.session.status === 'closed' ? 'Closed' : 'Expired'} ·
             {' '}{members.length} at table
+            {state.session.venue_name ? ` · ${state.session.venue_name}` : ''}
           </p>
         </div>
         <div className="flex gap-2">
