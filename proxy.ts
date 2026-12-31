@@ -4,8 +4,11 @@ import { NextResponse, type NextRequest } from 'next/server';
 /**
  * Refreshes the Supabase auth cookies on every request so Server Components
  * always see a valid session.
+ *
+ * Next.js 16: this file used to be `middleware.ts`; the function is now `proxy`
+ * and runs on the Node.js runtime.
  */
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

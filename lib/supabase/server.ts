@@ -12,7 +12,7 @@ export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
  * Not a singleton: one instance per request, as @supabase/ssr requires.
  */
 export async function createClient(): Promise<SupabaseClient> {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
 
   return createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {

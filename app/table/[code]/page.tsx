@@ -5,11 +5,12 @@ import { TableJoin } from '@/components/TableJoin';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Shared table — DishLog' };
 
-export default async function TablePage({ params }: { params: { code: string } }) {
+export default async function TablePage({ params }: { params: Promise<{ code: string }> }) {
+  const { code: rawCode } = await params;
   const data = await getServerData();
   if (!data) return <BackendNotice />;
 
-  const code = params.code.toUpperCase().slice(0, 6);
+  const code = rawCode.toUpperCase().slice(0, 6);
   const profile = data.user ? await data.repo.getProfile(data.user.id) : null;
 
   return (

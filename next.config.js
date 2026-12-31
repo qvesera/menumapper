@@ -9,9 +9,6 @@ const securityHeaders = [
 
 const nextConfig = {
   reactStrictMode: true,
-  images: {
-    domains: [],
-  },
   async redirects() {
     return [{ source: '/', destination: '/venues', permanent: false }];
   },

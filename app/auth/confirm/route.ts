@@ -32,7 +32,7 @@ export async function GET(request: Request) {
   if (error) return fail(origin, error.code ?? error.message);
 
   const next = sanitizeNextPath(
-    searchParams.get('next') ?? cookies().get('dishlog_next')?.value
+    searchParams.get('next') ?? (await cookies()).get('dishlog_next')?.value
   );
   const response = NextResponse.redirect(`${origin}${next}`);
   response.cookies.set('dishlog_next', '', { path: '/', maxAge: 0 });

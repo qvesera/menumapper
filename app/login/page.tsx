@@ -32,10 +32,11 @@ function failureMessage(reason?: string): string {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: { next?: string; error?: string; reason?: string };
+  searchParams: Promise<{ next?: string; error?: string; reason?: string }>;
 }) {
+  const { next: rawNext, error, reason } = await searchParams;
   const data = await getServerData();
-  const next = searchParams.next?.startsWith('/') ? searchParams.next : '/venues';
+  const next = rawNext?.startsWith('/') ? rawNext : '/venues';
   if (data?.user) redirect(next);
 
   return (
@@ -49,9 +50,9 @@ export default async function LoginPage({
         Keep your dish log, ratings and notes across devices.
       </p>
 
-      {searchParams.error === 'auth' && (
+      {error === 'auth' && (
         <p role="alert" className="mb-4 rounded-xl bg-[#F9EBE4] px-3 py-2 text-[11px] font-semibold text-[#B83227]">
-          {failureMessage(searchParams.reason)}
+          {failureMessage(reason)}
         </p>
       )}
 

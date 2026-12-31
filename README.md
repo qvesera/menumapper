@@ -1,6 +1,6 @@
 # DishLog
 
-Multi-venue menu checklist + shared table app. Next.js 14 (App Router) + TypeScript + Tailwind, backed by Supabase (Postgres + Auth + RLS).
+Multi-venue menu checklist + shared table app. Next.js 16 (App Router, Turbopack) + React 19 + TypeScript + Tailwind, backed by Supabase (Postgres + Auth + RLS). Node ≥ 20.9 (CI/Netlify use 22).
 
 Source plan: `~/.local/share/kilo/plans/1798712393805-dishlog-production-plan.md`
 v1 roadmap: `~/.local/share/kilo/plans/1798713860232-dishlog-v1-roadmap.md`
@@ -64,6 +64,7 @@ Notes / limits:
 - Staging currently shares the Supabase project with dev (only the labeled sample venue, no real users). Move to a separate Supabase project or branch database before real diners sign up.
 - **Do not run `supabase config push` with the generated `supabase/config.jsonc`** — it declares local defaults and would rewrite remote Auth settings (OTP length, email confirmations, MFA). Push auth changes with a trimmed config or the dashboard.
 - Offline/PWA shell works on HTTPS only; `menumapper.netlify.app` is HTTPS.
+- **Next.js 16 specifics**: `middleware.ts` became `proxy.ts` (`export function proxy`, Node runtime); `cookies()`, `params` and `searchParams` are async and awaited everywhere; `next lint` is gone — linting is ESLint 10 via flat `eslint.config.mjs` (`npm run lint` → `eslint .`); builds use Turbopack by default.
 
 
 ## Setup

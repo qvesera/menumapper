@@ -12,12 +12,13 @@ const EMPTY_COUNTS: VerificationCounts = {
   freshness: 'unverified',
 };
 
-export default async function VenuePage({ params }: { params: { slug: string } }) {
+export default async function VenuePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const data = await getServerData();
   if (!data) return <BackendNotice />;
   const { repo, user } = data;
 
-  const venue = await repo.getVenue(params.slug);
+  const venue = await repo.getVenue(slug);
   if (!venue) notFound();
 
   const menu = await repo.getPublishedMenu(venue.id);

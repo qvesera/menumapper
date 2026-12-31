@@ -8,12 +8,13 @@ import type { ScanJob } from '@/lib/scan/client';
 
 export const dynamic = 'force-dynamic';
 
-export default async function OwnerVenuePage({ params }: { params: { slug: string } }) {
+export default async function OwnerVenuePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const data = await getServerData();
   if (!data) return <BackendNotice />;
-  if (!data.user) redirect(`/login?next=/owner/${params.slug}`);
+  if (!data.user) redirect(`/login?next=/owner/${slug}`);
 
-  const venue = await data.repo.getVenue(params.slug);
+  const venue = await data.repo.getVenue(slug);
   if (!venue) notFound();
 
   const { data: membership } = await data.db

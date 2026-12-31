@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { ownerApi, ownerErrorMessage } from '@/lib/owner';
@@ -10,6 +11,7 @@ import { Sheet } from '@/components/sheet';
 /** Any signed-in user can add a place. They become its owner, so the owner
  *  console can build and publish the menu for it. */
 export function AddPlaceSheet({ signedIn }: { signedIn: boolean }) {
+  const router = useRouter();
   const db = useMemo(() => createClient(), []);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
@@ -47,7 +49,7 @@ export function AddPlaceSheet({ signedIn }: { signedIn: boolean }) {
       });
       setOpen(false);
       // New place: go straight to its owner console to add the menu.
-      window.location.assign(`/owner/${venue.slug}`);
+      router.push(`/owner/${venue.slug}`);
     } catch (err) {
       setError(ownerErrorMessage(err));
     } finally {
