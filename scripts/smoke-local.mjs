@@ -98,6 +98,20 @@ try {
     confirm.headers.get('location') ?? ''
   );
 
+  const ownerHome = await fetch(`${BASE}/owner`, { redirect: 'manual' });
+  check(
+    'GET /owner requires sign-in',
+    ownerHome.status === 307 && (ownerHome.headers.get('location') ?? '').includes('/login'),
+    `status=${ownerHome.status}`
+  );
+
+  const ownerVenue = await fetch(`${BASE}/owner/kora-bistro`, { redirect: 'manual' });
+  check(
+    'GET /owner/[slug] requires sign-in',
+    ownerVenue.status === 307 && (ownerVenue.headers.get('location') ?? '').includes('/login'),
+    `status=${ownerVenue.status}`
+  );
+
   // Optional: full token_hash round trip against Supabase (needs the service role key).
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (serviceKey && process.env.NEXT_PUBLIC_SUPABASE_URL) {

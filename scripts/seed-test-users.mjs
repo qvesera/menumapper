@@ -101,8 +101,22 @@ async function upsertMembership(venueId, userId, role) {
 }
 
 async function upsertLogs(userId, venueId) {
+  // Logs reference dish ids of a specific menu version; pick the currently
+  // published one so the "tried" marks line up with what diners see.
+  const menuRows = await api(`/rest/v1/menus?select=id&venue_id=eq.${venueId}`);
+  const menuId = menuRows?.[0]?.id;
+  if (!menuId) return;
+  const versions = await api(
+    `/rest/v1/menu_versions?select=id&status=eq.published&menu_id=eq.${menuId}&limit=1`
+  );
+  const versionId = versions?.[0]?.id;
+  if (!versionId) {
+    console.warn('  (no published menu version — skipping seeded logs)');
+    return;
+  }
+
   const dishes = await api(
-    `/rest/v1/dishes?select=id,name&menu_version_id=eq.33333333-3333-4333-8333-333333333333&order=position.asc`
+    `/rest/v1/dishes?select=id,name&menu_version_id=eq.${versionId}&order=position.asc`
   );
   const byName = new Map(dishes.map((d) => [d.name, d.id]));
   const rows = [
@@ -125,6 +139,17 @@ async function upsertLogs(userId, venueId) {
       source: 'manual',
     },
   ].filter((r) => r.dish_id);
+  if (rows.length === 0) return;
+
+  // Drop logs pointing at dishes that are no longer on the published menu
+  // (dish ids are per menu version, so a republish mints new ids).
+  const validIds = new Set(dishes.map((d) => d.id));
+  const existing = await api(`/rest/v1/user_dish_logs?select=id,dish_id&user_id=eq.${userId}`);
+  const stale = existing.filter((l) => !validIds.has(l.dish_id));
+  for (const row of stale) {
+    await api(`/rest/v1/user_dish_logs?id=eq.${row.id}`, { method: 'DELETE' });
+  }
+
   await api(`/rest/v1/user_dish_logs?on_conflict=user_id,dish_id`, {
     method: 'POST',
     headers: { ...rest, Prefer: 'resolution=merge-duplicates,return=minimal' },

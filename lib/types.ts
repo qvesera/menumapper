@@ -2,7 +2,7 @@ export type Money = number; // integer minor units (paise)
 
 export type Dietary = 'veg' | 'nonveg';
 export type Allergen = 'dairy' | 'gluten' | 'nuts' | 'soy' | 'eggs' | 'shellfish';
-export type MenuStatus = 'draft' | 'published';
+export type MenuStatus = 'draft' | 'published' | 'archived';
 export type VenueStatus = 'active' | 'closed';
 export type VerificationStatus = 'unverified' | 'verified';
 

@@ -38,9 +38,20 @@ export function VenuesBrowser({ venues, signedIn }: { venues: Venue[]; signedIn:
         />
       </div>
 
-      {!signedIn && (
+      {!signedIn ? (
         <p className="rounded-xl bg-[#FAF7F2] border border-[#EBE4DA] px-3 py-2 text-[11px] text-[#6E6259]">
-          Browsing as guest. <Link href="/login" className="font-semibold text-[#8C4A32] hover:underline">Sign in</Link> to keep a dish log.
+          Browsing as guest.{' '}
+          <Link href="/login" className="font-semibold text-[#8C4A32] hover:underline">
+            Sign in
+          </Link>{' '}
+          to keep a dish log.
+        </p>
+      ) : (
+        <p className="text-[11px] text-[#6E6259]">
+          Run a venue?{' '}
+          <Link href="/owner" className="font-semibold text-[#8C4A32] hover:underline">
+            Open the owner console
+          </Link>
         </p>
       )}
 

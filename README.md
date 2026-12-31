@@ -13,7 +13,7 @@ v1 roadmap: `~/.local/share/kilo/plans/1798713860232-dishlog-v1-roadmap.md`
 | 1 — foundation | repo, CI, migrations, typed schema, auth (magic link + Google), RLS, PWA shell, health endpoint, JSON export/import |
 | 2 — diner core | discovery + search, menu browse/filter/sort, check/rate/note/tags, flags, community menu verification, derived Picks + real History, read-only offline cache |
 | 3 — shared table | create/join via 6-char code + link/QR, guest device ids, realtime broadcast cart, qty/split edits with version conflicts, server-side bill snapshot (tax/service, largest-remainder, per-member reconcile), price/menu snapshots, check-off writes the caller's log, host close/expire |
-| 4 — owner console | not started |
+| 4 — owner console | `/owner` venue list + `/owner/[slug]`; draft→publish menu workflow (clone published, edit categories/dishes/price/veg/availability, archive old version, clear stale flag), diner report queue resolve/dismiss, verification + counts dashboard, scan intake stub |
 | 5 — scan pipeline | not started |
 | 6 — harden | unit tests in place; e2e/a11y/perf/security passes pending |
 | 7 — rollout / ops | not started |
@@ -132,6 +132,7 @@ npm run typecheck  # tsc --noEmit
 npm test           # vitest (pure logic + repo)
 npm run lint       # next lint
 node scripts/check-shared-table.mjs   # Phase 3 acceptance against the linked DB (two devices)
+node scripts/check-owner-console.mjs  # Phase 4 acceptance (draft → publish, RLS, reports, stats)
 ```
 
 CI runs lint, typecheck, tests and build on every push/PR (`.github/workflows/ci.yml`).
@@ -156,4 +157,6 @@ CI runs lint, typecheck, tests and build on every push/PR (`.github/workflows/ci
 - `user_dish_logs` is owner-only under RLS; flags (`reports`) are reporter-readable and venue-member-readable.
 - Community verification: any signed-in diner with ≥1 log at the venue may vote `accurate` / `changed` once per menu version. 3 accurate votes → fresh; 1 changed vote → `menu_versions.stale_at` set (trigger), cron sweep comes in Phase 6.
 - Sample venue (`is_sample = true`) is labelled in the UI; production venues are owner-entered.
+- **Dish ids are per menu version.** Publishing a new version mints new ids (the draft is a clone), so diner logs/votes tied to older versions stop matching the live menu. `npm run seed:test-users` re-points its seeded logs at the published version. A stable cross-version dish identity is a Phase 6 item.
+- Owner flow: edits happen on a draft (`ensure_menu_draft` clones published), `publish_menu_version` archives the old version, publishes the draft and clears `stale_at`.
 - Offline is read-only: cached pages render, mutations are disabled with a banner.

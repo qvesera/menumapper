@@ -1,0 +1,98 @@
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import { getServerData } from '@/lib/data';
+import { BackendNotice } from '@/components/BackendNotice';
+import { OwnerConsole } from '@/components/owner/OwnerConsole';
+import type { DraftCategory, DraftDish, OwnerReport, OwnerStats } from '@/lib/owner';
+
+export const dynamic = 'force-dynamic';
+
+export default async function OwnerVenuePage({ params }: { params: { slug: string } }) {
+  const data = await getServerData();
+  if (!data) return <BackendNotice />;
+  if (!data.user) redirect(`/login?next=/owner/${params.slug}`);
+
+  const venue = await data.repo.getVenue(params.slug);
+  if (!venue) notFound();
+
+  const { data: membership } = await data.db
+    .from('venue_members')
+    .select('role')
+    .eq('venue_id', venue.id)
+    .eq('user_id', data.user.id)
+    .eq('status', 'active')
+    .maybeSingle();
+
+  if (!membership) {
+    return (
+      <main className="app-shell min-h-screen flex flex-col items-center justify-center gap-3 px-6 text-center">
+        <h1 className="text-lg font-extrabold tracking-tight">Not your venue</h1>
+        <p className="text-xs text-[#6E6259]">
+          This account is not an owner or manager of {venue.name}.
+        </p>
+        <Link href="/owner" className="text-[11px] font-bold text-[#8C4A32] underline">
+          Back to owner console
+        </Link>
+      </main>
+    );
+  }
+
+  const { data: statsData } = await data.db.rpc('owner_venue_stats', { p_venue_id: venue.id });
+  const stats = (statsData ?? null) as OwnerStats | null;
+
+  let draft: { versionId: string; categories: DraftCategory[]; dishes: DraftDish[] } | null = null;
+  if (stats?.draft_version_id) {
+    const [cats, dishes] = await Promise.all([
+      data.db
+        .from('categories')
+        .select('id, name, position')
+        .eq('menu_version_id', stats.draft_version_id)
+        .order('position'),
+      data.db
+        .from('dishes')
+        .select('id, name, description, price_minor, dietary, available, category_id, position')
+        .eq('menu_version_id', stats.draft_version_id)
+        .order('position'),
+    ]);
+    draft = {
+      versionId: stats.draft_version_id,
+      categories: (cats.data ?? []) as DraftCategory[],
+      dishes: (dishes.data ?? []) as DraftDish[],
+    };
+  }
+
+  const { data: reportsData } = await data.db
+    .from('reports')
+    .select('id, dish_id, type, note, status, created_at, resolved_at, resolution_note')
+    .eq('venue_id', venue.id)
+    .order('created_at', { ascending: false })
+    .limit(50);
+  const reports = (reportsData ?? []) as OwnerReport[];
+
+  const dishIds = Array.from(new Set(reports.map((r) => r.dish_id).filter(Boolean))) as string[];
+  const dishNames: Record<string, string> = {};
+  if (dishIds.length > 0) {
+    const { data: dishRows } = await data.db.from('dishes').select('id, name').in('id', dishIds);
+    (dishRows ?? []).forEach((d) => {
+      dishNames[d.id] = d.name;
+    });
+  }
+
+  const published = await data.repo.getPublishedMenu(venue.id);
+
+  return (
+    <OwnerConsole
+      venue={{ id: venue.id, name: venue.name, slug: venue.slug, area: venue.area }}
+      role={membership.role}
+      stats={stats}
+      draft={draft}
+      reports={reports}
+      dishNames={dishNames}
+      publishedVersion={
+        published
+          ? { version: published.version, dishes: published.dishes.length, publishedAt: published.publishedAt }
+          : null
+      }
+    />
+  );
+}
