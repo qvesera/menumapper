@@ -82,7 +82,7 @@ Without Supabase env vars the app shows a setup notice instead of fake data.
 
 ## Auth notes
 
-- Magic link + Google via Supabase Auth (`@supabase/ssr` cookies; middleware refreshes the session).
+- Sign-in methods: **magic link**, **password** (email + password tab) and **Google** via Supabase Auth (`@supabase/ssr` cookies; middleware refreshes the session).
 - **Magic links are PKCE**: the browser that requests the link stores a verifier cookie, so the email link must be opened in that same browser. Opening it in another browser/device fails with `error=auth` (the login page explains why via `reason=`). Google sign-in has no such limit.
 - Cross-device magic links use the `token_hash` flow: `/auth/confirm` handles `?token_hash=…&type=…` server-side with `verifyOtp`. Templates live in `supabase/templates/` and are declared in `supabase/config.jsonc`. **They cannot be pushed on the free tier with the default email provider** (`entitlement_required: auth.email_templates`) — configure custom SMTP or upgrade, push a trimmed config containing only the `auth.email.template` block, and the cross-device flow starts working with no code change.
 - Error reasons are surfaced on `/login?error=auth&reason=…` (mapped in `app/login/page.tsx`).

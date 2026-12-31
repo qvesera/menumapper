@@ -64,7 +64,7 @@ export default async function LoginPage({
         <>
           <LoginForm next={next} />
           <p className="mt-3 text-[10px] text-[#6E6259]">
-            Open the email link in this same browser. Google sign-in works on any device.
+            Open the email link in this same browser. Password and Google sign-in work on any device.
           </p>
         </>
       )}
