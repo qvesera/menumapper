@@ -202,6 +202,17 @@ create table public.menu_version_verifications (
 create index menu_version_verifications_version
   on public.menu_version_verifications (menu_version_id);
 
+-- Reserved for v2 public dish photos (not exposed in v1).
+create table public.dish_images (
+  id uuid primary key default gen_random_uuid(),
+  dish_id uuid not null references public.dishes (id) on delete cascade,
+  uploader_id uuid not null references public.profiles (id) on delete cascade,
+  path text not null,
+  status text not null default 'pending'
+    check (status in ('pending', 'approved', 'rejected')),
+  created_at timestamptz not null default now()
+);
+
 -- ------------------------------------------------------------
 -- Shared table (Phase 3) and scan pipeline (Phase 5) tables.
 -- Created now so the schema is stable; RLS on, no policies yet,
