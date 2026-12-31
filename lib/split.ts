@@ -1,7 +1,7 @@
 export type Money = number; // integer minor units (paise)
 
 export const CURRENCY_SYMBOL = '\u20B9'; // ₹
-export const GST_RATE = 0.05; // 5%
+export const GST_RATE = 0.05; // legacy default tax rate (5%)
 
 /** Format minor units (paise) to INR string with 2 decimals. */
 export function formatInr(minorUnits: number): string {
@@ -46,7 +46,8 @@ export function computeGst(subtotalMinor: number): number {
 
 /** Bill breakdown for a set of items.
  *  items: { id, subtotalMinor, sharerIds[] }
- *  Returns per-person breakdown (personId -> { itemShares, gstShare, total }) plus totals.
+ *  rates: venue tax + service charge percentages (tax defaults to 5%).
+ *  Per-person totals always reconcile to the grand total.
  */
 export interface BillItem {
   id: string;
@@ -54,89 +55,97 @@ export interface BillItem {
   sharerIds: string[];
 }
 
+export interface BillRates {
+  taxRatePercent?: number;
+  serviceChargeRatePercent?: number;
+}
+
 export interface PersonBreakdown {
   personId: string;
-  itemShares: number; // minor units
-  gstShare: number; // minor units
-  total: number; // minor units
+  itemsMinor: number;
+  feesMinor: number;
+  totalMinor: number;
 }
 
 export interface BillBreakdown {
   subtotalMinor: number;
-  gstMinor: number;
+  taxMinor: number;
+  serviceMinor: number;
+  feesMinor: number;
   grandTotalMinor: number;
   perPerson: PersonBreakdown[];
 }
 
-export function computeBillBreakdown(items: BillItem[]): BillBreakdown {
+export function computeBillBreakdown(
+  items: BillItem[],
+  rates: BillRates = {}
+): BillBreakdown {
+  const taxRate = rates.taxRatePercent ?? 5;
+  const serviceRate = rates.serviceChargeRatePercent ?? 0;
+
   const subtotalMinor = items.reduce((acc, it) => acc + it.subtotalMinor, 0);
-  const gstMinor = computeGst(subtotalMinor);
-  const grandTotalMinor = subtotalMinor + gstMinor;
+  const taxMinor = Math.round((subtotalMinor * taxRate) / 100);
+  const serviceMinor = Math.round((subtotalMinor * serviceRate) / 100);
+  const feesMinor = taxMinor + serviceMinor;
+  const grandTotalMinor = subtotalMinor + feesMinor;
 
-  // Allocate GST proportionally to each item's subtotal, largest-remainder so
-  // per-item GST sums to gstMinor.
-  const gstByItem: Record<string, number> = {};
-  if (items.length > 0) {
-    const bases = items.map((it) => Math.floor((gstMinor * it.subtotalMinor) / subtotalMinor));
-    let remaining = gstMinor - bases.reduce((a, b) => a + b, 0);
-    // distribute remaining to largest fractional parts first
-    const order = items
-      .map((it, i) => ({ i, frac: (gstMinor * it.subtotalMinor) / subtotalMinor - bases[i] }))
-      .sort((a, b) => b.frac - a.frac);
-    items.forEach((it, i) => {
-      gstByItem[it.id] = bases[i];
-    });
-    for (const { i } of order) {
-      if (remaining <= 0) break;
-      gstByItem[items[i].id] += 1;
-      remaining -= 1;
-    }
-  }
-
-  const personMap: Map<string, PersonBreakdown> = new Map();
+  const map = new Map<string, PersonBreakdown>();
   const addPerson = (id: string): PersonBreakdown => {
-    let p = personMap.get(id);
+    let p = map.get(id);
     if (!p) {
-      p = { personId: id, itemShares: 0, gstShare: 0, total: 0 };
-      personMap.set(id, p);
+      p = { personId: id, itemsMinor: 0, feesMinor: 0, totalMinor: 0 };
+      map.set(id, p);
     }
     return p;
   };
 
+  let allocatedItems = 0;
   items.forEach((it) => {
     const shares = splitItem(it.subtotalMinor, it.sharerIds);
-    const itemGst = gstByItem[it.id] ?? 0;
-    // Allocate this item's GST across its sharers proportional to their item share.
-    const shareValues = Object.values(shares);
-    const itemSubtotal = shareValues.reduce((a, b) => a + b, 0);
     Object.entries(shares).forEach(([personId, shareMinor]) => {
-      const p = addPerson(personId);
-      p.itemShares += shareMinor;
-      p.gstShare +=
-        itemSubtotal > 0 ? Math.round((itemGst * shareMinor) / itemSubtotal) : 0;
-      p.total = p.itemShares + p.gstShare;
+      addPerson(personId).itemsMinor += shareMinor;
+      allocatedItems += shareMinor;
     });
   });
 
-  // Fix rounding drift so per-person totals sum exactly to grandTotalMinor.
-  const perPerson = Array.from(personMap.values());
-  const sumTotals = perPerson.reduce((a, b) => a + b.total, 0);
-  let drift = grandTotalMinor - sumTotals;
-  if (drift !== 0 && perPerson.length > 0) {
-    const step = drift > 0 ? 1 : -1;
-    let i = 0;
-    while (drift !== 0) {
-      perPerson[i % perPerson.length].total += step;
-      drift -= step;
-      i += 1;
+  // Fees (tax + service) follow each member's item share, largest-remainder.
+  const people = Array.from(map.values());
+  if (feesMinor > 0 && allocatedItems > 0) {
+    let assigned = 0;
+    const parts = people.map((p, index) => {
+      const exact = (feesMinor * p.itemsMinor) / allocatedItems;
+      const base = Math.floor(exact);
+      assigned += base;
+      return { index, base, frac: exact - base };
+    });
+    parts.forEach(({ index, base }) => {
+      people[index].feesMinor = base;
+    });
+    let remaining = feesMinor - assigned;
+    const order = [...parts].sort((a, b) => b.frac - a.frac || a.index - b.index);
+    for (const { index } of order) {
+      if (remaining <= 0) break;
+      people[index].feesMinor += 1;
+      remaining -= 1;
     }
   }
 
-  perPerson.sort((a, b) => b.total - a.total);
-  return {
-    subtotalMinor,
-    gstMinor,
-    grandTotalMinor,
-    perPerson,
-  };
+  people.forEach((p) => {
+    p.totalMinor = p.itemsMinor + p.feesMinor;
+  });
+
+  // Fix rounding drift so per-person totals sum exactly to grandTotalMinor.
+  const sumTotals = people.reduce((a, b) => a + b.totalMinor, 0);
+  let drift = grandTotalMinor - sumTotals;
+  let i = 0;
+  while (drift !== 0 && people.length > 0) {
+    const step = drift > 0 ? 1 : -1;
+    people[i % people.length].totalMinor += step;
+    drift -= step;
+    i += 1;
+  }
+
+  people.sort((a, b) => b.totalMinor - a.totalMinor);
+  return { subtotalMinor, taxMinor, serviceMinor, feesMinor, grandTotalMinor, perPerson: people };
 }
+

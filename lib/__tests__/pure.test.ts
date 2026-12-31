@@ -53,19 +53,50 @@ describe('computeBillBreakdown', () => {
       { id: 'i2', subtotalMinor: 70000, sharerIds: ['a', 'b', 'c'] },
     ];
     const bill = computeBillBreakdown(items);
-    const sum = bill.perPerson.reduce((a, b) => a + b.total, 0);
+    const sum = bill.perPerson.reduce((a, b) => a + b.totalMinor, 0);
     expect(sum).toBe(bill.grandTotalMinor);
-    expect(bill.gstMinor).toBe(5000);
+    expect(bill.taxMinor).toBe(5000);
     expect(bill.subtotalMinor).toBe(100000);
   });
   it('single payer falls back', () => {
     const bill = computeBillBreakdown([{ id: 'i1', subtotalMinor: 10000, sharerIds: [] }]);
     expect(bill.perPerson.length).toBe(1);
-    expect(bill.perPerson[0].total).toBe(10500);
+    expect(bill.perPerson[0].totalMinor).toBe(10500);
   });
   it('computeGst rounds to minor units', () => {
     expect(computeGst(10000)).toBe(500);
     expect(computeGst(3333)).toBe(167);
+  });
+  it('allocates service charge and custom tax across members', () => {
+    const bill = computeBillBreakdown(
+      [
+        { id: 'i1', subtotalMinor: 78000, sharerIds: ['host'] },
+        { id: 'i2', subtotalMinor: 14000, sharerIds: ['host', 'guest'] },
+      ],
+      { taxRatePercent: 5, serviceChargeRatePercent: 10 }
+    );
+    // subtotal 92000 -> tax 4600, service 9200
+    expect(bill.subtotalMinor).toBe(92000);
+    expect(bill.taxMinor).toBe(4600);
+    expect(bill.serviceMinor).toBe(9200);
+    expect(bill.grandTotalMinor).toBe(105800);
+    const sum = bill.perPerson.reduce((a, b) => a + b.totalMinor, 0);
+    expect(sum).toBe(bill.grandTotalMinor);
+    const host = bill.perPerson.find((p) => p.personId === 'host')!;
+    expect(host.itemsMinor).toBe(85000);
+    // fees follow item share: 13800 * 85000 / 92000 = 12750
+    expect(host.feesMinor).toBe(12750);
+  });
+  it('reconciles odd amounts to the paisa', () => {
+    const items = [
+      { id: 'i1', subtotalMinor: 3333, sharerIds: ['a', 'b', 'c'] },
+      { id: 'i2', subtotalMinor: 1, sharerIds: ['a', 'b'] },
+      { id: 'i3', subtotalMinor: 999, sharerIds: ['c'] },
+    ];
+    const bill = computeBillBreakdown(items, { taxRatePercent: 5, serviceChargeRatePercent: 5 });
+    const sum = bill.perPerson.reduce((a, b) => a + b.totalMinor, 0);
+    expect(sum).toBe(bill.grandTotalMinor);
+    expect(bill.subtotalMinor).toBe(4333);
   });
 });
 

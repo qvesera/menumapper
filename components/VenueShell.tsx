@@ -14,6 +14,7 @@ import {
 import { cn } from '@/components/ui/utils';
 import { Toast } from '@/components/toast';
 import { MenuTab } from '@/components/MenuTab';
+import { TableTab } from '@/components/TableTab';
 import { PicksTab } from '@/components/PicksTab';
 import { ProfileTab } from '@/components/ProfileTab';
 import { RateNoteSheet } from '@/components/RateNoteSheet';
@@ -263,12 +264,13 @@ export function VenueShell({
           onVerify={() => setSheet({ kind: 'verify' })}
         />
         {activeTab === 'table' && (
-          <section className="px-4 py-10 text-center space-y-2">
-            <h2 className="text-lg font-extrabold tracking-tight">Shared table</h2>
-            <p className="text-xs text-[#6E6259] max-w-xs mx-auto">
-              Live table carts, split maths and QR join ship in Phase 3. Nothing here is simulated.
-            </p>
-          </section>
+          <TableTab
+            venueSlug={venue.slug}
+            dishes={dishes}
+            viewer={viewer}
+            online={online}
+            onToast={showToast}
+          />
         )}
         {activeTab === 'picks' && (
           <PicksTab dishes={dishes} dishLogs={dishLogs} triedIds={triedIds} />
