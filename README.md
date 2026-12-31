@@ -87,7 +87,43 @@ Without Supabase env vars the app shows a setup notice instead of fake data.
 - Cross-device magic links use the `token_hash` flow: `/auth/confirm` handles `?token_hash=…&type=…` server-side with `verifyOtp`. Templates live in `supabase/templates/` and are declared in `supabase/config.jsonc`. **They cannot be pushed on the free tier with the default email provider** (`entitlement_required: auth.email_templates`) — configure custom SMTP or upgrade, push a trimmed config containing only the `auth.email.template` block, and the cross-device flow starts working with no code change.
 - Error reasons are surfaced on `/login?error=auth&reason=…` (mapped in `app/login/page.tsx`).
 
+## Test accounts
+
+`npm run seed:test-users` creates three confirmed accounts in the linked Supabase
+project, wires roles on the sample venue, and prints fresh sign-in links
+(no email sent, so the built-in rate limit doesn't apply):
+
+| Account | Password | Role |
+|---|---|---|
+| `diner@dishlog.test` | `TestDiner123!` | diner — 2 seeded logs at Kora Bistro |
+| `owner@dishlog.test` | `TestOwner123!` | `venue_members` owner on Kora Bistro |
+| `manager@dishlog.test` | `TestManager123!` | `venue_members` manager on Kora Bistro |
+
+```bash
+SUPABASE_SERVICE_ROLE_KEY=... npm run seed:test-users                         # localhost:3000 links
+SUPABASE_SERVICE_ROLE_KEY=... npm run seed:test-users -- --base https://menumapper.netlify.app
+```
+
+Idempotent — safe to re-run for fresh links. There is no platform-wide "super admin"
+role yet; owner membership is the highest privilege in v1 (Phase 4 adds the console
+that consumes it). `SUPABASE_SERVICE_ROLE_KEY` is server-only — never expose it.
+
+Supabase's built-in email provider is capped at a couple of mails per hour; the login
+form now explains that instead of showing the raw API error.
+
 ## Scripts
+
+```bash
+npm run verify     # typecheck + lint + unit tests + next build
+npm run smoke      # boots next start on :3311 and checks the real routes
+```
+
+Dev sign-in without email (rate limits don't apply, no inbox needed):
+
+```bash
+SUPABASE_SERVICE_ROLE_KEY=... node scripts/dev-login.mjs you@example.com
+# prints a /auth/confirm?token_hash=... URL — open it in any browser
+```
 
 ```bash
 npm run dev        # dev server

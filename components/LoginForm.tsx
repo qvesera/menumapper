@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
+import { friendlyAuthError } from '@/lib/auth-messages';
 import { Mail, LogIn, Loader2 } from 'lucide-react';
 
 export function LoginForm({ next = '/venues' }: { next?: string }) {
@@ -35,7 +36,7 @@ export function LoginForm({ next = '/venues' }: { next?: string }) {
     });
     if (error) {
       setStatus('error');
-      setMessage(error.message);
+      setMessage(friendlyAuthError(error.message));
       return;
     }
     setStatus('sent');

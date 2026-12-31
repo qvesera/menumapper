@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "verify": "npm run typecheck && npm run lint && npm test && npm run build",
     "smoke": "node scripts/smoke-local.mjs",
+    "seed:test-users": "node scripts/seed-test-users.mjs",
     "deploy:publish": "node scripts/publish-staging.mjs"
   },
   "dependencies": {
