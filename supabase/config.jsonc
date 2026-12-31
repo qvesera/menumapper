@@ -288,12 +288,16 @@
       // },
 
       // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      "template": {
+        "confirmation": {
+          "subject": "Confirm your DishLog account",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "magic_link": {
+          "subject": "Your DishLog sign-in link",
+          "content_path": "./supabase/templates/magic_link.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

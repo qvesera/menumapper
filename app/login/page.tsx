@@ -8,10 +8,31 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = { title: 'Sign in — DishLog' };
 
+const REASONS: Record<string, string> = {
+  code_verifier:
+    'That link was opened in a different browser or device. Request a new link and open it in this same browser.',
+  flow_state:
+    'That link was opened in a different browser, or already used. Request a new link and open it in this same browser.',
+  otp_expired: 'That sign-in link expired. Request a new one.',
+  invalid_grant: 'That link expired or was already used. Request a new one.',
+  missing_token: 'That link was incomplete. Request a new one.',
+  missing_code: 'That sign-in link did not work. Request a new one.',
+  access_denied: 'Sign-in was cancelled.',
+  email_exists: 'That email already has an account — request a sign-in link instead.',
+  email_not_confirmed: 'Confirm your email first, then sign in again.',
+};
+
+function failureMessage(reason?: string): string {
+  if (!reason) return 'That sign-in link did not work. Request a new one.';
+  const key = Object.keys(REASONS).find((k) => reason.toLowerCase().includes(k));
+  if (key) return REASONS[key];
+  return `Sign-in failed: ${reason.slice(0, 140)}`;
+}
+
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: { next?: string; error?: string };
+  searchParams: { next?: string; error?: string; reason?: string };
 }) {
   const data = await getServerData();
   const next = searchParams.next?.startsWith('/') ? searchParams.next : '/venues';
@@ -30,7 +51,7 @@ export default async function LoginPage({
 
       {searchParams.error === 'auth' && (
         <p role="alert" className="mb-4 rounded-xl bg-[#F9EBE4] px-3 py-2 text-[11px] font-semibold text-[#B83227]">
-          That sign-in link did not work. Request a new one.
+          {failureMessage(searchParams.reason)}
         </p>
       )}
 
@@ -40,7 +61,12 @@ export default async function LoginPage({
           <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to enable sign-in.
         </p>
       ) : (
-        <LoginForm next={next} />
+        <>
+          <LoginForm next={next} />
+          <p className="mt-3 text-[10px] text-[#6E6259]">
+            Open the email link in this same browser. Google sign-in works on any device.
+          </p>
+        </>
       )}
 
       <Link href="/venues" className="mt-8 text-center text-[11px] font-semibold text-[#8C4A32] hover:underline">

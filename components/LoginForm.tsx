@@ -9,8 +9,16 @@ export function LoginForm({ next = '/venues' }: { next?: string }) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [message, setMessage] = useState('');
 
-  const redirectTo = () =>
-    `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+  const redirectTo = () => `${window.location.origin}/auth/callback`;
+
+  // The email link opens /auth/confirm on any device; remember where to land.
+  const rememberNext = () => {
+    try {
+      document.cookie = `dishlog_next=${encodeURIComponent(next)}; path=/; max-age=3600; samesite=lax`;
+    } catch {
+      // cookies unavailable — the callback falls back to /venues
+    }
+  };
 
   const sendMagicLink = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -19,6 +27,7 @@ export function LoginForm({ next = '/venues' }: { next?: string }) {
       setMessage('Supabase is not configured on this deployment.');
       return;
     }
+    rememberNext();
     setStatus('sending');
     const { error } = await createClient().auth.signInWithOtp({
       email: email.trim(),
@@ -30,7 +39,7 @@ export function LoginForm({ next = '/venues' }: { next?: string }) {
       return;
     }
     setStatus('sent');
-    setMessage(`Magic link sent to ${email.trim()}. Check your inbox.`);
+    setMessage(`Magic link sent to ${email.trim()}. Open it on any device — it expires in 1 hour.`);
   };
 
   const signInWithGoogle = async () => {
@@ -39,6 +48,7 @@ export function LoginForm({ next = '/venues' }: { next?: string }) {
       setMessage('Supabase is not configured on this deployment.');
       return;
     }
+    rememberNext();
     const { error } = await createClient().auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: redirectTo() },
