@@ -1,12 +1,17 @@
 import { defineConfig } from 'vitest/config';
+import path from 'node:path';
 
 export default defineConfig({
   test: {
     environment: 'node',
     globals: true,
-    include: ['lib/**/__tests__/**/*.test.ts'],
+    include: ['lib/**/__tests__/**/*.test.{ts,tsx}'],
   },
   resolve: {
-    extensions: ['.ts', '.js', '.json'],
+    alias: {
+      '@': path.resolve(process.cwd()),
+    },
+    extensions: ['.ts', '.tsx', '.js', '.json'],
   },
 });
+

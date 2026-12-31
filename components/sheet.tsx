@@ -13,13 +13,25 @@ interface SheetProps {
 
 const FOCUSABLE =
   'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href]';
+// Prefer real fields over the close button when focusing on open.
+const FIRST_FIELD =
+  'input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [data-autofocus]';
 
 /**
  * Bottom sheet with Escape/backdrop close, scroll lock, focus trap and
  * focus restore. Mounted only while open so hidden controls stay untabbable.
+ *
+ * The focus effect depends on `open` only: parents pass inline `onClose`
+ * callbacks, and re-running the effect on every render used to steal focus
+ * from the field being typed in.
  */
 export function Sheet({ open = false, onClose = () => {}, label, children }: SheetProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -27,12 +39,15 @@ export function Sheet({ open = false, onClose = () => {}, label, children }: She
     document.body.style.overflow = 'hidden';
 
     const panel = panelRef.current;
-    const first = panel?.querySelector<HTMLElement>(FOCUSABLE);
-    first?.focus();
+    if (panel) {
+      const field = panel.querySelector<HTMLElement>(FIRST_FIELD);
+      const anyFocusable = panel.querySelector<HTMLElement>(FOCUSABLE);
+      (field ?? anyFocusable ?? panel).focus();
+    }
 
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key !== 'Tab' || !panel) return;
@@ -55,7 +70,7 @@ export function Sheet({ open = false, onClose = () => {}, label, children }: She
       document.removeEventListener('keydown', handleKey);
       previouslyFocused?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -66,6 +81,7 @@ export function Sheet({ open = false, onClose = () => {}, label, children }: She
         role="dialog"
         aria-modal="true"
         aria-label={label}
+        tabIndex={-1}
         className="sheet-panel relative"
         onClick={(e) => e.stopPropagation()}
       >
