@@ -12,6 +12,9 @@ const nextConfig = {
   images: {
     domains: [],
   },
+  async redirects() {
+    return [{ source: '/', destination: '/venues', permanent: false }];
+  },
   async headers() {
     return [
       {

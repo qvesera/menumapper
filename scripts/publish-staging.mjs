@@ -3,11 +3,31 @@
 // Netlify auto-publishing is off for this site, so pushes build a deploy but
 // leave the live URL on the previous one until it is promoted.
 //
-// Usage: npm run deploy:publish
+// Local-first: run `npm run verify && npm run smoke` (and test in the browser)
+// before promoting. This script refuses to run without --yes so publishing is
+// always a deliberate step.
+//
+// Usage: npm run deploy:publish -- --yes
 // Token: NETLIFY_AUTH_TOKEN, or the token `netlify login` stored locally.
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+
+if (!process.argv.includes('--yes')) {
+  console.error(
+    [
+      'Refusing to publish without confirmation.',
+      '',
+      'Test locally first:',
+      '  npm run verify      # typecheck + lint + unit tests + build',
+      '  npm run smoke       # boots next start, checks routes',
+      '',
+      'Then:',
+      '  npm run deploy:publish -- --yes',
+    ].join('\n')
+  );
+  process.exit(1);
+}
 
 const SITE_ID = process.env.NETLIFY_SITE_ID ?? '640eb38d-5202-46b6-8673-45455501e0ae';
 

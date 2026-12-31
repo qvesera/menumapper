@@ -32,19 +32,32 @@ Site: <https://menumapper.netlify.app> (Netlify project `menumapper`, repo `qves
   - `NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key>` (public by design)
 - Supabase auth allow-list includes `https://menumapper.netlify.app/auth/callback`, `https://*--menumapper.netlify.app/auth/callback` and the local origins.
 
-Usage:
+## Local-first workflow
+
+**Nothing is published until it passes locally.**
 
 ```bash
-netlify link --id 640eb38d-5202-46b6-8673-45455501e0ae   # once per clone
-git push                                                # main → builds a production deploy
-npm run deploy:publish                                  # promotes the newest ready deploy to the live URL
-netlify deploy --build --prod                           # alternative: build locally and publish directly
+npm run verify     # typecheck + lint + unit tests + next build
+npm run smoke      # boots `next start` on :3311 and checks real routes
+npm run dev        # optional: click through in the browser on :3000
 ```
 
+`npm run smoke` covers: `/api/health` (supabase flag), `/` → `/venues` redirect,
+`/venues`, `/venue/kora-bistro`, `/login` (+ cross-browser hint), `/table/<code>` join page,
+`/auth/confirm` with no token. Set `SUPABASE_SERVICE_ROLE_KEY` to also exercise the full
+`token_hash` sign-in round trip (creates and deletes a temp user).
+
+Only when those pass and the change has been eyeballed in the browser:
+
+```bash
+git push                                              # main → Netlify builds a deploy (not published)
+npm run deploy:publish -- --yes                       # promotes the newest ready deploy to the live URL
+```
+
+`deploy:publish` refuses to run without `--yes` on purpose — publishing is a deliberate step.
+
 **Auto publishing is off** on the Netlify site: pushes build a deploy but leave
-`menumapper.netlify.app` on the previous one until it is promoted. Either run
-`npm run deploy:publish` after CI finishes, or flip *Deploys → Auto publishing*
-back on in the Netlify UI.
+`menumapper.netlify.app` on the previous one until it is promoted.
 
 Notes / limits:
 

@@ -11,6 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "verify": "npm run typecheck && npm run lint && npm test && npm run build",
+    "smoke": "node scripts/smoke-local.mjs",
     "deploy:publish": "node scripts/publish-staging.mjs"
   },
   "dependencies": {
