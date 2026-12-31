@@ -36,9 +36,15 @@ Usage:
 
 ```bash
 netlify link --id 640eb38d-5202-46b6-8673-45455501e0ae   # once per clone
-netlify deploy --build --context deploy-preview         # manual preview
-git push                                                # main → staging deploy
+git push                                                # main → builds a production deploy
+npm run deploy:publish                                  # promotes the newest ready deploy to the live URL
+netlify deploy --build --prod                           # alternative: build locally and publish directly
 ```
+
+**Auto publishing is off** on the Netlify site: pushes build a deploy but leave
+`menumapper.netlify.app` on the previous one until it is promoted. Either run
+`npm run deploy:publish` after CI finishes, or flip *Deploys → Auto publishing*
+back on in the Netlify UI.
 
 Notes / limits:
 
