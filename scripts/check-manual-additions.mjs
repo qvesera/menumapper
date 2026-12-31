@@ -1,8 +1,11 @@
 #!/usr/bin/env node
-// Acceptance — manual dish requests + user-added places.
+// Acceptance — community dish proposals (users add, other users verify) +
+// places added without ownership.
 //
 //   node scripts/check-manual-additions.mjs
 //   SUPABASE_SERVICE_ROLE_KEY=... node scripts/check-manual-additions.mjs   # cleans up test rows
+//
+// Needs the seeded users (npm run seed:test-users): diner@, diner2@, owner@.
 import { readFileSync } from 'node:fs';
 
 function loadEnvLocal() {
@@ -64,125 +67,126 @@ async function rest(path, { method = 'GET', token = ANON, body, prefer } = {}) {
 }
 const rpc = (token, fn, args) => rest(`/rest/v1/rpc/${fn}`, { method: 'POST', token, body: args });
 
-const owner = await signIn('owner@dishlog.test', 'TestOwner123!');
 const diner = await signIn('diner@dishlog.test', 'TestDiner123!');
+const diner2 = await signIn('diner2@dishlog.test', 'TestDiner2!');
+const owner = await signIn('owner@dishlog.test', 'TestOwner123!');
 
 const venue = (await rest('/rest/v1/venues?slug=eq.kora-bistro&select=id', { token: diner.token })).body?.[0];
 check('sample venue resolved', Boolean(venue));
 if (!venue) process.exit(1);
 
-// --- A. manual dish request -------------------------------------------------
-const bad1 = await rpc(diner.token, 'create_dish_request', {
-  p_venue_id: venue.id,
-  p_name: '   ',
-});
-check('blank dish name rejected', !bad1.ok && /invalid_name/.test(JSON.stringify(bad1.body)));
+const counts = async (id) =>
+  (await rest(`/rest/v1/dish_proposal_counts?proposal_id=eq.${id}&select=*`)).body?.[0];
+const statusOf = async (id) =>
+  (await rest(`/rest/v1/dish_proposals?id=eq.${id}&select=status`)).body?.[0]?.status;
 
-const bad2 = await rpc(diner.token, 'create_dish_request', {
+// --- validation -------------------------------------------------------------
+const bad1 = await rpc(diner.token, 'propose_dish', { p_venue_id: venue.id, p_name: '   ' });
+check('blank dish name rejected', !bad1.ok && /invalid_name/.test(JSON.stringify(bad1.body)));
+const bad2 = await rpc(diner.token, 'propose_dish', {
   p_venue_id: venue.id,
   p_name: 'Too Expensive',
   p_price_minor: -5,
 });
 check('negative price rejected', !bad2.ok && /invalid_price/.test(JSON.stringify(bad2.body)));
-
-const bad3 = await rpc(diner.token, 'create_dish_request', {
+const bad3 = await rpc(diner.token, 'propose_dish', {
   p_venue_id: venue.id,
   p_name: 'Weird Type',
   p_dietary: 'vegan-ish',
 });
 check('bad dietary rejected', !bad3.ok && /invalid_dietary/.test(JSON.stringify(bad3.body)));
 
-const req = await rpc(diner.token, 'create_dish_request', {
+// --- propose -> open, proposer auto-confirmed --------------------------------
+const p1 = await rpc(diner.token, 'propose_dish', {
   p_venue_id: venue.id,
-  p_name: 'Kulcha Manual',
+  p_name: 'Kulcha Community',
   p_price_minor: 6000,
   p_dietary: 'nonveg',
-  p_note: 'seen on the specials board',
+  p_description: 'crispy',
 });
-check('diner creates a manual dish request', req.ok && typeof req.body === 'string', String(req.body).slice(0, 8));
-const jobId = req.body;
+check('diner proposes a dish', p1.ok && p1.body?.id && p1.body?.merged === false, JSON.stringify(p1.body));
+const proposalId = p1.body.id;
+check('new proposal is open', (await statusOf(proposalId)) === 'open');
+check('proposer counts as 1 confirmation', (await counts(proposalId))?.confirm_count === 1);
 
-const job = await rest(`/rest/v1/scan_jobs?select=id,status,kind,extracted&id=eq.${jobId}`, { token: diner.token });
-const jobRow = job.body?.[0];
-check('request is needs_review immediately', jobRow?.status === 'needs_review', jobRow?.status);
-const item = jobRow?.extracted?.items?.[0];
-check('extracted item carries manual fields', item?.name === 'Kulcha Manual' && item?.price_minor === 6000 && item?.dietary === 'nonveg', JSON.stringify(item));
+const anonSees = await rest(`/rest/v1/dish_proposals?id=eq.${proposalId}&select=name`);
+check('anon can read proposals', anonSees.body?.[0]?.name === 'Kulcha Community');
 
-const approved = await rpc(owner.token, 'resolve_scan_job', { p_scan_job_id: jobId, p_status: 'approved' });
-check('owner approves into draft', approved.ok && approved.body?.added_to_draft === 1, JSON.stringify(approved.body));
-
-const stats = await rpc(owner.token, 'owner_venue_stats', { p_venue_id: venue.id });
-const draftId = stats.body?.draft_version_id;
-const draftDishes = await rest(`/rest/v1/dishes?select=id,name,price_minor,dietary&menu_version_id=eq.${draftId}`, { token: owner.token });
-const manualDish = draftDishes.body?.find((d) => d.name === 'Kulcha Manual');
-check('manual dish is in the draft with typed values', manualDish?.price_minor === 6000 && manualDish?.dietary === 'nonveg', JSON.stringify(manualDish));
-
-// --- B. user adds a place ---------------------------------------------------
-const placeName = `Acceptance Place ${Date.now()}`;
-const created = await rpc(diner.token, 'create_venue', {
-  p_name: placeName,
-  p_area: 'Test Area',
-  p_cuisine: 'Indian',
+// proposer cannot vote on their own suggestion
+const selfVote = await rpc(diner.token, 'vote_dish_proposal', {
+  p_proposal_id: proposalId,
+  p_vote: 'dispute',
 });
+check('cannot vote own proposal', !selfVote.ok && /cannot_vote_own_proposal/.test(JSON.stringify(selfVote.body)));
+
+// --- duplicate name merges into a confirmation ------------------------------
+const dup = await rpc(diner2.token, 'propose_dish', {
+  p_venue_id: venue.id,
+  p_name: '  kulcha community ',
+  p_price_minor: 6000,
+});
+check('duplicate name merges', dup.ok && dup.body?.merged === true && dup.body?.id === proposalId, JSON.stringify(dup.body));
+check('second user confirm -> 2 of 3', (await counts(proposalId))?.confirm_count === 2);
+check('still open at 2', (await statusOf(proposalId)) === 'open');
+
+// --- third distinct user -> verified; a dispute demotes ---------------------
+const v3 = await rpc(owner.token, 'vote_dish_proposal', { p_proposal_id: proposalId, p_vote: 'confirm' });
+check('third distinct confirmation -> verified', v3.ok && v3.body?.status === 'verified', JSON.stringify(v3.body));
+check('verified is public', (await statusOf(proposalId)) === 'verified');
+
+const dispute = await rpc(diner2.token, 'vote_dish_proposal', { p_proposal_id: proposalId, p_vote: 'dispute' });
+check('one dispute demotes to disputed', dispute.ok && dispute.body?.status === 'disputed', JSON.stringify(dispute.body));
+check('counts after dispute', (await counts(proposalId))?.confirm_count === 2 && (await counts(proposalId))?.dispute_count === 1);
+
+const reconfirm = await rpc(diner2.token, 'vote_dish_proposal', { p_proposal_id: proposalId, p_vote: 'confirm' });
+check('changing vote back re-verifies', reconfirm.ok && reconfirm.body?.status === 'verified', JSON.stringify(reconfirm.body));
+
+// --- withdraw ---------------------------------------------------------------
+const foreignWithdraw = await rpc(diner2.token, 'withdraw_dish_proposal', { p_proposal_id: proposalId });
+check('only the proposer can withdraw', !foreignWithdraw.ok && /not_allowed/.test(JSON.stringify(foreignWithdraw.body)));
+const ownWithdraw = await rpc(diner.token, 'withdraw_dish_proposal', { p_proposal_id: proposalId });
+check('proposer withdraws', ownWithdraw.ok && ownWithdraw.body === true, JSON.stringify(ownWithdraw.body));
+check('withdrawn proposal is gone', ((await rest(`/rest/v1/dish_proposals?id=eq.${proposalId}&select=id`)).body ?? []).length === 0);
+
+// --- place added WITHOUT ownership -----------------------------------------
+const placeName = `Community Place ${Date.now()}`;
+const created = await rpc(diner.token, 'create_venue', { p_name: placeName, p_area: 'Test Area' });
 check('diner adds a place', created.ok && typeof created.body?.slug === 'string', JSON.stringify(created.body));
 const newVenue = created.body;
 
-const anonVenue = await rest(`/rest/v1/venues?select=id,name,slug,is_sample&slug=eq.${newVenue.slug}`);
-check('new place is discoverable by anon', anonVenue.body?.[0]?.name === placeName && anonVenue.body?.[0]?.is_sample === false, JSON.stringify(anonVenue.body?.[0]));
-
-const memberships = await rest(`/rest/v1/venue_members?select=venue_id,role,status&venue_id=eq.${newVenue.id}`, { token: diner.token });
-check('creator became owner member', memberships.body?.[0]?.role === 'owner' && memberships.body?.[0]?.status === 'active', JSON.stringify(memberships.body?.[0]));
-
-const dup = await rpc(diner.token, 'create_venue', { p_name: placeName, p_area: 'Test Area' });
-check('duplicate name gets a unique slug', dup.ok && dup.body?.slug !== newVenue.slug, dup.body?.slug);
-
-// creator can build and publish the new venue's menu
-const draft = await rpc(diner.token, 'ensure_menu_draft', { p_venue_id: newVenue.id });
-check('creator can start a draft for the new venue', draft.ok && typeof draft.body === 'string');
-const cat = await rest('/rest/v1/categories', {
-  method: 'POST',
+const venueRow = (await rest(`/rest/v1/venues?id=eq.${newVenue.id}&select=created_by,is_sample`)).body?.[0];
+check('venue records created_by', venueRow?.created_by === diner.uid);
+const memberships = await rest(`/rest/v1/venue_members?select=venue_id,role&venue_id=eq.${newVenue.id}`, {
   token: diner.token,
-  body: { menu_version_id: draft.body, name: 'Specials', position: 1 },
-  prefer: 'return=representation',
 });
-check('creator adds a category', cat.body?.[0]?.id != null);
-await rest('/rest/v1/dishes', {
-  method: 'POST',
-  token: diner.token,
-  body: {
-    menu_version_id: draft.body,
-    category_id: cat.body?.[0]?.id ?? null,
-    name: 'House Chai',
-    description: 'Added by the place creator',
-    price_minor: 3000,
-    dietary: 'veg',
-    available: true,
-    position: 1,
-    source: 'venue',
-  },
+check('creator is NOT made an owner', (memberships.body ?? []).length === 0, JSON.stringify(memberships.body));
+check('anon can discover the new place', ((await rest(`/rest/v1/venues?slug=eq.${newVenue.slug}&select=name`)).body ?? []).length === 1);
+
+const draftAttempt = await rpc(diner.token, 'ensure_menu_draft', { p_venue_id: newVenue.id });
+check('creator cannot open a menu draft', !draftAttempt.ok && /not_venue_member/.test(JSON.stringify(draftAttempt.body)));
+const statsAttempt = await rpc(diner.token, 'owner_venue_stats', { p_venue_id: newVenue.id });
+check('creator cannot read owner stats', !statsAttempt.ok && /not_venue_member/.test(JSON.stringify(statsAttempt.body)));
+
+// community can still propose dishes for an ownerless place
+const proposal2 = await rpc(diner2.token, 'propose_dish', {
+  p_venue_id: newVenue.id,
+  p_name: 'House Chai',
+  p_price_minor: 3000,
+  p_dietary: 'veg',
 });
-const pub = await rpc(diner.token, 'publish_menu_version', { p_menu_version_id: draft.body });
-check('creator publishes the new venue menu', pub.ok && pub.body?.status === 'published', JSON.stringify(pub.body));
-
-const anonDish = await rest(`/rest/v1/dishes?select=name&menu_version_id=eq.${draft.body}`);
-check('anon sees the published dish', anonDish.body?.some((d) => d.name === 'House Chai'));
-
-// another account cannot manage this venue
-const foreign = await rpc(owner.token, 'ensure_menu_draft', { p_venue_id: newVenue.id });
-check('non-member owner cannot edit the new venue', !foreign.ok && /not_venue_member/.test(JSON.stringify(foreign.body)));
+check('dish proposed on an ownerless place', proposal2.ok && proposal2.body?.merged === false, JSON.stringify(proposal2.body));
+const newVenueProposal = proposal2.body?.id;
 
 // --- cleanup ----------------------------------------------------------------
-if (manualDish?.id) {
-  await rest(`/rest/v1/dishes?id=eq.${manualDish.id}`, { method: 'DELETE', token: owner.token });
-}
 if (SERVICE) {
   const H = { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` };
-  await fetch(`${BASE}/rest/v1/scan_jobs?id=eq.${jobId}`, { method: 'DELETE', headers: H });
   await fetch(`${BASE}/rest/v1/venues?id=eq.${newVenue.id}`, { method: 'DELETE', headers: H });
-  if (dup.body?.id) await fetch(`${BASE}/rest/v1/venues?id=eq.${dup.body.id}`, { method: 'DELETE', headers: H });
-  console.log('cleaned up test job + places');
+  if (newVenueProposal) {
+    await fetch(`${BASE}/rest/v1/dish_proposals?id=eq.${newVenueProposal}`, { method: 'DELETE', headers: H });
+  }
+  console.log('cleaned up test place + proposal');
 }
 
-console.log(fails === 0 ? '\nAll manual-additions checks passed.' : `\n${fails} check(s) failed.`);
+console.log(fails === 0 ? '\nAll community-addition checks passed.' : `\n${fails} check(s) failed.`);
 process.exit(fails === 0 ? 0 : 1);
 

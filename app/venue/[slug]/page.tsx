@@ -3,6 +3,7 @@ import { getServerData } from '@/lib/data';
 import { BackendNotice } from '@/components/BackendNotice';
 import { VenueShell } from '@/components/VenueShell';
 import type { VerificationCounts } from '@/lib/types';
+import type { DishProposal } from '@/lib/community';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +32,57 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
     user ? repo.getProfile(user.id) : Promise.resolve(null),
   ]);
 
+  // Community dish suggestions + their confirmation counts + the viewer's votes.
+  const { data: proposalRows } = await data.db
+    .from('dish_proposals')
+    .select('id, venue_id, proposed_by, name, description, price_minor, dietary, image_paths, status, verified_at, created_at')
+    .eq('venue_id', venue.id)
+    .order('created_at', { ascending: false })
+    .limit(60);
+  const rows: any[] = proposalRows ?? [];
+  const proposalIds = rows.map((r) => r.id as string);
+
+  const [countsRes, myVotesRes] = proposalIds.length
+    ? await Promise.all([
+        data.db
+          .from('dish_proposal_counts')
+          .select('proposal_id, confirm_count, dispute_count, status')
+          .in('proposal_id', proposalIds),
+        user
+          ? data.db
+              .from('dish_proposal_votes')
+              .select('proposal_id, vote')
+              .in('proposal_id', proposalIds)
+          : Promise.resolve({ data: [] as { proposal_id: string; vote: string }[] }),
+      ])
+    : [{ data: [] }, { data: [] }];
+
+  const countBy = new Map(
+    ((countsRes.data ?? []) as any[]).map((c) => [c.proposal_id as string, c])
+  );
+  const voteBy = new Map(
+    ((myVotesRes.data ?? []) as { proposal_id: string; vote: string }[]).map((v) => [
+      v.proposal_id,
+      v.vote,
+    ])
+  );
+  const proposals: DishProposal[] = rows.map((r) => ({
+    id: r.id,
+    venue_id: r.venue_id,
+    proposed_by: r.proposed_by,
+    name: r.name,
+    description: r.description ?? '',
+    price_minor: Number(r.price_minor ?? 0),
+    dietary: r.dietary === 'nonveg' ? 'nonveg' : 'veg',
+    image_paths: (r.image_paths as string[]) ?? [],
+    status: r.status,
+    verified_at: r.verified_at ?? null,
+    created_at: r.created_at,
+    confirm_count: Number(countBy.get(r.id)?.confirm_count ?? 0),
+    dispute_count: Number(countBy.get(r.id)?.dispute_count ?? 0),
+    my_vote: (voteBy.get(r.id) as DishProposal['my_vote']) ?? null,
+  }));
+
   return (
     <VenueShell
       venue={venue}
@@ -39,6 +91,7 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
       verification={verification}
       myVote={myVote}
       visitedVenues={visitedVenues}
+      proposals={proposals}
       viewer={
         user
           ? {

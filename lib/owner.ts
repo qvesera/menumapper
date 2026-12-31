@@ -65,7 +65,7 @@ const MESSAGES: Record<string, string> = {
   invalid_cuisine: 'Cuisine is too long (max 40 characters).',
   invalid_currency: 'Currency must be a 3-letter code.',
   invalid_tax_rate: 'Tax rate must be between 0 and 50%.',
-  too_many_venues: 'You already own 10 venues — that is the cap.',
+  too_many_venues: 'You already added 5 places in the last 24 hours — try again later.',
 };
 
 export interface CreatedVenue {

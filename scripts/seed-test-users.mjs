@@ -167,6 +167,7 @@ async function loginLink(email) {
 
 const SPEC = [
   { email: 'diner@dishlog.test', password: 'TestDiner123!', displayName: 'Test Diner', role: null, logs: true },
+  { email: 'diner2@dishlog.test', password: 'TestDiner2!', displayName: 'Test Diner Two', role: null, logs: false },
   { email: 'owner@dishlog.test', password: 'TestOwner123!', displayName: 'Test Owner', role: 'owner', logs: false },
   { email: 'manager@dishlog.test', password: 'TestManager123!', displayName: 'Test Manager', role: 'manager', logs: false },
 ];

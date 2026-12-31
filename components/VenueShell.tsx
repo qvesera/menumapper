@@ -16,6 +16,8 @@ import { Toast } from '@/components/toast';
 import { MenuTab } from '@/components/MenuTab';
 import { TableTab } from '@/components/TableTab';
 import { DinerMissingDish } from '@/components/DinerMissingDish';
+import { CommunityDishes } from '@/components/CommunityDishes';
+import type { DishProposal } from '@/lib/community';
 import { PicksTab } from '@/components/PicksTab';
 import { ProfileTab } from '@/components/ProfileTab';
 import { RateNoteSheet } from '@/components/RateNoteSheet';
@@ -47,6 +49,7 @@ export interface VenueShellProps {
   verification: VerificationCounts;
   myVote: VerificationVote | null;
   visitedVenues: VisitedVenue[];
+  proposals: DishProposal[];
   viewer: { id: string; email: string; displayName: string } | null;
 }
 
@@ -62,6 +65,7 @@ export function VenueShell({
   verification,
   myVote,
   visitedVenues,
+  proposals,
   viewer,
 }: VenueShellProps) {
   const router = useRouter();
@@ -265,12 +269,20 @@ export function VenueShell({
           onVerify={() => setSheet({ kind: 'verify' })}
         />
         {activeTab === 'menu' && (
-          <DinerMissingDish
-            venueId={venue.id}
-            viewer={viewer}
-            online={online}
-            onToast={showToast}
-          />
+          <>
+            <DinerMissingDish
+              venueId={venue.id}
+              viewer={viewer}
+              online={online}
+              onToast={showToast}
+            />
+            <CommunityDishes
+              proposals={proposals}
+              viewerId={viewer?.id ?? null}
+              online={online}
+              onToast={showToast}
+            />
+          </>
         )}
         {activeTab === 'table' && (
           <TableTab

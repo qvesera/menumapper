@@ -42,9 +42,6 @@ const MESSAGES: Record<string, string> = {
   not_allowed: 'You cannot touch that scan job.',
   scan_job_not_found: 'That scan job no longer exists.',
   already_resolved: 'That request was already reviewed.',
-  invalid_name: 'Enter the dish name.',
-  invalid_price: 'That price looks wrong.',
-  invalid_dietary: 'Pick veg or non-veg.',
 };
 
 export function scanErrorMessage(err: unknown): string {
@@ -84,30 +81,6 @@ export async function createScanJob(
     p_kind: input.kind,
     p_image_paths: input.imagePaths,
     p_note: input.note ?? null,
-  });
-  if (error) throw new Error(error.message);
-  return data as string;
-}
-
-/** Diner types the dish details manually (no OCR involved). */
-export async function createDishRequest(
-  db: SupabaseClient,
-  input: {
-    venueId: string;
-    name: string;
-    priceMinor: number | null;
-    dietary: 'veg' | 'nonveg';
-    note?: string;
-    imagePaths?: string[];
-  }
-): Promise<string> {
-  const { data, error } = await db.rpc('create_dish_request', {
-    p_venue_id: input.venueId,
-    p_name: input.name,
-    p_price_minor: input.priceMinor,
-    p_dietary: input.dietary,
-    p_note: input.note ?? null,
-    p_image_paths: input.imagePaths ?? [],
   });
   if (error) throw new Error(error.message);
   return data as string;

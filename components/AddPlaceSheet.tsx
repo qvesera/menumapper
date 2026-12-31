@@ -48,8 +48,8 @@ export function AddPlaceSheet({ signedIn }: { signedIn: boolean }) {
         cuisine: cuisine.trim(),
       });
       setOpen(false);
-      // New place: go straight to its owner console to add the menu.
-      router.push(`/owner/${venue.slug}`);
+      // New place: open its page so you can suggest the first dish.
+      router.push(`/venue/${venue.slug}`);
     } catch (err) {
       setError(ownerErrorMessage(err));
     } finally {
@@ -72,7 +72,8 @@ export function AddPlaceSheet({ signedIn }: { signedIn: boolean }) {
           <div>
             <h2 className="text-base font-extrabold tracking-tight text-[#231B16]">Add a place</h2>
             <p className="text-[11px] text-[#6E6259] mt-1">
-              You become the owner of this venue and can add its menu from the owner console.
+              Anyone can add a place. Ownership claim &amp; verification ships in a later phase —
+              for now diners add dishes and other diners confirm them.
             </p>
           </div>
 

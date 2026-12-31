@@ -4,12 +4,11 @@ import { useMemo, useRef, useState } from 'react';
 import { UtensilsCrossed } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import {
-  createDishRequest,
-  scanErrorMessage,
   uploadScanImages,
   validateScanFile,
   MAX_SCAN_IMAGES,
 } from '@/lib/scan/client';
+import { communityApi, proposalErrorMessage } from '@/lib/community';
 import { parseRupeesToMinor } from '@/lib/owner-utils';
 import { Sheet } from '@/components/sheet';
 import { cn } from '@/components/ui/utils';
@@ -76,12 +75,12 @@ export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMiss
     setBusy(true);
     try {
       const imagePaths = files.length > 0 ? await uploadScanImages(db, viewer.id, files) : [];
-      await createDishRequest(db, {
+      const result = await communityApi.propose(db, {
         venueId,
         name: cleanName,
         priceMinor,
         dietary,
-        note: note.trim(),
+        description: note.trim(),
         imagePaths,
       });
       setOpen(false);
@@ -90,9 +89,13 @@ export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMiss
       setDietary('veg');
       setNote('');
       setFiles([]);
-      onToast('Sent to the venue owner for review');
+      onToast(
+        result.merged
+          ? 'Thanks — your confirmation was added to that dish'
+          : 'Thanks — 2 more confirmations and it shows on the community menu'
+      );
     } catch (err) {
-      onToast(scanErrorMessage(err));
+      onToast(proposalErrorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -117,7 +120,8 @@ export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMiss
               Add a missing dish
             </h2>
             <p className="text-[11px] text-[#6E6259] mt-1">
-              Goes to the venue owner for review. The menu stays unchanged until they publish it.
+              Other diners confirm it — 3 confirmations and it appears under Community dishes.
+              The menu itself is not changed.
             </p>
           </div>
 
@@ -234,7 +238,7 @@ export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMiss
             disabled={busy}
             className="w-full rounded-xl bg-[#C85A32] py-3 text-xs font-bold text-white shadow-sm active:scale-95 disabled:opacity-60"
           >
-            {busy ? 'Sending…' : 'Send to owner'}
+            {busy ? 'Sending…' : 'Submit dish'}
           </button>
         </form>
       </Sheet>
