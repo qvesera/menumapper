@@ -35,7 +35,7 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
   // Community dish suggestions + their confirmation counts + the viewer's votes.
   const { data: proposalRows } = await data.db
     .from('dish_proposals')
-    .select('id, venue_id, proposed_by, name, description, price_minor, dietary, image_paths, status, verified_at, created_at')
+    .select('id, venue_id, proposed_by, name, description, price_minor, dietary, image_paths, category_slug, status, verified_at, created_at')
     .eq('venue_id', venue.id)
     .order('created_at', { ascending: false })
     .limit(60);
@@ -75,6 +75,7 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
     price_minor: Number(r.price_minor ?? 0),
     dietary: r.dietary === 'nonveg' ? 'nonveg' : 'veg',
     image_paths: (r.image_paths as string[]) ?? [],
+    category_slug: (r.category_slug as string) ?? 'other',
     status: r.status,
     verified_at: r.verified_at ?? null,
     created_at: r.created_at,

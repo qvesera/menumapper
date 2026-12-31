@@ -47,12 +47,12 @@ export default async function OwnerVenuePage({ params }: { params: Promise<{ slu
     const [cats, dishes] = await Promise.all([
       data.db
         .from('categories')
-        .select('id, name, position')
+        .select('id, name, position, category_slug')
         .eq('menu_version_id', stats.draft_version_id)
         .order('position'),
       data.db
         .from('dishes')
-        .select('id, name, description, price_minor, dietary, available, category_id, position')
+        .select('id, name, description, price_minor, dietary, available, category_id, category_slug, position')
         .eq('menu_version_id', stats.draft_version_id)
         .order('position'),
     ]);

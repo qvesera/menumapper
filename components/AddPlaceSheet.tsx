@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { ownerApi, ownerErrorMessage } from '@/lib/owner';
+import { CUISINES, MAX_CUISINES, PRICE_BANDS, VENUE_KINDS } from '@/lib/taxonomy';
+import { cn } from '@/components/ui/utils';
 import { Sheet } from '@/components/sheet';
 
 /** Any signed-in user can add a place. They become its owner, so the owner
@@ -16,9 +18,20 @@ export function AddPlaceSheet({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [area, setArea] = useState('');
-  const [cuisine, setCuisine] = useState('');
+  const [city, setCity] = useState('');
+  const [kind, setKind] = useState('restaurant');
+  const [selectedCuisines, setSelectedCuisines] = useState<string[]>([]);
+  const [priceBand, setPriceBand] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const toggleCuisine = (slug: string) => {
+    setSelectedCuisines((prev) => {
+      if (prev.includes(slug)) return prev.filter((s) => s !== slug);
+      if (prev.length >= MAX_CUISINES) return prev;
+      return [...prev, slug];
+    });
+  };
 
   if (!signedIn) {
     return (
@@ -45,7 +58,10 @@ export function AddPlaceSheet({ signedIn }: { signedIn: boolean }) {
       const venue = await ownerApi.createVenue(db, {
         name: cleanName,
         area: area.trim(),
-        cuisine: cuisine.trim(),
+        city: city.trim(),
+        kind,
+        cuisines: selectedCuisines,
+        priceBand: priceBand || null,
       });
       setOpen(false);
       // New place: open its page so you can suggest the first dish.
@@ -108,27 +124,105 @@ export function AddPlaceSheet({ signedIn }: { signedIn: boolean }) {
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
                 maxLength={80}
-                placeholder="Koregaon Park, Pune"
+                placeholder="Koregaon Park"
                 className="mt-2 w-full rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
               />
             </div>
             <div className="w-32">
               <label
-                htmlFor="placeCuisine"
+                htmlFor="placeCity"
                 className="block text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]"
               >
-                Cuisine
+                City
               </label>
               <input
-                id="placeCuisine"
-                value={cuisine}
-                onChange={(e) => setCuisine(e.target.value)}
-                maxLength={40}
-                placeholder="Indian"
+                id="placeCity"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                maxLength={80}
+                placeholder="Pune"
                 className="mt-2 w-full rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
               />
             </div>
           </div>
+
+          <div>
+            <label
+              htmlFor="placeKind"
+              className="block text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]"
+            >
+              Type of place
+            </label>
+            <select
+              id="placeKind"
+              value={kind}
+              onChange={(e) => setKind(e.target.value)}
+              className="mt-2 w-full rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
+            >
+              {VENUE_KINDS.map((k) => (
+                <option key={k.slug} value={k.slug}>
+                  {k.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <fieldset>
+            <legend className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]">
+              Cuisines (up to {MAX_CUISINES})
+            </legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {CUISINES.map((c) => {
+                const active = selectedCuisines.includes(c.slug);
+                const full = !active && selectedCuisines.length >= MAX_CUISINES;
+                return (
+                  <button
+                    key={c.slug}
+                    type="button"
+                    aria-pressed={active}
+                    disabled={full}
+                    onClick={() => toggleCuisine(c.slug)}
+                    className={cn(
+                      'rounded-full border px-3 py-1.5 text-[11px] font-semibold transition',
+                      active
+                        ? 'bg-[#C85A32] text-white border-[#C85A32]'
+                        : 'bg-white text-[#6E6259] border-[#EBE4DA]',
+                      full && 'opacity-40'
+                    )}
+                  >
+                    {c.label}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]">
+              Price band (optional)
+            </legend>
+            <div className="mt-2 flex gap-2">
+              {PRICE_BANDS.map((b) => {
+                const active = priceBand === b.slug;
+                return (
+                  <button
+                    key={b.slug}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setPriceBand(active ? '' : b.slug)}
+                    className={cn(
+                      'rounded-xl border px-3 py-2 text-[11px] font-bold transition',
+                      active
+                        ? 'bg-[#C85A32] text-white border-[#C85A32]'
+                        : 'bg-white text-[#6E6259] border-[#EBE4DA]'
+                    )}
+                  >
+                    {b.label}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
 
           {error && (
             <p role="alert" className="text-[11px] font-semibold text-[#B83227]">

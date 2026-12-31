@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { ownerApi, ownerErrorMessage, type DraftCategory, type DraftDish } from '@/lib/owner';
 import { parseRupeesToMinor } from '@/lib/owner-utils';
+import { DISH_CATEGORIES, dishCategoryLabel } from '@/lib/taxonomy';
 import { DishRow } from '@/components/owner/OwnerDishRow';
 
 interface OwnerMenuEditorProps {
@@ -17,7 +18,8 @@ export function OwnerMenuEditor({ venueId, draft, onToast }: OwnerMenuEditorProp
   const router = useRouter();
   const db = useMemo(() => createClient(), []);
   const [busy, setBusy] = useState(false);
-  const [newCategory, setNewCategory] = useState('');
+  const [newCategorySlug, setNewCategorySlug] = useState('');
+  const [newCategoryLabel, setNewCategoryLabel] = useState('');
   const [newDish, setNewDish] = useState({ name: '', price: '' });
 
   const run = useCallback(
@@ -65,14 +67,16 @@ export function OwnerMenuEditor({ venueId, draft, onToast }: OwnerMenuEditorProp
   );
 
   const addCategory = () => {
-    const name = newCategory.trim();
+    const name = newCategoryLabel.trim();
     if (!name) return;
     const position = categories.reduce((max, c) => Math.max(max, c.position), 0) + 1;
-    setNewCategory('');
-    void run(() => ownerApi.createCategory(db, versionId, name, position), 'Category added');
+    const slug = newCategorySlug || null;
+    setNewCategorySlug('');
+    setNewCategoryLabel('');
+    void run(() => ownerApi.createCategory(db, versionId, name, position, slug), 'Category added');
   };
 
-  const addDish = (categoryId: string | null) => {
+  const addDish = (categoryId: string | null, categorySlug: string | null) => {
     const name = newDish.name.trim();
     const priceMinor = parseRupeesToMinor(newDish.price);
     if (!name || priceMinor === null) {
@@ -87,15 +91,16 @@ export function OwnerMenuEditor({ venueId, draft, onToast }: OwnerMenuEditorProp
           name,
           price_minor: priceMinor,
           category_id: categoryId,
+          category_slug: categorySlug,
           position,
         }),
       'Dish added to draft'
     );
   };
 
-  const groups: { id: string; name: string }[] = [
-    ...categories.map((c) => ({ id: c.id, name: c.name })),
-    ...(uncategorised.length ? [{ id: '', name: 'Uncategorised' }] : []),
+  const groups: { id: string; name: string; slug: string | null }[] = [
+    ...categories.map((c) => ({ id: c.id, name: c.name, slug: c.category_slug })),
+    ...(uncategorised.length ? [{ id: '', name: 'Uncategorised', slug: null }] : []),
   ];
 
   return (
@@ -121,22 +126,47 @@ export function OwnerMenuEditor({ venueId, draft, onToast }: OwnerMenuEditorProp
         </button>
       </div>
 
-      <div className="flex gap-2">
+      <div className="space-y-2">
+        <div className="flex gap-2">
+          <select
+            value={newCategorySlug}
+            aria-label="Category type"
+            onChange={(e) => {
+              const slug = e.target.value;
+              setNewCategorySlug(slug);
+              setNewCategoryLabel(slug ? dishCategoryLabel(slug) : '');
+            }}
+            className="flex-1 rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
+          >
+            <option value="">Custom category…</option>
+            {DISH_CATEGORIES.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            disabled={busy || !newCategoryLabel.trim()}
+            onClick={addCategory}
+            className="rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-[11px] font-bold disabled:opacity-50"
+          >
+            Add category
+          </button>
+        </div>
         <input
-          value={newCategory}
-          onChange={(e) => setNewCategory(e.target.value)}
-          placeholder="New category name"
+          value={newCategoryLabel}
+          onChange={(e) => {
+            const value = e.target.value;
+            setNewCategoryLabel(value);
+            if (newCategorySlug && value !== dishCategoryLabel(newCategorySlug)) {
+              setNewCategorySlug('');
+            }
+          }}
+          placeholder="Category name (auto-filled from the type)"
           aria-label="New category name"
-          className="flex-1 rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
+          className="w-full rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
         />
-        <button
-          type="button"
-          disabled={busy || !newCategory.trim()}
-          onClick={addCategory}
-          className="rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-[11px] font-bold disabled:opacity-50"
-        >
-          Add category
-        </button>
       </div>
 
       {groups.map((cat) => {
@@ -161,6 +191,11 @@ export function OwnerMenuEditor({ venueId, draft, onToast }: OwnerMenuEditorProp
                     }}
                     className="flex-1 rounded-lg border border-transparent hover:border-[#EBE4DA] px-2 py-1 text-xs font-extrabold uppercase tracking-wider text-[#6E6259] focus:border-[#C85A32] focus:outline-none"
                   />
+                  {cat.slug && (
+                    <span className="rounded-full bg-[#F5EFE6] text-[#785E45] px-2 py-0.5 text-[9px] font-bold">
+                      {dishCategoryLabel(cat.slug)}
+                    </span>
+                  )}
                   <button
                     type="button"
                     disabled={busy}
@@ -182,7 +217,14 @@ export function OwnerMenuEditor({ venueId, draft, onToast }: OwnerMenuEditorProp
             </div>
 
             {catDishes.map((dish) => (
-              <DishRow key={dish.id} dish={dish} busy={busy} db={db} run={run} />
+              <DishRow
+                key={dish.id}
+                dish={dish}
+                busy={busy}
+                db={db}
+                run={run}
+                categories={categories}
+              />
             ))}
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -204,7 +246,7 @@ export function OwnerMenuEditor({ venueId, draft, onToast }: OwnerMenuEditorProp
               <button
                 type="button"
                 disabled={busy || !newDish.name.trim() || !newDish.price.trim()}
-                onClick={() => addDish(cat.id || null)}
+                onClick={() => addDish(cat.id || null, cat.slug)}
                 className="rounded-lg bg-[#C85A32] px-3 py-1.5 text-[10px] font-bold text-white disabled:opacity-50"
               >
                 Add dish

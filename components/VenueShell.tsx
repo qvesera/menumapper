@@ -28,6 +28,7 @@ import { SupabaseRepo } from '@/lib/supabase-repo';
 import { useOnline } from '@/lib/use-online';
 import type { Dish, DishLog, MenuVersion, Venue } from '@/lib/repo';
 import type { VerificationCounts, VerificationVote, VisitedVenue } from '@/lib/types';
+import { cuisineLabel, kindLabel } from '@/lib/taxonomy';
 
 type SheetState =
   | { kind: 'rate'; dish: Dish }
@@ -213,7 +214,13 @@ export function VenueShell({
         <div className="absolute bottom-3 left-4 right-4">
           <h1 className="text-lg font-extrabold tracking-tight text-white drop-shadow">{venue.name}</h1>
           <p className="text-[11px] text-white/80">
-            {venue.area} · {venue.cuisine}
+            {[
+              kindLabel(venue.kindSlug),
+              (venue.cuisines ?? []).map(cuisineLabel).filter(Boolean).join(', '),
+              [venue.area, venue.city].filter(Boolean).join(', '),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
             {venue.isSample ? ' · Sample data' : ''}
           </p>
         </div>

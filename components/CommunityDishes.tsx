@@ -12,6 +12,7 @@ import {
   type ProposalVote,
 } from '@/lib/community';
 import { formatInr } from '@/lib/split';
+import { DISH_CATEGORIES, dishCategoryLabel } from '@/lib/taxonomy';
 import { cn } from '@/components/ui/utils';
 
 interface CommunityDishesProps {
@@ -32,6 +33,12 @@ export function CommunityDishes({ proposals, viewerId, online, onToast }: Commun
 
   const verified = proposals.filter((p) => p.status === 'verified');
   const pending = proposals.filter((p) => p.status !== 'verified');
+  const slugOf = (p: DishProposal) =>
+    DISH_CATEGORIES.some((c) => c.slug === p.category_slug) ? p.category_slug : 'other';
+  const verifiedGroups = DISH_CATEGORIES.map((category) => ({
+    category,
+    items: verified.filter((p) => slugOf(p) === category.slug),
+  })).filter((g) => g.items.length > 0);
 
   const vote = async (proposal: DishProposal, value: ProposalVote) => {
     if (busyId) return;
@@ -84,9 +91,12 @@ export function CommunityDishes({ proposals, viewerId, online, onToast }: Commun
         <span className="text-[10px] text-[#6E6259]">added &amp; verified by diners</span>
       </div>
 
-      {verified.length > 0 && (
-        <div className="space-y-1.5">
-          {verified.map((p) => (
+      {verifiedGroups.map(({ category, items }) => (
+        <div key={category.slug} className="space-y-1.5">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8C7E73]">
+            {category.label}
+          </p>
+          {items.map((p) => (
             <article
               key={p.id}
               className="flex items-start justify-between gap-2 px-3 py-2.5 rounded-xl bg-white border border-[#EBE4DA]"
@@ -113,7 +123,7 @@ export function CommunityDishes({ proposals, viewerId, online, onToast }: Commun
             </article>
           ))}
         </div>
-      )}
+      ))}
 
       {pending.length > 0 && (
         <div className="space-y-1.5">
@@ -149,7 +159,9 @@ export function CommunityDishes({ proposals, viewerId, online, onToast }: Commun
                   </span>
                 </div>
 
-                <p className="text-[10px] text-[#6E6259]">{proposalProgressLabel(p)}</p>
+                <p className="text-[10px] text-[#6E6259]">
+                  {dishCategoryLabel(p.category_slug)} · {proposalProgressLabel(p)}
+                </p>
 
                 {mine ? (
                   <div className="flex items-center gap-2">

@@ -70,6 +70,10 @@ export interface Venue {
   slug: string;
   area: string;
   cuisine: string;
+  city?: string;
+  kindSlug?: string;
+  cuisines?: string[];
+  priceBand?: string | null;
   currency: string;
   taxRatePercent: number;
   serviceChargeRatePercent: number;

@@ -10,6 +10,7 @@ import {
 } from '@/lib/scan/client';
 import { communityApi, proposalErrorMessage } from '@/lib/community';
 import { parseRupeesToMinor } from '@/lib/owner-utils';
+import { DISH_CATEGORIES, dishCategoryLabel } from '@/lib/taxonomy';
 import { Sheet } from '@/components/sheet';
 import { cn } from '@/components/ui/utils';
 
@@ -30,6 +31,7 @@ export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMiss
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const [dietary, setDietary] = useState<'veg' | 'nonveg'>('veg');
+  const [category, setCategory] = useState('other');
   const [note, setNote] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
@@ -82,11 +84,13 @@ export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMiss
         dietary,
         description: note.trim(),
         imagePaths,
+        category,
       });
       setOpen(false);
       setName('');
       setPrice('');
       setDietary('veg');
+      setCategory('other');
       setNote('');
       setFiles([]);
       onToast(
@@ -184,6 +188,27 @@ export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMiss
                 ))}
               </div>
             </fieldset>
+          </div>
+
+          <div>
+            <label
+              htmlFor="missingDishCategory"
+              className="block text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]"
+            >
+              Category
+            </label>
+            <select
+              id="missingDishCategory"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="mt-2 w-full rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
+            >
+              {DISH_CATEGORIES.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>

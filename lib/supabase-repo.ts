@@ -25,6 +25,12 @@ function mapVenue(r: Row): Venue {
     slug: r.slug,
     area: r.area ?? '',
     cuisine: r.cuisine ?? '',
+    city: r.city ?? '',
+    kindSlug: r.kind_slug ?? 'restaurant',
+    cuisines: Array.isArray(r.venue_cuisines)
+      ? (r.venue_cuisines as { cuisine_slug: string }[]).map((c) => c.cuisine_slug)
+      : [],
+    priceBand: r.price_band ?? null,
     currency: r.currency ?? 'INR',
     taxRatePercent: Number(r.tax_rate_percent ?? 5),
     serviceChargeRatePercent: Number(r.service_charge_rate_percent ?? 0),
@@ -82,7 +88,7 @@ export class SupabaseRepo implements Repo {
   async listVenues(): Promise<Venue[]> {
     const { data, error } = await this.db
       .from('venues')
-      .select('*')
+      .select('*, venue_cuisines(cuisine_slug)')
       .eq('status', 'active')
       .order('name');
     if (error) throw error;
@@ -92,7 +98,7 @@ export class SupabaseRepo implements Repo {
   async getVenue(slug: string): Promise<Venue | null> {
     const { data, error } = await this.db
       .from('venues')
-      .select('*')
+      .select('*, venue_cuisines(cuisine_slug)')
       .eq('slug', slug)
       .maybeSingle();
     if (error) throw error;
@@ -102,7 +108,7 @@ export class SupabaseRepo implements Repo {
   async getVenueById(id: string): Promise<Venue | null> {
     const { data, error } = await this.db
       .from('venues')
-      .select('*')
+      .select('*, venue_cuisines(cuisine_slug)')
       .eq('id', id)
       .maybeSingle();
     if (error) throw error;

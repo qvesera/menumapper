@@ -137,6 +137,7 @@ node scripts/check-shared-table.mjs   # Phase 3 acceptance against the linked DB
 node scripts/check-owner-console.mjs  # Phase 4 acceptance (draft → publish, RLS, reports, stats)
 node scripts/check-scan-pipeline.mjs  # Phase 5 acceptance (storage upload, scan jobs, approve → draft)
 node scripts/check-manual-additions.mjs  # manual dish request + user-added places
+node scripts/check-taxonomy.mjs       # taxonomy seeds ↔ TS parity, place/dish category validation, draft clone
 ```
 
 CI runs lint, typecheck, tests and build on every push/PR (`.github/workflows/ci.yml`).
@@ -163,6 +164,7 @@ CI runs lint, typecheck, tests and build on every push/PR (`.github/workflows/ci
 - Sample venue (`is_sample = true`) is labelled in the UI; production venues are owner-entered.
 - **Dish ids are per menu version.** Publishing a new version mints new ids (the draft is a clone), so diner logs/votes tied to older versions stop matching the live menu. `npm run seed:test-users` re-points its seeded logs at the published version. A stable cross-version dish identity is a Phase 6 item.
 - Owner flow: edits happen on a draft (`ensure_menu_draft` clones published), `publish_menu_version` archives the old version, publishes the draft and clears `stale_at`.
+- **Taxonomy (migration 0013)**: curated lookup tables — `venue_kinds`, `cuisines`, `dish_categories` (public read, SQL-curated) + `venue_cuisines` M2M + `venues.city` / `price_band` / `dietary_profile`. `dishes`, per-menu `categories` and `dish_proposals` carry a `category_slug`; `ensure_menu_draft` clones it across versions. `create_venue` takes kind + up to 3 cuisines + city + price band; `propose_dish` takes a category. TS mirror: `lib/taxonomy.ts` (check-taxonomy.mjs asserts DB ↔ TS parity).
 - **Places are added without ownership**: `create_venue` records `created_by` (rate limit 5 places / 24h) and grants nothing — no `venue_members` row. Ownership claim + verification ships in a later phase. Existing owners (seeded fixtures) keep working.
 - **Community dishes**: any signed-in diner can suggest a dish (`propose_dish`: name, optional price, veg/non-veg, description, ≤5 photos). Other diners vote `confirm` / `dispute` (`vote_dish_proposal`, no self-voting). 3 distinct confirmations with no dispute → `verified` (shown under "Community dishes"); any dispute → `disputed`. Duplicate names merge into a confirmation vote. Proposer can `withdraw_dish_proposal`. Community dishes are display-only — they are not in a `menu_versions` row, so they can't be checked off/rated yet.
 - **Ownerless venues** (all user-added places, and the sample venue on a fresh DB): menu editing, publishing, report resolution, scan review and `owner_venue_stats` all raise `not_venue_member`; community votes and dish proposals still work. `reports` and diner scan requests for such venues queue with no consumer until ownership/claim exists.

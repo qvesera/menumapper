@@ -1,7 +1,7 @@
 'use client';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ownerApi, type DraftDish } from '@/lib/owner';
+import { ownerApi, type DraftCategory, type DraftDish } from '@/lib/owner';
 import { minorToRupeeInput, parseRupeesToMinor } from '@/lib/owner-utils';
 import { formatInr } from '@/lib/split';
 import { cn } from '@/components/ui/utils';
@@ -10,10 +10,11 @@ interface DishRowProps {
   dish: DraftDish;
   busy: boolean;
   db: SupabaseClient;
+  categories: DraftCategory[];
   run: (fn: () => Promise<unknown>, message?: string) => Promise<void>;
 }
 
-export function DishRow({ dish, busy, db, run }: DishRowProps) {
+export function DishRow({ dish, busy, db, categories, run }: DishRowProps) {
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[#FAF7F2] px-3 py-2.5">
       <input
@@ -44,6 +45,30 @@ export function DishRow({ dish, busy, db, run }: DishRowProps) {
         }}
         className="w-20 rounded-lg border border-[#EBE4DA] bg-white px-2 py-1.5 text-xs font-bold text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
       />
+      <select
+        value={dish.category_id ?? ''}
+        aria-label={`Category for ${dish.name}`}
+        onChange={(e) => {
+          const catId = e.target.value || null;
+          const cat = categories.find((c) => c.id === catId);
+          void run(
+            () =>
+              ownerApi.updateDish(db, dish.id, {
+                category_id: catId,
+                category_slug: cat?.category_slug ?? null,
+              }),
+            'Category updated'
+          );
+        }}
+        className="rounded-lg border border-[#EBE4DA] bg-white px-2 py-1.5 text-[11px] font-bold text-[#231B16]"
+      >
+        <option value="">Uncategorised</option>
+        {categories.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.name}
+          </option>
+        ))}
+      </select>
       <select
         value={dish.dietary}
         aria-label={`Dietary for ${dish.name}`}

@@ -12,6 +12,7 @@ export interface DishProposal {
   price_minor: number;
   dietary: 'veg' | 'nonveg';
   image_paths: string[];
+  category_slug: string;
   status: ProposalStatus;
   verified_at: string | null;
   created_at: string;
@@ -36,6 +37,7 @@ const MESSAGES: Record<string, string> = {
   cannot_vote_own_proposal: 'You added this — other diners confirm it.',
   not_allowed: 'You can only change your own suggestion.',
   invalid_vote: 'Unknown vote.',
+  invalid_category: 'Pick a category from the list.',
 };
 
 export function proposalErrorMessage(err: unknown): string {
@@ -71,6 +73,7 @@ export const communityApi = {
       dietary: 'veg' | 'nonveg';
       description?: string;
       imagePaths?: string[];
+      category?: string;
     }
   ): Promise<{ id: string; merged: boolean }> {
     const { data, error } = await db.rpc('propose_dish', {
@@ -80,6 +83,7 @@ export const communityApi = {
       p_dietary: input.dietary,
       p_description: input.description ?? '',
       p_image_paths: input.imagePaths ?? [],
+      p_category: input.category ?? 'other',
     });
     if (error) throw new Error(error.message);
     return data as { id: string; merged: boolean };

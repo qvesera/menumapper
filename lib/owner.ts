@@ -34,6 +34,7 @@ export interface DraftCategory {
   id: string;
   name: string;
   position: number;
+  category_slug: string | null;
 }
 
 export interface DraftDish {
@@ -44,6 +45,7 @@ export interface DraftDish {
   dietary: 'veg' | 'nonveg';
   available: boolean;
   category_id: string | null;
+  category_slug: string | null;
   position: number;
 }
 
@@ -66,6 +68,11 @@ const MESSAGES: Record<string, string> = {
   invalid_currency: 'Currency must be a 3-letter code.',
   invalid_tax_rate: 'Tax rate must be between 0 and 50%.',
   too_many_venues: 'You already added 5 places in the last 24 hours — try again later.',
+  invalid_kind: 'Pick a place type from the list.',
+  invalid_price_band: 'Pick a price band from the list.',
+  invalid_city: 'City is too long (max 80 characters).',
+  too_many_cuisines: 'Pick at most 3 cuisines.',
+  invalid_category: 'Pick a category from the list.',
 };
 
 export interface CreatedVenue {
@@ -91,12 +98,23 @@ export const ownerApi = {
   /** Any signed-in user can add a place; they become its owner. */
   createVenue: (
     db: SupabaseClient,
-    input: { name: string; area?: string; cuisine?: string; taxRatePercent?: number }
+    input: {
+      name: string;
+      area?: string;
+      city?: string;
+      kind?: string;
+      cuisines?: string[];
+      priceBand?: string | null;
+      taxRatePercent?: number;
+    }
   ) =>
     rpc<CreatedVenue>(db, 'create_venue', {
       p_name: input.name,
       p_area: input.area ?? '',
-      p_cuisine: input.cuisine ?? '',
+      p_city: input.city ?? '',
+      p_kind: input.kind ?? 'restaurant',
+      p_cuisines: input.cuisines ?? [],
+      p_price_band: input.priceBand ?? null,
       p_tax_rate_percent: input.taxRatePercent ?? 5,
     }),
 
@@ -123,10 +141,14 @@ export const ownerApi = {
 
   async loadDraft(db: SupabaseClient, versionId: string): Promise<DraftMenu> {
     const [{ data: cats, error: catErr }, { data: dishes, error: dishErr }] = await Promise.all([
-      db.from('categories').select('id, name, position').eq('menu_version_id', versionId).order('position'),
+      db
+        .from('categories')
+        .select('id, name, position, category_slug')
+        .eq('menu_version_id', versionId)
+        .order('position'),
       db
         .from('dishes')
-        .select('id, name, description, price_minor, dietary, available, category_id, position')
+        .select('id, name, description, price_minor, dietary, available, category_id, category_slug, position')
         .eq('menu_version_id', versionId)
         .order('position'),
     ]);
@@ -139,10 +161,19 @@ export const ownerApi = {
     };
   },
 
-  async createCategory(db: SupabaseClient, versionId: string, name: string, position: number) {
-    const { error } = await db
-      .from('categories')
-      .insert({ menu_version_id: versionId, name, position });
+  async createCategory(
+    db: SupabaseClient,
+    versionId: string,
+    name: string,
+    position: number,
+    categorySlug?: string | null
+  ) {
+    const { error } = await db.from('categories').insert({
+      menu_version_id: versionId,
+      name,
+      position,
+      category_slug: categorySlug ?? null,
+    });
     if (error) throw new Error(error.message);
   },
 
@@ -166,6 +197,7 @@ export const ownerApi = {
       dietary: dish.dietary ?? 'veg',
       available: dish.available ?? true,
       category_id: dish.category_id ?? null,
+      category_slug: dish.category_slug ?? null,
       position: dish.position ?? 0,
       source: 'venue',
     });
