@@ -4,6 +4,7 @@ import { getServerData } from '@/lib/data';
 import { BackendNotice } from '@/components/BackendNotice';
 import { OwnerConsole } from '@/components/owner/OwnerConsole';
 import type { DraftCategory, DraftDish, OwnerReport, OwnerStats } from '@/lib/owner';
+import type { ScanJob } from '@/lib/scan/client';
 
 export const dynamic = 'force-dynamic';
 
@@ -78,6 +79,14 @@ export default async function OwnerVenuePage({ params }: { params: { slug: strin
     });
   }
 
+  const { data: scanJobsData } = await data.db
+    .from('scan_jobs')
+    .select('id, venue_id, requested_by, kind, image_paths, status, extracted, confidence, reviewer_id, review_note, created_at')
+    .eq('venue_id', venue.id)
+    .order('created_at', { ascending: false })
+    .limit(30);
+  const scanJobs = (scanJobsData ?? []) as unknown as ScanJob[];
+
   const published = await data.repo.getPublishedMenu(venue.id);
 
   return (
@@ -88,6 +97,8 @@ export default async function OwnerVenuePage({ params }: { params: { slug: strin
       draft={draft}
       reports={reports}
       dishNames={dishNames}
+      scanJobs={scanJobs}
+      viewerId={data.user.id}
       publishedVersion={
         published
           ? { version: published.version, dishes: published.dishes.length, publishedAt: published.publishedAt }

@@ -5,21 +5,23 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Store } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import {
-  ownerApi,
-  ownerErrorMessage,
-  type DraftCategory,
-  type DraftDish,
-  type OwnerReport,
-  type OwnerStats,
-} from '@/lib/owner';
+import type { DraftCategory, DraftDish, OwnerReport, OwnerStats } from '@/lib/owner';
 import { freshnessLabel } from '@/lib/verification';
 import { Toast } from '@/components/toast';
 import { OwnerMenuEditor } from '@/components/owner/OwnerMenuEditor';
 import { OwnerReports } from '@/components/owner/OwnerReports';
+import { OwnerScans } from '@/components/owner/OwnerScans';
+import {
+  createScanJob,
+  processScanJob,
+  scanErrorMessage,
+  uploadScanImages,
+  validateScanFile,
+  type ScanJob,
+} from '@/lib/scan/client';
 import { cn } from '@/components/ui/utils';
 
-type Tab = 'overview' | 'menu' | 'reports';
+type Tab = 'overview' | 'menu' | 'reports' | 'scans';
 
 interface OwnerConsoleProps {
   venue: { id: string; name: string; slug: string; area: string };
@@ -28,6 +30,8 @@ interface OwnerConsoleProps {
   draft: { versionId: string; categories: DraftCategory[]; dishes: DraftDish[] } | null;
   reports: OwnerReport[];
   dishNames: Record<string, string>;
+  scanJobs: ScanJob[];
+  viewerId: string;
   publishedVersion: { version: number; dishes: number; publishedAt: string | null } | null;
 }
 
@@ -38,6 +42,8 @@ export function OwnerConsole({
   draft,
   reports,
   dishNames,
+  scanJobs,
+  viewerId,
   publishedVersion,
 }: OwnerConsoleProps) {
   const router = useRouter();
@@ -45,10 +51,14 @@ export function OwnerConsole({
   const [tab, setTab] = useState<Tab>('overview');
   const [toast, setToast] = useState<string | null>(null);
   const [scanNote, setScanNote] = useState('');
+  const [scanFiles, setScanFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
 
   const showToast = useCallback((message: string) => setToast(message), []);
   const openReports = reports.filter((r) => r.status === 'open').length;
+  const pendingScans = scanJobs.filter((j) =>
+    ['queued', 'processing', 'needs_review', 'failed'].includes(j.status)
+  ).length;
   const verification = stats?.verification ?? {
     accurate: 0,
     changed: 0,
@@ -59,12 +69,20 @@ export function OwnerConsole({
     if (busy) return;
     setBusy(true);
     try {
-      await ownerApi.requestScan(db, venue.id, scanNote);
+      const imagePaths = scanFiles.length > 0 ? await uploadScanImages(db, viewerId, scanFiles) : [];
+      const jobId = await createScanJob(db, {
+        venueId: venue.id,
+        kind: 'owner_menu',
+        imagePaths,
+        note: scanNote.trim(),
+      });
+      await processScanJob(jobId).catch(() => {});
       setScanNote('');
-      showToast('Scan request queued');
+      setScanFiles([]);
+      showToast('Scan queued — review it in the Scans tab');
       router.refresh();
     } catch (err) {
-      showToast(ownerErrorMessage(err));
+      showToast(scanErrorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -99,6 +117,7 @@ export function OwnerConsole({
             ['overview', 'Overview'],
             ['menu', `Menu${draft ? ' •' : ''}`],
             ['reports', `Reports${openReports > 0 ? ` (${openReports})` : ''}`],
+            ['scans', `Scans${pendingScans > 0 ? ` (${pendingScans})` : ''}`],
           ] as [Tab, string][]
         ).map(([id, label]) => (
           <button
@@ -186,6 +205,33 @@ export function OwnerConsole({
                 placeholder="e.g. New printed menu from this week"
                 className="w-full rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
               />
+              <label className="inline-block">
+                <span className="sr-only">Attach menu photos</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  multiple
+                  className="sr-only"
+                  onChange={(e) => {
+                    const next: File[] = [];
+                    for (const file of Array.from(e.target.files ?? [])) {
+                      const problem = validateScanFile(file);
+                      if (problem) {
+                        showToast(problem);
+                        continue;
+                      }
+                      next.push(file);
+                    }
+                    setScanFiles(next.slice(0, 5));
+                    e.target.value = '';
+                  }}
+                />
+                <span className="inline-block cursor-pointer rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-[11px] font-bold text-[#231B16] hover:bg-[#FAF7F2]">
+                  {scanFiles.length > 0
+                    ? `${scanFiles.length} photo${scanFiles.length === 1 ? '' : 's'} attached`
+                    : 'Attach menu photos (optional)'}
+                </span>
+              </label>
               <button
                 type="button"
                 disabled={busy}
@@ -205,6 +251,8 @@ export function OwnerConsole({
         {tab === 'reports' && (
           <OwnerReports reports={reports} dishNames={dishNames} onToast={showToast} />
         )}
+
+        {tab === 'scans' && <OwnerScans jobs={scanJobs} onToast={showToast} />}
       </main>
 
       <Toast open={toast !== null} message={toast ?? ''} onClose={() => setToast(null)} />

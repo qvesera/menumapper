@@ -112,6 +112,20 @@ try {
     `status=${ownerVenue.status}`
   );
 
+  const scanBad = await fetch(`${BASE}/api/scan/process`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ scanJobId: 'nope' }),
+  });
+  check('POST /api/scan/process validates the id', scanBad.status === 400, `status=${scanBad.status}`);
+
+  const scanAnon = await fetch(`${BASE}/api/scan/process`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ scanJobId: '00000000-0000-4000-8000-000000000000' }),
+  });
+  check('POST /api/scan/process requires auth', scanAnon.status === 401, `status=${scanAnon.status}`);
+
   // Optional: full token_hash round trip against Supabase (needs the service role key).
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (serviceKey && process.env.NEXT_PUBLIC_SUPABASE_URL) {

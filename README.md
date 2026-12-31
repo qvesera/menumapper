@@ -14,7 +14,7 @@ v1 roadmap: `~/.local/share/kilo/plans/1798713860232-dishlog-v1-roadmap.md`
 | 2 — diner core | discovery + search, menu browse/filter/sort, check/rate/note/tags, flags, community menu verification, derived Picks + real History, read-only offline cache |
 | 3 — shared table | create/join via 6-char code + link/QR, guest device ids, realtime broadcast cart, qty/split edits with version conflicts, server-side bill snapshot (tax/service, largest-remainder, per-member reconcile), price/menu snapshots, check-off writes the caller's log, host close/expire |
 | 4 — owner console | `/owner` venue list + `/owner/[slug]`; draft→publish menu workflow (clone published, edit categories/dishes/price/veg/availability, archive old version, clear stale flag), diner report queue resolve/dismiss, verification + counts dashboard, scan intake stub |
-| 5 — scan pipeline | not started |
+| 5 — scan pipeline | private `scan-images` bucket (5 MB, jpeg/png/webp, own-folder uploads, member read via job); `scan_jobs` RPCs (diner missing-item request, owner menu scan, 10/hr rate limit, path ownership); provider adapter (`manual` default, OpenAI-compatible vision behind env); `/api/scan/process`; diner "Missing a dish?" sheet; owner **Scans** tab (approve → adds extracted items to draft, reject, signed photo preview) |
 | 6 — harden | unit tests in place; e2e/a11y/perf/security passes pending |
 | 7 — rollout / ops | not started |
 
@@ -133,6 +133,7 @@ npm test           # vitest (pure logic + repo)
 npm run lint       # next lint
 node scripts/check-shared-table.mjs   # Phase 3 acceptance against the linked DB (two devices)
 node scripts/check-owner-console.mjs  # Phase 4 acceptance (draft → publish, RLS, reports, stats)
+node scripts/check-scan-pipeline.mjs  # Phase 5 acceptance (storage upload, scan jobs, approve → draft)
 ```
 
 CI runs lint, typecheck, tests and build on every push/PR (`.github/workflows/ci.yml`).

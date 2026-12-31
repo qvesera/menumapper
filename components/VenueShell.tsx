@@ -15,6 +15,7 @@ import { cn } from '@/components/ui/utils';
 import { Toast } from '@/components/toast';
 import { MenuTab } from '@/components/MenuTab';
 import { TableTab } from '@/components/TableTab';
+import { DinerMissingDish } from '@/components/DinerMissingDish';
 import { PicksTab } from '@/components/PicksTab';
 import { ProfileTab } from '@/components/ProfileTab';
 import { RateNoteSheet } from '@/components/RateNoteSheet';
@@ -263,6 +264,14 @@ export function VenueShell({
           myVote={myVote}
           onVerify={() => setSheet({ kind: 'verify' })}
         />
+        {activeTab === 'menu' && (
+          <DinerMissingDish
+            venueId={venue.id}
+            viewer={viewer}
+            online={online}
+            onToast={showToast}
+          />
+        )}
         {activeTab === 'table' && (
           <TableTab
             venueSlug={venue.slug}
