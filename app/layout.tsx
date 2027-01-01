@@ -26,7 +26,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={inter.variable}>
+    // Browser extensions stamp their own attributes onto <html> before React hydrates
+    // (Metastream Remote adds data-extension-id and friends), which React reports as a
+    // hydration mismatch even though the server HTML carries none of them. This only
+    // suppresses attribute and text mismatch warnings for this element, not its children.
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
       <body className="antialiased">
         {children}
         <ServiceWorkerRegister />

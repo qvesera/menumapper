@@ -1378,3 +1378,32 @@ tasks:
     effort: {commits: 1, files: 2, insertions: 43, deletions: 9}
   spent_min: 1
   session_count: 1
+- id: "T-059"
+  title: "Hydration warning on <html>: browser extensions inject data-extension-* attributes before React hydrates"
+  status: "in-progress"
+  type: "fix"
+  area: "ui"
+  tier: null
+  estimate_min: 15
+  estimate_basis: "cli"
+  issue: null
+  pr: null
+  internal: true
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: "request:2027-01-01#hydration-warning"
+  time_source: null
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T15:45:33Z"
+  notes: ["2027-01-01T15:45:33Z · Metastream Remote (fakegmdomhmegokfomgmkbopjibonfcp) stamps data-extension-* on html; SSR HTML is clean, so the mismatch is client-only"]
+  sessions:
+  - start: "2027-01-01T15:45:33Z"
+    end: null
+    measured: true
+    note: ""
+    proof: []
+    effort: null
+  spent_min: 0
+  session_count: 1
