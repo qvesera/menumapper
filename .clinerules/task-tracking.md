@@ -19,10 +19,12 @@ the gate, and no task may start until these steps have run.**
 3. Identify the task: `npm run task:find "<words>"`. Not found, create it and
    classify it (`status: triaged` is required before any branch or edit exists):
    ```bash
-   npm run task:add --title "…" --type <feat|fix|refactor|perf|docs|infra|research|task>
-   npm run task:triage <T-###> --estimate-min <n> [--tier 0|1|2] --area <category> \
+   python3 scripts/tasks.py add --title "…" --type <feat|fix|refactor|perf|docs|infra|research|task>
+   python3 scripts/tasks.py triage <T-###> --estimate-min <n> [--tier 0|1|2] --area <category> \
        [--blocked-by T-00x]
    ```
+   (npm swallows flags unless they follow `--`, so `npm run task:add -- --title …`
+   works too; verbs with flags are shown here as `python3 scripts/tasks.py …`.)
    Both commands mirror the row immediately: `gh-sync` creates or relabels the
    issue, `sync-details` writes its details block. `TASKS_NO_SYNC=1` turns that
    off (CI, tests, offline); a missing `gh` or an exhausted quota prints
@@ -111,7 +113,8 @@ half-finished state and the two fight.
 
 ## Closing
 
-- `npm run task:stop <T-###> --note "…"` closes the session and harvests proof
+- `python3 scripts/tasks.py stop <T-###> --note "…"` closes the session and harvests
+  proof
   and effort (commits, files, insertions/deletions) from git. It resolves the PR
   **from that session's own commits** (`/commits/<sha>/pulls`), attaches it to the
   row, and moves `in-progress → review`. With no resolvable PR (the PR was opened
@@ -152,8 +155,8 @@ breakdown, `blocked_by` is dependency; both are kept acyclic by `validate`.
   deliverables: split it into 2 to 6 subtasks, each independently shippable with
   its own estimate:
   ```bash
-  npm run task:add --title "…" --parent T-006 --estimate-min <n>
-  npm run task:triage <child> --area <category>
+  python3 scripts/tasks.py add --title "…" --parent T-006 --estimate-min <n>
+  python3 scripts/tasks.py triage <child> --area <category>
   python3 scripts/tasks.py gh-sync              # creates the issues + --parent links
   ```
   **Ask the user before creating more than three**, or when the split is a

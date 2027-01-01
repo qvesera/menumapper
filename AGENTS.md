@@ -42,8 +42,11 @@ No work starts untracked. Full rule: `.clinerules/task-tracking.md`; verb refere
    triaged rows are **not startable**, and lists untracked GitHub issues (adopt
    them: `python3 scripts/tasks.py intake`).
 2. Find it (`npm run task:find "<words>"`) or create and triage it
-   (`npm run task:add …` then `npm run task:triage <T-###> …`, status `triaged`
-   before any branch or edit exists).
+   (`python3 scripts/tasks.py add --title "…" --type fix --internal` then
+   `triage <T-###> --estimate-min <n> --area <category>`), status `triaged`
+   before any branch or edit exists. npm swallows flags unless they follow `--`,
+   so verbs with flags run through `python3 scripts/tasks.py` (or
+   `npm run task:x -- <flags>`).
 3. `npm run task:ready`: **before starting anything.** A row is startable only
    when it is `triaged`, estimated, classified (`--area`), linked to an issue or
    marked `internal: true`, and unblocked. `start` refuses an unready row and
@@ -55,13 +58,14 @@ No work starts untracked. Full rule: `.clinerules/task-tracking.md`; verb refere
 5. Every commit carries a `Task: T-###` trailer. The installed hook stamps it and
    refuses commits while no session is open (a commit staging only `TASKS.yaml` is
    exempt).
-6. `npm run task:stop <T-###> --note "…"` closes the session, attaches the PR its
-   commits belong to, and moves the row to **review**. `npm run task:validate` must
-   pass before push, and `task:report` totals go in the PR.
+6. `python3 scripts/tasks.py stop <T-###> --note "…"` closes the session, attaches
+   the PR its commits belong to, and moves the row to **review**.
+   `npm run task:validate` must pass before push, and `task:report` totals go in
+   the PR.
 7. **Decompose at pickup**: before `task:start` on a task estimated at 2400 min or
    more (Tier 1+) or with several independent deliverables, split it into 2 to 6
-   linked subtasks (`npm run task:add --parent T-…`), **asking first** beyond three,
-   then start a child, never the umbrella.
+   linked subtasks (`python3 scripts/tasks.py add --title "…" --parent T-…`),
+   **asking first** beyond three, then start a child, never the umbrella.
 
 ## Quality Gates
 
@@ -144,9 +148,10 @@ assignee; this repo has no project board, so it prints `project: skipped`. Proce
 
 **MANDATORY WORKFLOW:**
 
-0. **Close the task first**: `npm run task:stop <T-###> --note "…"` records the
-   session's time and effort (harvested from git) and `npm run task:validate` must
-   pass: CI fails a PR whose commits lack a `Task: T-###` trailer or whose task is
+0. **Close the task first**: `python3 scripts/tasks.py stop <T-###> --note "…"`
+   records the session's time and effort (harvested from git) and
+   `npm run task:validate` must pass: CI fails a PR whose commits lack a
+   `Task: T-###` trailer or whose task is
    not in `review`/`done` with recorded time **at HEAD**. Commit the ledger close-out
    too (`git add TASKS.yaml && git commit -m "chore(tasks): close T-###"`): a commit
    staging only `TASKS.yaml` needs no open session and gets no trailer.

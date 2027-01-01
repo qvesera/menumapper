@@ -154,9 +154,9 @@ full rule is `.clinerules/task-tracking.md`; `AGENTS.md` summarises it.
 npm run task:status                       # where am I: open session, totals, untracked issues
 npm run task:ready                        # what can I start (the start gate)
 npm run task:add -- --title "..." --type fix --internal
-npm run task:triage T-002 --estimate-min 120 --area menu
+npm run task:triage -- T-002 --estimate-min 120 --area menu
 npm run task:start T-002                  # opens the timed session
-npm run task:stop T-002 --note "..."      # closes it, harvests commits and effort
+npm run task:stop -- T-002 --note "..."   # closes it, harvests commits and effort
 npm run task:validate                     # ledger structural gate
 npm run task:hooks                        # reinstall the commit hook (npm install does this)
 python3 scripts/changelog.py add fixed "..."   # Unreleased entry
