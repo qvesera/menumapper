@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useOnline } from '@/lib/use-online';
 import { TableTab } from '@/components/TableTab';
+import { TableSessionProvider } from '@/components/table/TableSessionProvider';
 import { Toast } from '@/components/toast';
 import { Banner } from '@/components/ui/surface';
 
@@ -25,9 +26,18 @@ export function TableLanding({
           Offline: table changes disabled
         </Banner>
       )}
-      <TableTab venueSlug={venueSlug} viewer={viewer} online={online} onToast={setToast} />
+      <TableSessionProvider
+        venueSlug={venueSlug}
+        viewer={viewer}
+        online={online}
+        onToast={setToast}
+      >
+        <TableTab />
+      </TableSessionProvider>
       <p className="px-4 pb-6 text-center text-[11px] text-ink-muted">
-        {venueSlug ? 'Or join a table with a code above.' : 'Start a table from a venue page, or join one with a code above.'}{' '}
+        {venueSlug
+          ? 'Or join a table with a code above.'
+          : 'Start a table from a venue page, or join one with a code above.'}{' '}
         <Link href="/venues" className="font-semibold text-accent hover:underline">
           Discover venues
         </Link>

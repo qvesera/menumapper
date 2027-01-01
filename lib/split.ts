@@ -157,3 +157,54 @@ export function computeBillBreakdown(
   return { subtotalMinor, taxMinor, serviceMinor, feesMinor, grandTotalMinor, perPerson: people };
 }
 
+
+export interface SplitPreviewPerson {
+  personId: string;
+  itemsMinor: number;
+  feesMinor: number;
+  totalMinor: number;
+}
+
+export interface PerItemPreviewInput {
+  id: string;
+  subtotalMinor: number;
+  payerId: string;
+}
+
+/** POC split mode 1: entire bill (items + fees) split equally, largest remainder. */
+export function previewEqualSplit(
+  memberIds: string[],
+  subtotalMinor: number,
+  feesMinor: number
+): SplitPreviewPerson[] {
+  if (memberIds.length === 0) return [];
+  const itemShares = splitTotal(subtotalMinor, memberIds.length);
+  const feeShares = splitTotal(feesMinor, memberIds.length);
+  const totalShares = splitTotal(subtotalMinor + feesMinor, memberIds.length);
+  return memberIds.map((personId, index) => ({
+    personId,
+    itemsMinor: itemShares[index],
+    feesMinor: feeShares[index],
+    totalMinor: totalShares[index],
+  }));
+}
+
+/** POC split mode 2: each person pays for what they ordered, fees split equally. */
+export function previewPerItemSplit(
+  memberIds: string[],
+  items: PerItemPreviewInput[],
+  feesMinor: number
+): SplitPreviewPerson[] {
+  if (memberIds.length === 0) return [];
+  const own = new Map<string, number>(memberIds.map((id) => [id, 0]));
+  for (const item of items) {
+    const payer = own.has(item.payerId) ? item.payerId : memberIds[0];
+    own.set(payer, (own.get(payer) ?? 0) + item.subtotalMinor);
+  }
+  const feeShares = splitTotal(feesMinor, memberIds.length);
+  return memberIds.map((personId, index) => {
+    const itemsMinor = own.get(personId) ?? 0;
+    const fee = feeShares[index];
+    return { personId, itemsMinor, feesMinor: fee, totalMinor: itemsMinor + fee };
+  });
+}
