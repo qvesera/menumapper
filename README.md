@@ -196,8 +196,11 @@ Rules live in `.clinerules/` (`task-tracking.md`, `pr-checks.md`, `migrations.md
 
 - `app/venues` venue discovery (search by name/area/cuisine)
 - `app/venue/[slug]` menu, picks, profile tabs for one venue
+- `app/table` shared-table entry (join with a code; start one from a venue page)
+- `app/passport` opens your own `/u/[handle]` profile (the Passport nav slot)
 - `app/login`, `app/auth/callback`, `app/auth/signout` auth (magic link + Google)
 - `app/api/health` health/feature probe
+- `components/ui` design primitives (`Button`, `IconButton`, `Chip`, `Tag`, `Card`, `StatCard`, `Stars`, `Avatar`, `ProgressBar`, `SegmentedControl`, `Banner`, `EmptyState`) plus `AppShell`/`AppBar` and the five-slot bottom navigation (Discover, Feed, Table, Passport, Settings; active slot derived from the pathname in `lib/nav.ts`)
 - `lib/supabase/{client,server}.ts` browser + request-scoped clients (`@supabase/ssr`)
 - `lib/supabase-repo.ts` postgres repo implementing `Repo`
 - `lib/repo.ts` `Repo` interface, types, `LocalStorageRepo` (tests/offline reference)
