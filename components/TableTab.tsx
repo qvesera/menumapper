@@ -353,7 +353,7 @@ export function TableTab() {
                               className={cn(
                                 'tap-target rounded-full border px-2 py-0.5 text-[10px] font-bold transition-colors duration-150',
                                 selected
-                                  ? 'border-hero bg-hero text-hero-ink'
+                                  ? 'border-selected bg-selected text-selected-ink'
                                   : 'border-line bg-card text-ink-muted hover:border-accent'
                               )}
                             >

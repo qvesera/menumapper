@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import {
   backgroundColor,
+  colorChannels,
+  contrastRatio,
   expectBottomNavHorizontal,
   expectHorizontalRail,
   expectShell,
@@ -16,9 +18,10 @@ test.describe('Discover', () => {
     await expectBottomNavHorizontal(page);
     await expect(page.locator('a[href="/venue/kora-bistro"]')).toBeVisible();
 
-    // Theme tokens come from globals.css.
-    expect((await rootToken(page, '--accent')).toLowerCase()).toBe('#c85a32');
-    expect((await rootToken(page, '--ink')).toLowerCase()).toBe('#231b16');
+    // Theme tokens come from globals.css. They are channel form now
+    // (`rgb(var(--accent-rgb))`), so compare the channels, not the notation.
+    expect(colorChannels(await rootToken(page, '--accent'))).toBe('200,90,50');
+    expect(colorChannels(await rootToken(page, '--ink'))).toBe('35,27,22');
 
     // The active chip must be ink on white, not white text on a missing background.
     const allChip = page.getByRole('button', { name: 'All', exact: true });
@@ -33,6 +36,27 @@ test.describe('Discover', () => {
 
     // The kind rail scrolls sideways only, never up and down.
     await expectHorizontalRail(page.locator('div.no-scrollbar').first());
+  });
+
+  test('dark theme: the selected chip stands out from the rail and its text reads', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/venues');
+    const allChip = page.getByRole('button', { name: 'All', exact: true });
+    await expect(allChip).toHaveAttribute('aria-pressed', 'true');
+
+    const chipBg = await backgroundColor(allChip);
+    const chipFg = await allChip.evaluate((el) => getComputedStyle(el).color);
+    const railBg = await backgroundColor(page.locator('.app-shell').first());
+
+    // Text on the pill, then the pill against the page: a dark pill on a dark
+    // page was the regression (selected state invisible).
+    expect(contrastRatio(chipFg, chipBg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(chipBg, railBg)).toBeGreaterThanOrEqual(3);
+
+    // An unselected chip stays legible too, and is clearly not the selected one.
+    const otherChip = page.getByRole('button', { name: 'Restaurant', exact: true });
+    const otherBg = await backgroundColor(otherChip);
+    expect(contrastRatio(otherBg, railBg)).toBeLessThan(contrastRatio(chipBg, railBg));
   });
 
   test('search and the filter sheet narrow the list', async ({ page }) => {

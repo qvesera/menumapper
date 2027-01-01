@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Venue location line no longer repeats the city when the area already names it
 - Dark theme contrast on the surfaces that stay dark on purpose: the passport hero card, the active filter chip, the table room card and the table toggle on a dish card use a dedicated hero surface token, so their text no longer washes out when the ink token flips
 - Discover and venue menu filter chips scroll sideways only: the chip rail is now tall enough for the 44px tap target and hides vertical overflow, so a swipe pans the chips instead of the row
+- Selected state reads in dark mode: the active filter chip, the split picker pill, the dish table toggle and the segmented control now invert to a light pill with dark text instead of using a dark surface that the background barely separated
 
 ## [0.1.0] - 2026-12-31
 

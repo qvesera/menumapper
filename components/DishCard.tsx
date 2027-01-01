@@ -126,7 +126,7 @@ export function DishCard({
                   onClick={() => onAddToTable(dish)}
                   className={cn(
                     'tap-target rounded-lg px-2 py-1 text-[10px] font-bold transition-colors duration-150',
-                    tableQty > 0 ? 'bg-hero text-hero-ink' : 'bg-accent-soft text-accent hover:bg-accent-soft'
+                    tableQty > 0 ? 'bg-selected text-selected-ink' : 'bg-accent-soft text-accent hover:bg-accent-soft'
                   )}
                 >
                   {tableQty > 0 ? `Table (${tableQty})` : '+ Table'}

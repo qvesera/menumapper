@@ -30,6 +30,8 @@ export const designTokens = {
     scrim: 'rgba(25, 18, 14, 0.52)',
     hero: '#231B16',
     'hero-ink': '#FFFFFF',
+    selected: '#231B16',
+    'selected-ink': '#FFFFFF',
   },
   darkColors: {
     ink: '#F5EEE7',
@@ -53,6 +55,8 @@ export const designTokens = {
     scrim: 'rgba(0, 0, 0, 0.64)',
     hero: '#2B221D',
     'hero-ink': '#F5EEE7',
+    selected: '#F5EEE7',
+    'selected-ink': '#231B16',
   },
   font: {
     inter: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",

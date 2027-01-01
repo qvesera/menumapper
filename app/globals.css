@@ -35,6 +35,11 @@
      chips) and the text that sits on it. `ink` cannot do this job: it flips. */
   --hero-rgb: 35 27 22;
   --hero-ink-rgb: 255 255 255;
+  /* The selected state of a chip, pill or segment. It inverts with the theme
+     (dark pill in light, light pill in dark) because dark-on-dark cannot carry
+     "this one is chosen". */
+  --selected-rgb: 35 27 22;
+  --selected-ink-rgb: 255 255 255;
 
   --bg-cream: rgb(var(--bg-cream-rgb));
   --bg-card: rgb(var(--bg-card-rgb));
@@ -53,6 +58,8 @@
   --danger: rgb(var(--danger-rgb));
   --hero: rgb(var(--hero-rgb));
   --hero-ink: rgb(var(--hero-ink-rgb));
+  --selected: rgb(var(--selected-rgb));
+  --selected-ink: rgb(var(--selected-ink-rgb));
 
   --scrim: rgba(25, 18, 14, 0.52);
   --focus: rgb(var(--accent-rgb));
@@ -85,6 +92,8 @@
     --danger-rgb: 240 115 106;
     --hero-rgb: 43 34 29;
     --hero-ink-rgb: 245 238 231;
+    --selected-rgb: 245 238 231;
+    --selected-ink-rgb: 35 27 22;
 
     --scrim: rgba(0, 0, 0, 0.64);
     --success-bg: #14261C;
