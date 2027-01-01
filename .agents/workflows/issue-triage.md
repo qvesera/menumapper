@@ -83,7 +83,12 @@ Label families:
 - Type: `bug`, `enhancement`, `documentation`, `question`, `duplicate`, `invalid`, `wontfix`
 - Attention: `good first issue`, `help wanted`
 - Severity, exactly one: `severity:low`, `severity:medium`, `severity:high`, `severity:critical`
-- Category, exactly one: `category:auth`, `category:menu`, `category:shared-table`, `category:owner`, `category:scan`, `category:discovery`, `category:social`, `category:taxonomy`, `category:offline`, `category:security`, `category:ui`, `category:performance`
+- Category, exactly one: `category:accessibility`, `category:auth`, `category:bookings`, `category:business`, `category:community`, `category:data`, `category:docs`, `category:infra`, `category:insights`, `category:legal`, `category:menu`, `category:mobile`, `category:moderation`, `category:offline`, `category:ops`, `category:owner`, `category:performance`, `category:product`, `category:scan`, `category:security`, `category:shared-table`, `category:social`, `category:testing`
+
+That list is exactly the set of `area` values in `TASKS.yaml`: `pr-metadata` turns a row's
+area into `category:<area>`, so when a row is triaged with a new area, add the matching
+label name here and create the label on GitHub. The menu, community, mobile, variants and
+open-tables rows are the ones that grew this family past the original ten.
 
 Rules:
 
