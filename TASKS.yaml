@@ -1438,7 +1438,7 @@ tasks:
   session_count: 1
 - id: "T-061"
   title: "Own this place? button and claim sheet on the venue page, pending state, verified owner badge"
-  status: "in-progress"
+  status: "done"
   type: "feat"
   area: "owner"
   tier: null
@@ -1451,19 +1451,19 @@ tasks:
   blocked_by: []
   parent: "T-037"
   source: "T-037 split"
-  time_source: null
+  time_source: "measured"
   reporter: null
   assignee: "qvesera"
   created_at: "2027-01-01T15:58:26Z"
   notes: []
   sessions:
   - start: "2027-01-01T16:09:38Z"
-    end: null
+    end: "2027-01-01T16:12:10Z"
     measured: true
-    note: ""
-    proof: []
-    effort: null
-  spent_min: 0
+    note: "claim button, sheet, pending/rejected/member states, verified badge; 8 new unit tests, typecheck clean"
+    proof: ["dd115cf", "b2f33cf"]
+    effort: {commits: 2, files: 6, insertions: 393, deletions: 11}
+  spent_min: 3
   session_count: 1
 - id: "T-062"
   title: "Operator review script for venue claims, README docs, end-to-end claim to console check"
