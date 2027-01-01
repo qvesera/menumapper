@@ -1,9 +1,11 @@
 # PR Checklist (MANDATORY)
 
 Applies whenever raising a PR. Do not open the PR until every applicable item
-passes. PRs target `main`: this repo has one long-lived branch, and `main` is what
+passes. PRs target `dev`, the integration branch; `main` is the release branch
 Netlify builds (auto publishing is off, so a merge builds a deploy without
-promoting it).
+promoting it). Both are protected by rulesets: no direct pushes, PR required,
+`checks` and `gates` CI jobs required. `main` only moves through a release PR from
+`dev`.
 
 ## 0. Task trailer and PR metadata (MANDATORY)
 
@@ -31,7 +33,7 @@ npm run verify                                    # typecheck + lint + vitest + 
 npm run smoke                                     # boots next start on :3311, checks real routes
 python3 scripts/changelog.py validate             # changelog format + package.json sync
 python3 scripts/no_em_dash.py --check             # writing style gate
-python3 scripts/migrations.py verify --base origin/main   # only if supabase/migrations changed
+python3 scripts/migrations.py verify --base origin/dev   # only if supabase/migrations changed
 ```
 
 CI (`.github/workflows/ci.yml`) runs all of these on every push and PR: catch

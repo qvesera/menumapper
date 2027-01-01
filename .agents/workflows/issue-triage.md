@@ -7,7 +7,11 @@ description: Issue Triage & Delivery
 You triage and deliver GitHub issues for **menumapper** end to end: survey the open
 issues, ask the user which one to take first, classify it (labels, and a milestone
 when release trains exist), open a branch linked to it, fix it, and land the PR
-against `main`.
+against `dev`.
+
+`dev` is the integration branch and `main` is the release branch, both protected
+by rulesets: no direct pushes, a PR is required, and the `checks` and `gates` CI
+jobs must pass. `main` only moves through a release PR from `dev`.
 
 One issue = one branch = one PR. Never bundle unrelated fixes.
 
@@ -137,13 +141,13 @@ Step 4; ask first beyond three, and show `python3 scripts/tasks.py tree`.
 
 # Step 4: Branch
 
-Cut from **`origin/main`**, always.
+Cut from **`origin/dev`**, always.
 
 ```bash
-git fetch origin main
-git switch -c <type>/<slug> origin/main          # or: gh issue develop <N> --base main --checkout
+git fetch origin dev
+git switch -c <type>/<slug> origin/dev          # or: gh issue develop <N> --base dev --checkout
 git branch --show-current
-git log --oneline origin/main..HEAD              # expect: empty
+git log --oneline origin/dev..HEAD              # expect: empty
 ```
 
 `gh issue develop` also links the branch to the issue in GitHub's Development
@@ -184,7 +188,7 @@ npm run verify
 npm run smoke
 python3 scripts/changelog.py validate
 python3 scripts/no_em_dash.py --check
-python3 scripts/migrations.py verify --base origin/main   # only if supabase/migrations/ changed
+python3 scripts/migrations.py verify --base origin/dev   # only if supabase/migrations/ changed
 python3 scripts/tasks.py validate
 ```
 
@@ -194,7 +198,7 @@ python3 scripts/tasks.py validate
 
 1. Conventional commit, scoped to the issue: `fix: split totals no longer
    double-count a dish added twice`.
-2. Push the branch, then open the PR against `main` with
+2. Push the branch, then open the PR against `dev` with
    `.github/PULL_REQUEST_TEMPLATE.md`. The body carries `Fixes #<N>` alone on its
    line, the root cause with `path:line`, the exact commands run and their result
    (including the manual repro), and the `Task: T-###` id.
@@ -202,17 +206,17 @@ python3 scripts/tasks.py validate
 
 ```bash
 git status --porcelain        # clean
-git log --oneline origin/main..HEAD
+git log --oneline origin/dev..HEAD
 gh pr view --json number,title,baseRefName,url
 gh issue view <N> --json labels,milestone
 ```
 
-4. Never `git push --force` `main`, never edit an already applied migration, never
-   run `npm run deploy:publish` from a PR.
+4. Never `git push --force` `main` or `dev`, never edit an already applied migration,
+   never run `npm run deploy:publish` from a PR.
 5. Close the clock before pushing: `python3 scripts/tasks.py stop <T-###> --note
    "…"` (moves `in-progress → review`, harvests commits, PR, files and lines as
    proof), then both `python3 scripts/tasks.py validate` and
-   `python3 scripts/tasks.py validate-commits --base origin/main` must pass. Commit
+   `python3 scripts/tasks.py validate-commits --base origin/dev` must pass. Commit
    that ledger close-out (a `TASKS.yaml`-only commit needs no session).
 6. Raise the PR with its metadata (`.agents/skills/pr/SKILL.md`):
 

@@ -24,8 +24,14 @@ No simulated behaviours ship: the POC's fake room code, fake "verified 3 days ag
 
 Site: <https://menumapper.netlify.app> (Netlify project `menumapper`, repo `qvesera/menumapper`).
 
-- `main` → production deploy at the URL above. Treat it as **staging/testing** until a real production domain exists.
-- Every PR gets a deploy preview at `https://<branch>--menumapper.netlify.app`.
+- `dev` is the integration branch and `main` is the release branch. Every PR targets
+  `dev` and gets a deploy preview at `https://<branch>--menumapper.netlify.app`; a
+  release PR (`dev` → `main`) is the only thing that moves `main`, and merging it
+  deploys the staging site at the URL above. Treat it as **staging/testing** until a
+  real production domain exists.
+- Both `dev` and `main` are protected by GitHub rulesets: no direct pushes, a pull
+  request is required, and the `checks` and `gates` CI jobs must pass. `dev` has no
+  bypass actors; `main` lets the owner bypass for the release merge.
 - Build settings live in `netlify.toml` (Next.js runtime plugin, Node 20, `noindex` + basic security headers: drop the `X-Robots-Tag` line at public launch).
 - Env vars are set in Netlify for all contexts:
   - `NEXT_PUBLIC_SUPABASE_URL=https://ptsduwwizdjizcziypqn.supabase.co`
@@ -50,7 +56,11 @@ npm run dev        # optional: click through in the browser on :3000
 Only when those pass and the change has been eyeballed in the browser:
 
 ```bash
-git push                                              # main → Netlify builds a deploy (not published)
+git switch -c fix/<symptom> origin/dev               # branch off dev, never main
+git push -u origin fix/<symptom>
+gh pr create --base dev --fill                       # PR into dev; CI gates run on it
+gh pr merge --squash                                 # merge once checks and gates are green
+# release: a PR from dev into main builds the deploy (not published)
 npm run deploy:publish -- --yes                       # promotes the newest ready deploy to the live URL
 ```
 
@@ -161,7 +171,7 @@ npm run task:validate                     # ledger structural gate
 npm run task:hooks                        # reinstall the commit hook (npm install does this)
 python3 scripts/changelog.py add fixed "..."   # Unreleased entry
 npm run style:check                       # no em dashes in authored text
-python3 scripts/migrations.py verify --base origin/main   # migration rules
+python3 scripts/migrations.py verify --base origin/dev   # migration rules
 ```
 
 The gates themselves:
@@ -171,7 +181,7 @@ npm run verify                            # typecheck + lint + vitest + next bui
 npm run smoke                             # boots next start on :3311
 npm run style:check                       # no em dash in authored text (python3 scripts/no_em_dash.py --check)
 npm run changelog:validate                # changelog format + package.json sync
-npm run migrations:verify -- --base origin/main
+npm run migrations:verify -- --base origin/dev
 python3 scripts/tasks.py selftest         # the ledger engine's own checks
 ```
 

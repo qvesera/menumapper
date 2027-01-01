@@ -521,7 +521,7 @@ def rollup_estimate(ledger: dict[str, Any], rid: str) -> int:
 # main moved on has a ledger that cannot see the rows main added, so it happily
 # mints an id that already means something else there, and the merge lands two
 # different rows on one id. Override with TASKS_BASE_REF; "" disables the lookup.
-BASE_REF = os.environ.get("TASKS_BASE_REF", "origin/main")
+BASE_REF = os.environ.get("TASKS_BASE_REF", "origin/dev")
 
 
 def base_ids(ref: str = BASE_REF) -> set[str]:
@@ -4224,7 +4224,7 @@ def cmd_selftest(_args: argparse.Namespace) -> int:
         _row("T-051", title="mine", created_at="2026-09-02T00:00:00Z", status="triaged",
              sessions=[]),
         _row("T-052", title="only here", created_at="2026-09-03T00:00:00Z")]}
-    hard, soft = merge_findings(here, base, "origin/main")
+    hard, soft = merge_findings(here, base, "origin/dev")
     check("merge: two rows on one id is a FAILURE",
           any("DIFFERENT rows" in h for h in hard))
     check("merge: the failure names the renumber remedy",
@@ -4453,7 +4453,7 @@ def build_parser() -> argparse.ArgumentParser:
                     help=f"git ref whose ledger is the base (default {BASE_REF})")
 
     sp = add("validate-commits", cmd_validate_commits, "every commit names a task in review/done")
-    sp.add_argument("--base", help="ref to compare, e.g. origin/main")
+    sp.add_argument("--base", help="ref to compare, e.g. origin/dev")
 
     add("fmt", cmd_fmt, "rewrite TASKS.yaml canonically (recomputes derived fields)")
     add("install-hooks", cmd_install_hooks,

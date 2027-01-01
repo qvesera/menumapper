@@ -81,13 +81,13 @@ before continuing.
 ### The ledger is one file, so branches collide
 
 Row ids are allocated above the local max **and** the base branch's, so a branch
-cut before `main` moved on cannot mint an id `main` just used. Two branches cut
+cut before `dev` moved on cannot mint an id `dev` just used. Two branches cut
 from the same base still can, and an older copy silently **reverts** rows it never
 saw, and `validate` reads one file and cannot see any of it. So after a rebase, or
 before a PR:
 
 ```bash
-python3 scripts/tasks.py validate-merge --base origin/main   # collisions FAIL, reverts warn
+python3 scripts/tasks.py validate-merge --base origin/dev   # collisions FAIL, reverts warn
 python3 scripts/tasks.py renumber <T-id> --next              # the sanctioned repair
 ```
 
@@ -137,7 +137,7 @@ half-finished state and the two fight.
 ```bash
 git add TASKS.yaml && git commit -m "chore(tasks): close <T-###>"  # ledger-only, no session needed
 npm run task:validate                                          # structural gate (CI runs this too)
-python3 scripts/tasks.py validate-commits --base origin/main    # trailers + status at HEAD
+python3 scripts/tasks.py validate-commits --base origin/dev    # trailers + status at HEAD
 python3 scripts/tasks.py report                                 # time rollup: paste totals into the PR
 ```
 

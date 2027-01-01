@@ -6,9 +6,10 @@ description: 'Raising a PR in menumapper: task trailer and close-out, the templa
 # PR Procedure (menumapper)
 
 One PR per task, one task per PR. `.clinerules/pr-checks.md` is the checklist;
-this skill is the how-to. PRs target `main`: this repo has one long-lived branch,
-and `main` is what Netlify builds (`menumapper`, deployed to
-`menumapper.netlify.app` with auto publishing off).
+this skill is the how-to. PRs target `dev`, the integration branch. `main` is the
+release branch and the default branch, and it is what Netlify builds (`menumapper`,
+deployed to `menumapper.netlify.app` with auto publishing off). Both branches are
+protected: no direct pushes, PR required, `checks` and `gates` required.
 
 ## 1. Before you push
 
@@ -16,7 +17,7 @@ and `main` is what Netlify builds (`menumapper`, deployed to
 python3 scripts/tasks.py stop <T-###> --note "…"     # closes the session, harvests proof/effort
 git add TASKS.yaml && git commit -m "chore(tasks): close <T-###>"   # ledger-only, no session needed
 npm run task:validate
-python3 scripts/tasks.py validate-commits --base origin/main
+python3 scripts/tasks.py validate-commits --base origin/dev
 ```
 
 Every commit must carry `Task: T-###` (the hook stamps it; ledger-only commits are
@@ -25,8 +26,8 @@ exempt). CI fails the PR if any commit lacks a trailer or if the task is not
 
 ## 2. The PR itself
 
-- Branch from `origin/main`: `git switch -c fix/<symptom> origin/main`, or
-  `gh issue develop <N> --base main --checkout` when the row has an issue.
+- Branch from `origin/dev`: `git switch -c fix/<symptom> origin/dev`, or
+  `gh issue develop <N> --base dev --checkout` when the row has an issue.
 - Body: `.github/PULL_REQUEST_TEMPLATE.md`, always. Title: Conventional
   (`feat|fix|refactor|perf|docs|chore:`), subject explains the change.
 - The body carries `Fixes #<N>` **alone on its line**, the root cause with
@@ -66,10 +67,12 @@ pr-metadata <PR#>` is the whole procedure.
   keyword in the PR body, and the keyword must be **alone on its line**. `Fixes
   #257` links; `Closes #186 (parent umbrella)` is only a mention.
 - GitHub turns that keyword into a real Development link and auto-closes on merge
-  only when the PR targets the default branch. `main` **is** the default branch
-  here, so `Fixes #<N>` alone on its line is enough: the issue closes on merge. Do
-  not close it by hand, and do not leave a shipped issue open: `reconcile` demotes
-  a `done` row whose issue is still open.
+  only when the PR targets the default branch, and here the default branch is
+  `main` while PRs target `dev`. So on a `dev` PR the keyword is a cross-reference:
+  the issue closes when the release PR (`dev` → `main`) merges, and until then close
+  it by hand at ship time (`gh issue close <N> --comment "Shipped via PR #<N>"`). Do
+  not leave a shipped issue open: `reconcile` demotes a `done` row whose issue is
+  still open.
 - No tracked task means it derives nothing and guesses nothing. Fix the missing
   `Task:` trailer instead.
 
@@ -78,12 +81,13 @@ pr-metadata <PR#>` is the whole procedure.
 Run `.clinerules/pr-checks.md` end to end: `npm run verify`, `npm run smoke`,
 changelog, README, migrations, tests, env vars, offline behaviour, PR template.
 A PR that touches `supabase/migrations/` also runs
-`python3 scripts/migrations.py verify --base origin/main`.
+`python3 scripts/migrations.py verify --base origin/dev`.
 
 ## 5. After merge
 
-Merging to `main` makes Netlify build a deploy preview without promoting it.
-Promotion is deliberate and never part of a PR:
+Merging a feature PR into `dev` runs CI on `dev` and makes Netlify build a deploy
+preview for the branch. Merging a release PR (`dev` → `main`) builds a deploy from
+`main` without promoting it. Promotion is deliberate and never part of a PR:
 
 ```bash
 npm run deploy:publish -- --yes    # promotes the newest ready deploy (needs --yes)

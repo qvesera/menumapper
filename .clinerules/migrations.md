@@ -41,7 +41,7 @@ data as well as history.
 
 ```bash
 supabase migration new add_thing                 # creates supabase/migrations/<timestamp>_add_thing.sql
-python3 scripts/migrations.py verify --base origin/main   # the same checks CI runs
+python3 scripts/migrations.py verify --base origin/dev   # the same checks CI runs
 supabase db push                                 # applies to the linked project
 ```
 

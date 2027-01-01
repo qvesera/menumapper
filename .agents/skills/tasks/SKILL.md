@@ -82,8 +82,8 @@ internal for that reason.
 | Ledger and GitHub drift proof | `python3 scripts/tasks.py doctor [--json]` |
 | Time and estimate rollup | `python3 scripts/tasks.py report [--since 2026-12-01] [--json]` |
 | Structural gate | `python3 scripts/tasks.py validate` |
-| Commit gate | `python3 scripts/tasks.py validate-commits --base origin/main` |
-| Merge sanity (id collisions, reverts) | `python3 scripts/tasks.py validate-merge --base origin/main` |
+| Commit gate | `python3 scripts/tasks.py validate-commits --base origin/dev` |
+| Merge sanity (id collisions, reverts) | `python3 scripts/tasks.py validate-merge --base origin/dev` |
 | Back-fill a session | `python3 scripts/tasks.py record-session <id> --start … --end … --reconstructed --proof <sha>` |
 | Reinstall the commit hook | `npm run task:hooks` |
 | Engine self-check | `python3 scripts/tasks.py selftest` |

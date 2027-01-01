@@ -74,7 +74,7 @@ npm run verify                                            # typecheck + lint + t
 npm run smoke                                             # real routes against next start
 python3 scripts/changelog.py validate                     # changelog format + package.json sync
 python3 scripts/no_em_dash.py --check                     # writing style gate
-python3 scripts/migrations.py verify --base origin/main    # migration rules (CI runs this too)
+python3 scripts/migrations.py verify --base origin/dev    # migration rules (CI runs this too)
 python3 scripts/tasks.py validate                          # ledger gate (CI runs this too)
 ```
 
@@ -125,7 +125,7 @@ Migrations live in `supabase/migrations/` and are applied with the Supabase CLI
 
 ```bash
 supabase migration new add_thing
-python3 scripts/migrations.py verify --base origin/main
+python3 scripts/migrations.py verify --base origin/dev
 ```
 
 `baseline` compares local versions against a project's recorded history; repair
@@ -139,9 +139,14 @@ fix, PR): follow `.agents/workflows/issue-triage.md`. One issue = one branch = o
 and one ledger row per issue: `python3 scripts/tasks.py attach <N>` claims it and
 opens the timed session.
 
-PRs target `main`, which is the default branch: a bare `Fixes #<N>` line in the body
-links the issue and closes it on merge. `pr-metadata` sets labels, milestone and
-assignee; this repo has no project board, so it prints `project: skipped`. Procedure:
+PRs target `dev`, the integration branch; `main` is the release branch that Netlify
+builds. Both are protected by rulesets: no direct pushes, PR required, `checks` and
+`gates` CI jobs required, and `main` only moves through a release PR from `dev`.
+Because GitHub auto-closes issues only on default-branch merges and `main` is the
+default branch, a `Fixes #<N>` line closes the issue when the release PR merges, so
+close shipped issues by hand at release time (`gh issue close <N> --comment
+"Shipped via PR #<N>"`). `pr-metadata` sets labels, milestone and assignee; this
+repo has no project board, so it prints `project: skipped`. Procedure:
 `.agents/skills/pr/SKILL.md`, checklist: `.clinerules/pr-checks.md`.
 
 ## Landing the Plane (Session Completion)
@@ -157,7 +162,7 @@ assignee; this repo has no project board, so it prints `project: skipped`. Proce
    staging only `TASKS.yaml` needs no open session and gets no trailer.
 1. **Run quality gates**: `npm run verify && npm run smoke`, plus
    `python3 scripts/no_em_dash.py --check` and
-   `python3 scripts/migrations.py verify --base origin/main` when migrations moved.
+   `python3 scripts/migrations.py verify --base origin/dev` when migrations moved.
 2. **Update CHANGELOG.md**: add an entry for meaningful changes via
    `python3 scripts/changelog.py add <group> "..."`.
 3. **Update package.json**: keep `version` in sync with the changelog
@@ -172,9 +177,10 @@ assignee; this repo has no project board, so it prints `project: skipped`. Proce
 
 - Work is NOT complete until `git push` succeeds
 - Work is NOT tracked until `npm run task:status` shows no open session
-- NEVER force push `main`
-- NEVER run `npm run deploy:publish` as part of a PR: `main` builds a Netlify deploy
-  without promoting it, and promotion is a deliberate step
+- NEVER force push `main` or `dev`
+- NEVER push directly to `main` or `dev`: both are protected, open a PR into `dev`
+- NEVER run `npm run deploy:publish` as part of a PR: the release merge into `main`
+  builds a Netlify deploy, and promotion is a deliberate step
 - NEVER edit an applied migration
 - NEVER stop before pushing
 - NEVER say "ready to push when you are": YOU must push

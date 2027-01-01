@@ -19,7 +19,7 @@ Two subcommands:
             `migration repair` command to run for any drift.
 
 Usage:
-  python3 scripts/migrations.py verify --base origin/main
+  python3 scripts/migrations.py verify --base origin/dev
   python3 scripts/migrations.py baseline --list /tmp/migration-list.txt \
       --added /tmp/added-migrations.txt
 
@@ -411,7 +411,7 @@ def main(argv: list[str]) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_verify = sub.add_parser("verify", help="static + git checks on migration files")
-    p_verify.add_argument("--base", help="git ref to diff against, e.g. origin/main")
+    p_verify.add_argument("--base", help="git ref to diff against, e.g. origin/dev")
     p_verify.add_argument(
         "--canonical",
         default="origin/main",

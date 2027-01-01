@@ -1285,3 +1285,32 @@ tasks:
     effort: {commits: 1, files: 2, insertions: 35, deletions: 1}
   spent_min: 1
   session_count: 1
+- id: "T-056"
+  title: "Branch model and rulesets: dev integration branch, PR-only dev and main, required CI checks"
+  status: "in-progress"
+  type: "infra"
+  area: "infra"
+  tier: null
+  estimate_min: 90
+  estimate_basis: "cli"
+  issue: null
+  pr: null
+  internal: true
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: "request:2027-01-01#rulesets"
+  time_source: null
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T13:37:46Z"
+  notes: ["2027-01-01T13:37:46Z · mirror qvesera/fewer: dev ruleset with no bypass, main ruleset with owner bypass, required checks from .github/workflows/ci.yml, docs and BASE_REF move to origin/dev"]
+  sessions:
+  - start: "2027-01-01T13:37:47Z"
+    end: null
+    measured: true
+    note: ""
+    proof: []
+    effort: null
+  spent_min: 0
+  session_count: 1

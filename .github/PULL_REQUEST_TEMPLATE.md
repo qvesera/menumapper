@@ -19,7 +19,7 @@
 - [ ] `npm run smoke` passes
 - [ ] `python3 scripts/changelog.py validate` exits 0
 - [ ] `python3 scripts/no_em_dash.py --check` exits 0
-- [ ] `python3 scripts/migrations.py verify --base origin/main` (only when `supabase/migrations/` changed)
+- [ ] `python3 scripts/migrations.py verify --base origin/dev` (only when `supabase/migrations/` changed)
 - [ ] Manual walk-through in `npm run dev` (say which flow below)
 
 ## Checklist
@@ -47,5 +47,6 @@
 ## Related Issues
 
 <!-- One `Fixes #<issue>` per line, ALONE on that line: a closing keyword with prose
-     on the same line is only a mention, never a link. `main` is the default branch,
-     so the keyword links the issue and closes it on merge. -->
+     on the same line is only a mention, never a link. PRs target `dev`; `main` is the
+     default branch, so the keyword closes the issue when the release PR merges (or
+     close it by hand at ship time). -->
