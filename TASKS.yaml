@@ -1028,7 +1028,7 @@ tasks:
   session_count: 0
 - id: "T-045"
   title: "Dish family schema: dish_families, dishes.family_id + variant_label, dish_family_addons; every variant stays a normal dish row so its own price, dietary, availability, venue_dishes identity, logs, ratings and cart line apply; ensure_venue_dish composes Name (Label); RLS and grants; ensure_menu_draft clones families, variants and add-ons with id remaps"
-  status: "backlog"
+  status: "in-progress"
   type: "feat"
   area: "menu"
   tier: null
@@ -1046,9 +1046,15 @@ tasks:
   assignee: "qvesera"
   created_at: "2027-01-01T12:33:49Z"
   notes: []
-  sessions: []
+  sessions:
+  - start: "2027-01-01T14:15:55Z"
+    end: null
+    measured: true
+    note: ""
+    proof: []
+    effort: null
   spent_min: 0
-  session_count: 0
+  session_count: 1
 - id: "T-046"
   title: "Family view model in lib/: group dishes into families, per-variant stats, cheapest price and range label, default active variant, add-on price maths, family-aware tried and progress, dish-filter sort and filter on the cheapest price, unit tests"
   status: "backlog"
