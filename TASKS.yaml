@@ -1792,14 +1792,14 @@ tasks:
   session_count: 1
 - id: "T-073"
   title: "Dark mode contrast: passport hero card, active filter chip, table room card and pill picks use bg-ink text-white, which turns into white text on a near-white card when ink flips in dark mode"
-  status: "triaged"
+  status: "review"
   type: "fix"
   area: "ui"
   tier: null
   estimate_min: 120
   estimate_basis: "type-default"
   issue: 83
-  pr: null
+  pr: 82
   internal: false
   milestone: null
   blocked_by: []
@@ -1821,14 +1821,14 @@ tasks:
   session_count: 1
 - id: "T-074"
   title: "Discover kind chip rail scrolls vertically instead of horizontally: the 44px tap target of a chip overflows the 31px scroll row, so a swipe pan the rail up and down"
-  status: "triaged"
+  status: "review"
   type: "fix"
   area: "ui"
   tier: null
   estimate_min: 120
   estimate_basis: "type-default"
   issue: 84
-  pr: null
+  pr: 82
   internal: false
   milestone: null
   blocked_by: []
@@ -1847,4 +1847,33 @@ tasks:
     proof: ["cae2936"]
     effort: {commits: 1, files: 5, insertions: 34, deletions: 3}
   spent_min: 3
+  session_count: 1
+- id: "T-075"
+  title: "Selected state is invisible in dark mode: the active chip, the split picker pill, the dish table toggle and the segmented control use a dark surface that the card and strip tokens barely distinguish"
+  status: "review"
+  type: "fix"
+  area: "ui"
+  tier: null
+  estimate_min: 120
+  estimate_basis: "type-default"
+  issue: 85
+  pr: 82
+  internal: false
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: "gh#85"
+  time_source: "measured"
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T21:52:32Z"
+  notes: []
+  sessions:
+  - start: "2027-01-01T21:52:32Z"
+    end: "2027-01-01T22:04:14Z"
+    measured: true
+    note: "selected and selected-ink tokens that invert with the theme, active chip, split picker pill and dish toggle on them, segmented control inverts under prefers-color-scheme, Discover spec gains a dark contrast assertion and a colour normaliser, discover and venue-menu screenshot baselines re-shot"
+    proof: ["5e87cec", "#82"]
+    effort: {commits: 1, files: 12, insertions: 91, deletions: 9}
+  spent_min: 12
   session_count: 1
