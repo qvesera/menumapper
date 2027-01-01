@@ -20,18 +20,23 @@ import { CommunityDishes } from '@/components/CommunityDishes';
 import type { DishProposal } from '@/lib/community';
 import { PicksTab } from '@/components/PicksTab';
 import { ProfileTab } from '@/components/ProfileTab';
-import { RateNoteSheet } from '@/components/RateNoteSheet';
+import { RateNoteSheet, type RateTarget } from '@/components/RateNoteSheet';
 import { FlagSheet, type ReportType } from '@/components/FlagSheet';
 import { VerifySheet } from '@/components/VerifySheet';
 import { createClient } from '@/lib/supabase/client';
 import { SupabaseRepo } from '@/lib/supabase-repo';
 import { useOnline } from '@/lib/use-online';
 import type { Dish, DishLog, MenuVersion, Venue } from '@/lib/repo';
-import type { VerificationCounts, VerificationVote, VisitedVenue } from '@/lib/types';
+import type {
+  LogVisibility,
+  VerificationCounts,
+  VerificationVote,
+  VisitedVenue,
+} from '@/lib/types';
 import { cuisineLabel, kindLabel } from '@/lib/taxonomy';
 
 type SheetState =
-  | { kind: 'rate'; dish: Dish }
+  | { kind: 'rate'; target: RateTarget }
   | { kind: 'flag'; dish: Dish }
   | { kind: 'verify' }
   | null;
@@ -43,6 +48,17 @@ const TABS: { id: 'menu' | 'table' | 'picks' | 'profile'; label: string; icon: R
   { id: 'profile', label: 'Profile', icon: <Settings className="w-4 h-4" /> },
 ];
 
+export interface RecentReview {
+  id: string;
+  handle: string | null;
+  displayName: string;
+  dishName: string;
+  rating: number | null;
+  note: string;
+  triedAt: string;
+  likes: number;
+}
+
 export interface VenueShellProps {
   venue: Venue;
   menu: MenuVersion | null;
@@ -51,7 +67,14 @@ export interface VenueShellProps {
   myVote: VerificationVote | null;
   visitedVenues: VisitedVenue[];
   proposals: DishProposal[];
-  viewer: { id: string; email: string; displayName: string } | null;
+  ratings: Record<string, { avg: number; count: number }>;
+  recentReviews: RecentReview[];
+  viewer: {
+    id: string;
+    email: string;
+    displayName: string;
+    defaultLogVisibility?: LogVisibility;
+  } | null;
 }
 
 function errorMessage(err: unknown): string {
@@ -67,6 +90,8 @@ export function VenueShell({
   myVote,
   visitedVenues,
   proposals,
+  ratings,
+  recentReviews,
   viewer,
 }: VenueShellProps) {
   const router = useRouter();
@@ -82,9 +107,29 @@ export function VenueShell({
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = useCallback((message: string) => setToast(message), []);
+  const defaultVisibility: LogVisibility = viewer?.defaultLogVisibility ?? 'private';
 
-  const dishLogs = useMemo(() => new Map(logs.map((l) => [l.dishId, l] as const)), [logs]);
-  const triedIds = useMemo(() => new Set(logs.map((l) => l.dishId)), [logs]);
+  // Logs are keyed by stable dish identity; map them onto the current menu rows.
+  const logByVd = useMemo(() => new Map(logs.map((l) => [l.venueDishId, l] as const)), [logs]);
+  const dishLogs = useMemo(() => {
+    const m = new Map<string, DishLog>();
+    dishes.forEach((d) => {
+      const l = d.venueDishId ? logByVd.get(d.venueDishId) : undefined;
+      if (l) m.set(d.id, l);
+    });
+    return m;
+  }, [dishes, logByVd]);
+  const triedIds = useMemo(() => new Set(Array.from(dishLogs.keys())), [dishLogs]);
+
+  const ratingsByDishId = useMemo(() => {
+    const out: Record<string, { avg: number; count: number }> = {};
+    dishes.forEach((d) => {
+      const r = d.venueDishId ? ratings[d.venueDishId] : undefined;
+      if (r) out[d.id] = r;
+    });
+    return out;
+  }, [dishes, ratings]);
+
   const progress = useMemo(() => computeProgress(dishes, triedIds), [dishes, triedIds]);
   const filtered = useMemo(() => filterAndSortDishes(dishes, filter), [dishes, filter]);
   const grouped = useMemo(() => groupByCategory(filtered, categories), [filtered, categories]);
@@ -103,26 +148,36 @@ export function VenueShell({
 
   const toggleTried = useCallback(
     async (dish: Dish) => {
-      if (!guard() || !viewer) return;
+      if (!guard() || !viewer || !dish.venueDishId) return;
       try {
-        if (dishLogs.has(dish.id)) {
-          await repo.deleteDishLog(viewer.id, dish.id);
+        if (logByVd.has(dish.venueDishId)) {
+          await repo.deleteDishLog(viewer.id, dish.venueDishId);
         } else {
-          await repo.upsertDishLog(viewer.id, { venueId: venue.id, dishId: dish.id });
+          await repo.upsertDishLog(viewer.id, {
+            venueId: venue.id,
+            venueDishId: dish.venueDishId,
+            dishId: dish.id,
+            visibility: defaultVisibility,
+          });
         }
         router.refresh();
       } catch (err) {
         showToast(errorMessage(err));
       }
     },
-    [dishLogs, guard, repo, router, showToast, venue.id, viewer]
+    [guard, logByVd, repo, router, showToast, venue.id, viewer, defaultVisibility]
   );
 
-  const rate = useCallback(
-    async (dishId: string, rating: number) => {
+  const rateByVd = useCallback(
+    async (venueDishId: string, rating: number, dishId?: string | null) => {
       if (!guard() || !viewer) return;
       try {
-        await repo.upsertDishLog(viewer.id, { venueId: venue.id, dishId, rating });
+        await repo.upsertDishLog(viewer.id, {
+          venueId: venue.id,
+          venueDishId,
+          dishId: dishId ?? null,
+          rating,
+        });
         router.refresh();
       } catch (err) {
         showToast(errorMessage(err));
@@ -131,16 +186,32 @@ export function VenueShell({
     [guard, repo, router, showToast, venue.id, viewer]
   );
 
+  const rate = useCallback(
+    (dishId: string, rating: number) => {
+      const dish = dishes.find((d) => d.id === dishId);
+      if (dish?.venueDishId) void rateByVd(dish.venueDishId, rating, dish.id);
+    },
+    [dishes, rateByVd]
+  );
+
   const saveNote = useCallback(
-    async (dish: Dish, next: { rating: number | null; tags: string[]; note: string }) => {
+    async (
+      target: RateTarget,
+      next: {
+        rating: number | null;
+        tags: string[];
+        note: string;
+        visibility: LogVisibility;
+        liked: boolean;
+      }
+    ) => {
       if (!guard() || !viewer) return;
       try {
         await repo.upsertDishLog(viewer.id, {
           venueId: venue.id,
-          dishId: dish.id,
-          rating: next.rating,
-          tags: next.tags,
-          note: next.note,
+          venueDishId: target.venueDishId,
+          dishId: target.dishId ?? null,
+          ...next,
         });
         setSheet(null);
         showToast('Saved');
@@ -188,7 +259,8 @@ export function VenueShell({
     [guard, menu, repo, router, showToast, viewer]
   );
 
-  const sheetDishLog = sheet?.kind === 'rate' ? dishLogs.get(sheet.dish.id) : undefined;
+  const rateLog =
+    sheet?.kind === 'rate' ? logByVd.get(sheet.target.venueDishId) : undefined;
 
   return (
     <div className="app-shell min-h-screen flex flex-col">
@@ -268,12 +340,19 @@ export function VenueShell({
           onFilterChange={setFilter}
           onToggleTried={toggleTried}
           onRate={rate}
-          onNote={(dish) => setSheet({ kind: 'rate', dish })}
+          onNote={(dish) => {
+            if (!dish.venueDishId) return;
+            setSheet({
+              kind: 'rate',
+              target: { venueDishId: dish.venueDishId, name: dish.name, dishId: dish.id },
+            });
+          }}
           onFlag={(dish) => setSheet({ kind: 'flag', dish })}
           progress={progress}
           verification={verification}
           myVote={myVote}
           onVerify={() => setSheet({ kind: 'verify' })}
+          ratings={ratingsByDishId}
         />
         {activeTab === 'menu' && (
           <>
@@ -288,7 +367,49 @@ export function VenueShell({
               viewerId={viewer?.id ?? null}
               online={online}
               onToast={showToast}
+              ratings={ratings}
+              logByVd={logByVd}
+              onRate={(vd, rating) => void rateByVd(vd, rating)}
+              onNote={(proposal) => {
+                if (!proposal.venue_dish_id) return;
+                setSheet({
+                  kind: 'rate',
+                  target: { venueDishId: proposal.venue_dish_id, name: proposal.name },
+                });
+              }}
             />
+            {recentReviews.length > 0 && (
+              <section className="px-4 pb-6 space-y-2">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#6E6259]">
+                  Recent reviews
+                </h3>
+                {recentReviews.map((r) => (
+                  <article key={r.id} className="rounded-xl bg-white border border-[#EBE4DA] px-3 py-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-[#231B16] truncate">
+                        {r.handle ? (
+                          <Link href={`/u/${r.handle}`} className="hover:underline">
+                            {r.displayName}
+                          </Link>
+                        ) : (
+                          r.displayName
+                        )}
+                        <span className="font-semibold text-[#6E6259]"> on {r.dishName}</span>
+                      </span>
+                      <span className="text-[11px] font-bold text-[#A64422] shrink-0">
+                        {r.rating ? `★ ${r.rating}` : ''}
+                      </span>
+                    </div>
+                    {r.note && (
+                      <p className="text-[11px] text-[#5B4F46] mt-1 line-clamp-3">“{r.note}”</p>
+                    )}
+                    {r.likes > 0 && (
+                      <p className="text-[10px] text-[#6E6259] mt-1">♥ {r.likes}</p>
+                    )}
+                  </article>
+                ))}
+              </section>
+            )}
           </>
         )}
         {activeTab === 'table' && (
@@ -318,12 +439,14 @@ export function VenueShell({
       </main>
 
       <RateNoteSheet
-        key={sheet?.kind === 'rate' ? sheet.dish.id : 'none'}
-        dish={sheet?.kind === 'rate' ? sheet.dish : null}
-        rating={sheetDishLog?.rating ?? null}
-        tags={sheetDishLog?.tags ?? []}
-        note={sheetDishLog?.note ?? ''}
-        onSave={(next) => sheet?.kind === 'rate' && saveNote(sheet.dish, next)}
+        key={sheet?.kind === 'rate' ? sheet.target.venueDishId : 'none'}
+        target={sheet?.kind === 'rate' ? sheet.target : null}
+        rating={rateLog?.rating ?? null}
+        tags={rateLog?.tags ?? []}
+        note={rateLog?.note ?? ''}
+        visibility={rateLog?.visibility ?? defaultVisibility}
+        liked={rateLog?.liked ?? false}
+        onSave={(next) => sheet?.kind === 'rate' && saveNote(sheet.target, next)}
         onClose={() => setSheet(null)}
       />
       <FlagSheet

@@ -10,16 +10,22 @@ import type {
   VerificationVote,
   VisitedVenue,
   ReportInput,
+  LogVisibility,
 } from './types';
 import { computeFreshness } from './verification';
 
 export interface DishLogInput {
   venueId: string;
-  dishId: string;
+  /** Stable dish identity; logs key on this. Falls back to dishId in local mode. */
+  venueDishId?: string;
+  /** Legacy menu-version dish row id. */
+  dishId?: string | null;
   rating?: number | null;
   tags?: string[];
   note?: string;
   source?: 'manual' | 'table' | 'import';
+  visibility?: LogVisibility;
+  liked?: boolean;
 }
 
 /** Local-only record shapes (mirror the Postgres tables). */
@@ -46,11 +52,11 @@ export interface Repo {
   getPublishedMenu(venueId: string): Promise<MenuVersion | null>;
   getDish(venueId: string, dishId: string): Promise<Dish | null>;
 
-  // Dish logs (diner personal log)
+  // Dish logs (diner personal log) — keyed by stable venueDishId
   listDishLogs(userId: string, venueId?: string): Promise<DishLog[]>;
-  getDishLog(userId: string, dishId: string): Promise<DishLog | null>;
+  getDishLog(userId: string, venueDishId: string): Promise<DishLog | null>;
   upsertDishLog(userId: string, input: DishLogInput): Promise<DishLog>;
-  deleteDishLog(userId: string, dishId: string): Promise<void>;
+  deleteDishLog(userId: string, venueDishId: string): Promise<void>;
 
   // Profile
   getProfile(userId: string): Promise<Profile | null>;
@@ -141,35 +147,49 @@ export class LocalStorageRepo implements Repo {
     );
   }
 
-  async getDishLog(userId: string, dishId: string): Promise<DishLog | null> {
+  async getDishLog(userId: string, dishKey: string): Promise<DishLog | null> {
     const logs: DishLog[] = jsonGet(STORAGE_KEYS.dishLogs, []);
     return (
-      logs.find((l) => l.userId === userId && l.dishId === dishId) ?? null
+      logs.find(
+        (l) => l.userId === userId && (l.venueDishId === dishKey || l.dishId === dishKey)
+      ) ?? null
     );
   }
 
   async upsertDishLog(userId: string, input: DishLogInput): Promise<DishLog> {
     const logs: DishLog[] = jsonGet(STORAGE_KEYS.dishLogs, []);
-    const existing = logs.find((l) => l.userId === userId && l.dishId === input.dishId);
+    const vd = input.venueDishId ?? input.dishId ?? '';
+    const existing = logs.find(
+      (l) =>
+        l.userId === userId &&
+        (l.venueDishId === vd || (input.dishId != null && l.dishId === input.dishId))
+    );
     const now = new Date().toISOString();
     const log: DishLog = existing
       ? {
           ...existing,
-          rating: input.rating ?? existing.rating,
+          dishId: input.dishId ?? existing.dishId,
+          venueDishId: vd || existing.venueDishId,
+          rating: input.rating === undefined ? existing.rating : input.rating,
           tags: input.tags ?? existing.tags,
           note: input.note ?? existing.note,
           source: input.source ?? existing.source,
+          visibility: input.visibility ?? existing.visibility,
+          liked: input.liked ?? existing.liked,
         }
       : {
           id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
           userId,
           venueId: input.venueId,
-          dishId: input.dishId,
+          dishId: input.dishId ?? null,
+          venueDishId: vd,
           rating: input.rating ?? null,
           tags: input.tags ?? [],
           note: input.note ?? '',
           triedAt: now,
           source: input.source ?? 'manual',
+          visibility: input.visibility ?? 'private',
+          liked: input.liked ?? false,
         };
     const next = existing
       ? logs.map((l) => (l.id === log.id ? log : l))
@@ -178,9 +198,11 @@ export class LocalStorageRepo implements Repo {
     return log;
   }
 
-  async deleteDishLog(userId: string, dishId: string): Promise<void> {
+  async deleteDishLog(userId: string, dishKey: string): Promise<void> {
     const logs: DishLog[] = jsonGet(STORAGE_KEYS.dishLogs, []);
-    const next = logs.filter((l) => !(l.userId === userId && l.dishId === dishId));
+    const next = logs.filter(
+      (l) => !(l.userId === userId && (l.venueDishId === dishKey || l.dishId === dishKey))
+    );
     jsonSet(STORAGE_KEYS.dishLogs, next);
   }
 
@@ -194,8 +216,15 @@ export class LocalStorageRepo implements Repo {
     const existing = profiles[userId];
     const next: Profile = {
       id: userId,
+      handle: profile.handle ?? existing?.handle ?? `u${userId.replace(/[^a-z0-9]/g, '').slice(0, 12)}`,
       displayName: profile.displayName ?? existing?.displayName ?? 'Guest',
       avatarUrl: profile.avatarUrl ?? existing?.avatarUrl ?? null,
+      bio: profile.bio ?? existing?.bio ?? '',
+      city: profile.city ?? existing?.city ?? '',
+      isPublic: profile.isPublic ?? existing?.isPublic ?? false,
+      requireFollowApproval: profile.requireFollowApproval ?? existing?.requireFollowApproval ?? false,
+      defaultLogVisibility:
+        profile.defaultLogVisibility ?? existing?.defaultLogVisibility ?? 'private',
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };
     profiles[userId] = next;
@@ -480,6 +509,11 @@ function createSeedData(): SeedData {
     },
   ];
 
+  // local mode: stable identity mirrors the dish id
+  dishes.forEach((d) => {
+    d.venueDishId = `vd_${d.id}`;
+  });
+
   const menu: MenuVersion = {
     id: 'menu_kora_v1',
     venueId: venue.id,
@@ -511,5 +545,6 @@ export type {
   VerificationVote,
   VisitedVenue,
   ReportInput,
+  LogVisibility,
 };
 export { createSeedData };

@@ -7,11 +7,14 @@ const log: DishLog = {
   userId: 'u1',
   venueId: 'v1',
   dishId: 'd1',
+  venueDishId: 'vd1',
   rating: 4,
   tags: ['Must Reorder'],
   note: 'good',
   triedAt: '2026-12-01T10:00:00.000Z',
   source: 'manual',
+  visibility: 'public',
+  liked: true,
 };
 
 describe('transfer round-trip', () => {
@@ -54,12 +57,14 @@ describe('transfer round-trip', () => {
       expect(parsed.payload.logs[0].tags).toEqual([]);
       expect(parsed.payload.logs[0].note).toBe('');
       expect(parsed.payload.logs[0].source).toBe('manual');
+      expect(parsed.payload.logs[0].visibility).toBe('private');
+      expect(parsed.payload.logs[0].liked).toBe(false);
     }
   });
 
   it('summarizes known vs unknown dishes', () => {
-    const payload = buildExport([log, { ...log, dishId: 'gone' }]);
-    const summary = summarizeImport(payload, new Set(['d1']));
+    const payload = buildExport([log, { ...log, venueDishId: 'vd_gone' }]);
+    const summary = summarizeImport(payload, new Set(['vd1']));
     expect(summary).toEqual({ total: 2, known: 1, unknown: 1 });
   });
 });

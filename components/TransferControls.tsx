@@ -22,7 +22,9 @@ export function TransferControls({ dishes, dishLogs, viewerId, online, onToast }
   const [pending, setPending] = useState<{ payload: ExportPayload; summary: ImportSummary } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const knownIds = new Set(dishes.map((d) => d.id));
+  const knownIds = new Set(
+    dishes.map((d) => d.venueDishId).filter((v): v is string => Boolean(v))
+  );
 
   const handleExport = () => {
     const logs = Array.from(dishLogs.values());
@@ -57,10 +59,11 @@ export function TransferControls({ dishes, dishLogs, viewerId, online, onToast }
     let applied = 0;
     try {
       for (const log of pending.payload.logs) {
-        if (!knownIds.has(log.dishId)) continue;
+        if (!log.venueDishId || !knownIds.has(log.venueDishId)) continue;
         await repo.upsertDishLog(viewerId, {
           venueId: log.venueId,
-          dishId: log.dishId,
+          venueDishId: log.venueDishId,
+          dishId: log.dishId ?? null,
           rating: log.rating,
           tags: log.tags,
           note: log.note,

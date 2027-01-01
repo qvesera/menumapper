@@ -1,26 +1,58 @@
 'use client';
 
 import { useState } from 'react';
+import { Heart } from 'lucide-react';
 import { Sheet } from '@/components/sheet';
 import { QUICK_TAGS } from '@/lib/menu';
+import type { LogVisibility } from '@/lib/types';
 import { cn } from '@/components/ui/utils';
-import type { Dish } from '@/lib/repo';
+
+export interface RateTarget {
+  venueDishId: string;
+  name: string;
+  dishId?: string | null;
+}
 
 interface RateNoteSheetProps {
-  dish: Dish | null;
+  target: RateTarget | null;
   rating: number | null;
   tags: string[];
   note: string;
-  onSave: (next: { rating: number | null; tags: string[]; note: string }) => void;
+  visibility: LogVisibility;
+  liked: boolean;
+  onSave: (next: {
+    rating: number | null;
+    tags: string[];
+    note: string;
+    visibility: LogVisibility;
+    liked: boolean;
+  }) => void;
   onClose: () => void;
 }
 
-export function RateNoteSheet({ dish, rating, tags, note, onSave, onClose }: RateNoteSheetProps) {
+const VISIBILITIES: { id: LogVisibility; label: string; hint: string }[] = [
+  { id: 'private', label: 'Private', hint: 'Only you can see this' },
+  { id: 'followers', label: 'Followers', hint: 'Your accepted followers can see it' },
+  { id: 'public', label: 'Public', hint: 'Anyone signed in can see it with your @handle' },
+];
+
+export function RateNoteSheet({
+  target,
+  rating,
+  tags,
+  note,
+  visibility,
+  liked,
+  onSave,
+  onClose,
+}: RateNoteSheetProps) {
   const [draftRating, setDraftRating] = useState<number | null>(rating);
   const [draftTags, setDraftTags] = useState<string[]>(tags);
   const [draftNote, setDraftNote] = useState(note);
+  const [draftVisibility, setDraftVisibility] = useState<LogVisibility>(visibility);
+  const [draftLiked, setDraftLiked] = useState(liked);
 
-  if (!dish) return null;
+  if (!target) return null;
 
   const toggleTag = (label: string) => {
     setDraftTags((prev) =>
@@ -29,19 +61,21 @@ export function RateNoteSheet({ dish, rating, tags, note, onSave, onClose }: Rat
   };
 
   return (
-    <Sheet
-      open={Boolean(dish)}
-      onClose={onClose}
-      label={`Rate and note ${dish.name}`}
-    >
+    <Sheet open={Boolean(target)} onClose={onClose} label={`Rate and review ${target.name}`}>
       <form
         className="space-y-4 pt-6"
         onSubmit={(e) => {
           e.preventDefault();
-          onSave({ rating: draftRating, tags: draftTags, note: draftNote.trim() });
+          onSave({
+            rating: draftRating,
+            tags: draftTags,
+            note: draftNote.trim(),
+            visibility: draftVisibility,
+            liked: draftLiked,
+          });
         }}
       >
-        <h2 className="text-base font-extrabold tracking-tight text-[#231B16]">{dish.name}</h2>
+        <h2 className="text-base font-extrabold tracking-tight text-[#231B16]">{target.name}</h2>
 
         <fieldset>
           <legend className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]">
@@ -110,18 +144,63 @@ export function RateNoteSheet({ dish, rating, tags, note, onSave, onClose }: Rat
             htmlFor="dishNote"
             className="block text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]"
           >
-            Note
+            Review (optional)
           </label>
           <textarea
             id="dishNote"
             value={draftNote}
             onChange={(e) => setDraftNote(e.target.value)}
-            rows={3}
-            maxLength={500}
+            rows={4}
+            maxLength={1000}
             placeholder="Was it worth reordering? Portion size, spice level…"
             className="mt-2 w-full rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
           />
         </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-pressed={draftLiked}
+            onClick={() => setDraftLiked((v) => !v)}
+            className={cn(
+              'flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold transition',
+              draftLiked
+                ? 'border-[#B83227] bg-[#F9EBE4] text-[#B83227]'
+                : 'border-[#EBE4DA] bg-white text-[#6E6259]'
+            )}
+          >
+            <Heart className={cn('w-3.5 h-3.5', draftLiked && 'fill-[#B83227]')} />
+            {draftLiked ? 'Liked' : 'Like'}
+          </button>
+        </div>
+
+        <fieldset>
+          <legend className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]">
+            Who can see this
+          </legend>
+          <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Visibility">
+            {VISIBILITIES.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                role="radio"
+                aria-checked={draftVisibility === v.id}
+                onClick={() => setDraftVisibility(v.id)}
+                className={cn(
+                  'rounded-xl border px-2 py-2 text-[11px] font-bold transition',
+                  draftVisibility === v.id
+                    ? 'bg-[#C85A32] text-white border-[#C85A32]'
+                    : 'bg-white text-[#6E6259] border-[#EBE4DA]'
+                )}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-[10px] text-[#6E6259]">
+            {VISIBILITIES.find((v) => v.id === draftVisibility)?.hint}
+          </p>
+        </fieldset>
 
         <button
           type="submit"

@@ -12,6 +12,7 @@ import {
   type ProposalVote,
 } from '@/lib/community';
 import { formatInr } from '@/lib/split';
+import type { DishLog } from '@/lib/repo';
 import { DISH_CATEGORIES, dishCategoryLabel } from '@/lib/taxonomy';
 import { cn } from '@/components/ui/utils';
 
@@ -19,12 +20,25 @@ interface CommunityDishesProps {
   proposals: DishProposal[];
   viewerId: string | null;
   online: boolean;
+  ratings: Record<string, { avg: number; count: number }>;
+  logByVd: Map<string, DishLog>;
+  onRate: (venueDishId: string, rating: number) => void;
+  onNote: (proposal: DishProposal) => void;
   onToast: (message: string) => void;
 }
 
-/** Dishes added by diners and confirmed by other diners. Display-only: they are
- *  not part of the venue's menu version (no check-off/rating yet). */
-export function CommunityDishes({ proposals, viewerId, online, onToast }: CommunityDishesProps) {
+/** Dishes added by diners and confirmed by other diners. Verified ones are
+ *  rateable like menu dishes (logs key on the stable venue_dish identity). */
+export function CommunityDishes({
+  proposals,
+  viewerId,
+  online,
+  ratings,
+  logByVd,
+  onRate,
+  onNote,
+  onToast,
+}: CommunityDishesProps) {
   const router = useRouter();
   const db = useMemo(() => createClient(), []);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -96,32 +110,90 @@ export function CommunityDishes({ proposals, viewerId, online, onToast }: Commun
           <p className="text-[10px] font-bold uppercase tracking-wider text-[#8C7E73]">
             {category.label}
           </p>
-          {items.map((p) => (
-            <article
-              key={p.id}
-              className="flex items-start justify-between gap-2 px-3 py-2.5 rounded-xl bg-white border border-[#EBE4DA]"
-            >
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  {p.dietary === 'veg' ? (
-                    <span className="veg-mark" aria-label="Vegetarian" />
-                  ) : (
-                    <span className="nonveg-mark" aria-label="Non-vegetarian" />
-                  )}
-                  <span className="text-[13px] font-bold text-[#231B16] truncate">{p.name}</span>
-                  <span className="rounded-full bg-[#E7F3EA] text-[#1E7E45] px-2 py-0.5 text-[9px] font-bold">
-                    Verified · {p.confirm_count}
+          {items.map((p) => {
+            const vd = p.venue_dish_id ?? null;
+            const myLog = vd ? logByVd.get(vd) : undefined;
+            const myRating = myLog?.rating ?? null;
+            const avg = vd ? ratings[vd] : undefined;
+            return (
+              <article
+                key={p.id}
+                className="rounded-xl bg-white border border-[#EBE4DA] px-3 py-2.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {p.dietary === 'veg' ? (
+                        <span className="veg-mark" aria-label="Vegetarian" />
+                      ) : (
+                        <span className="nonveg-mark" aria-label="Non-vegetarian" />
+                      )}
+                      <span className="text-[13px] font-bold text-[#231B16] truncate">{p.name}</span>
+                      <span className="rounded-full bg-[#E7F3EA] text-[#1E7E45] px-2 py-0.5 text-[9px] font-bold">
+                        Verified · {p.confirm_count}
+                      </span>
+                    </div>
+                    {p.description && (
+                      <p className="text-[11px] text-[#6E6259] mt-1 leading-relaxed">{p.description}</p>
+                    )}
+                    {avg && (
+                      <p className="text-[10px] font-semibold text-[#A64422] mt-1">
+                        ★ {avg.avg} · {avg.count} rating{avg.count === 1 ? '' : 's'}
+                      </p>
+                    )}
+                  </div>
+                  <span className="text-[11px] font-bold text-[#A64422] shrink-0">
+                    {formatInr(p.price_minor)}
                   </span>
                 </div>
-                {p.description && (
-                  <p className="text-[11px] text-[#6E6259] mt-1 leading-relaxed">{p.description}</p>
+                {vd && (
+                  <div className="flex items-center justify-between gap-2 mt-2">
+                    <div className="flex gap-1" role="group" aria-label={`Rate ${p.name}`}>
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          aria-label={`Rate ${p.name} ${star} stars`}
+                          onClick={() => {
+                            if (!viewerId) {
+                              onToast('Sign in to rate dishes');
+                              return;
+                            }
+                            if (!online) {
+                              onToast('Offline — rating needs a connection');
+                              return;
+                            }
+                            onRate(vd, star);
+                          }}
+                          className={cn(
+                            'w-5 h-5 rounded-full text-[9px] font-bold transition',
+                            myRating && myRating >= star
+                              ? 'bg-[#F5A888] text-white'
+                              : 'bg-[#EBE4DA] text-[#6E6259] hover:bg-[#F5A888]'
+                          )}
+                        >
+                          {star}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!viewerId) {
+                          onToast('Sign in to review dishes');
+                          return;
+                        }
+                        onNote(p);
+                      }}
+                      className="text-[11px] font-semibold text-[#8C4A32] hover:underline"
+                    >
+                      {myLog?.note ? 'Edit review' : 'Review'}
+                    </button>
+                  </div>
                 )}
-              </div>
-              <span className="text-[11px] font-bold text-[#A64422] shrink-0">
-                {formatInr(p.price_minor)}
-              </span>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       ))}
 

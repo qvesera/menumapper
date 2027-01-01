@@ -1,4 +1,5 @@
 export type Money = number; // integer minor units (paise)
+export type LogVisibility = 'private' | 'followers' | 'public';
 
 export type Dietary = 'veg' | 'nonveg';
 export type Allergen = 'dairy' | 'gluten' | 'nuts' | 'soy' | 'eggs' | 'shellfish';
@@ -45,6 +46,8 @@ export interface Dish {
   badges: string[];
   source: 'seed' | 'venue' | 'scan';
   verified: boolean;
+  /** Stable dish identity across menu versions (venue_dishes.id). */
+  venueDishId?: string | null;
 }
 
 export interface MenuCategory {
@@ -87,18 +90,29 @@ export interface DishLog {
   id: string;
   userId: string;
   venueId: string;
-  dishId: string;
+  /** Legacy per-version dish row id (may lag behind republishes). */
+  dishId: string | null;
+  /** Stable dish identity (venue_dishes.id) — the key for logs. */
+  venueDishId: string;
   rating: number | null;
   tags: string[];
   note: string;
   triedAt: string;
   source: 'manual' | 'table' | 'import';
+  visibility: LogVisibility;
+  liked: boolean;
 }
 
 export interface Profile {
   id: string;
+  handle: string;
   displayName: string;
   avatarUrl?: string | null;
+  bio: string;
+  city: string;
+  isPublic: boolean;
+  requireFollowApproval: boolean;
+  defaultLogVisibility: LogVisibility;
   createdAt: string;
 }
 

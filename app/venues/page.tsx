@@ -11,6 +11,7 @@ export default async function VenuesPage() {
   if (!data) return <BackendNotice />;
 
   const venues = await data.repo.listVenues();
+  const profile = data.user ? await data.repo.getProfile(data.user.id) : null;
 
   return (
     <div className="app-shell min-h-screen flex flex-col">
@@ -21,6 +22,21 @@ export default async function VenuesPage() {
             <MapPin className="w-3.5 h-3.5 text-[#C85A32]" />
             <span className="text-[11px] font-bold tracking-tight text-[#231B16]">DishLog</span>
           </div>
+          {data.user && (
+            <nav className="flex items-center gap-3 text-[11px] font-bold text-white/90">
+              <a href="/feed" className="hover:underline">
+                Feed
+              </a>
+              {profile && (
+                <a href={`/u/${profile.handle}`} className="hover:underline">
+                  @{profile.handle}
+                </a>
+              )}
+              <a href="/settings" className="hover:underline">
+                Settings
+              </a>
+            </nav>
+          )}
         </div>
       </header>
 

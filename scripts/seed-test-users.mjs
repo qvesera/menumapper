@@ -79,10 +79,13 @@ async function upsertUser({ email, password, displayName }) {
 }
 
 async function upsertProfile(id, displayName) {
+  // handle is NOT NULL and checked on the proposed row even for upserts —
+  // mirror the trigger's deterministic default.
+  const handle = `u${id.replace(/-/g, '').slice(0, 10)}`;
   await api(`/rest/v1/profiles`, {
     method: 'POST',
     headers: rest,
-    body: JSON.stringify([{ id, display_name: displayName }]),
+    body: JSON.stringify([{ id, display_name: displayName, handle }]),
   });
 }
 
@@ -116,41 +119,44 @@ async function upsertLogs(userId, venueId) {
   }
 
   const dishes = await api(
-    `/rest/v1/dishes?select=id,name&menu_version_id=eq.${versionId}&order=position.asc`
+    `/rest/v1/dishes?select=id,name,venue_dish_id&menu_version_id=eq.${versionId}&order=position.asc`
   );
-  const byName = new Map(dishes.map((d) => [d.name, d.id]));
-  const rows = [
-    {
-      user_id: userId,
-      venue_id: venueId,
-      dish_id: byName.get('Paneer Tikka'),
-      rating: 5,
-      tags: ['Must Reorder'],
-      note: 'Smoky and soft — best starter here.',
-      source: 'manual',
-    },
-    {
-      user_id: userId,
-      venue_id: venueId,
-      dish_id: byName.get('Dal Makhani'),
-      rating: 4,
-      tags: ['Great Value'],
-      note: 'Rich but a touch heavy.',
-      source: 'manual',
-    },
-  ].filter((r) => r.dish_id);
+  const byName = new Map(dishes.map((d) => [d.name, d]));
+  const rows = ['Paneer Tikka', 'Dal Makhani'].length
+    ? [
+        {
+          user_id: userId,
+          venue_id: venueId,
+          dish_id: byName.get('Paneer Tikka')?.id ?? null,
+          venue_dish_id: byName.get('Paneer Tikka')?.venue_dish_id ?? null,
+          rating: 5,
+          tags: ['Must Reorder'],
+          note: 'Smoky and soft — best starter here.',
+          source: 'manual',
+        },
+        {
+          user_id: userId,
+          venue_id: venueId,
+          dish_id: byName.get('Dal Makhani')?.id ?? null,
+          venue_dish_id: byName.get('Dal Makhani')?.venue_dish_id ?? null,
+          rating: 4,
+          tags: ['Great Value'],
+          note: 'Rich but a touch heavy.',
+          source: 'manual',
+        },
+      ].filter((r) => r.venue_dish_id)
+    : [];
   if (rows.length === 0) return;
 
-  // Drop logs pointing at dishes that are no longer on the published menu
-  // (dish ids are per menu version, so a republish mints new ids).
-  const validIds = new Set(dishes.map((d) => d.id));
-  const existing = await api(`/rest/v1/user_dish_logs?select=id,dish_id&user_id=eq.${userId}`);
-  const stale = existing.filter((l) => !validIds.has(l.dish_id));
+  // Logs key on the stable venue_dish id; drop anything not on the current menu.
+  const validVd = new Set(dishes.map((d) => d.venue_dish_id).filter(Boolean));
+  const existing = await api(`/rest/v1/user_dish_logs?select=id,venue_dish_id&user_id=eq.${userId}`);
+  const stale = existing.filter((l) => !validVd.has(l.venue_dish_id));
   for (const row of stale) {
     await api(`/rest/v1/user_dish_logs?id=eq.${row.id}`, { method: 'DELETE' });
   }
 
-  await api(`/rest/v1/user_dish_logs?on_conflict=user_id,dish_id`, {
+  await api(`/rest/v1/user_dish_logs?on_conflict=user_id,venue_dish_id`, {
     method: 'POST',
     headers: { ...rest, Prefer: 'resolution=merge-duplicates,return=minimal' },
     body: JSON.stringify(rows),

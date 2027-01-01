@@ -13,6 +13,7 @@ export interface DishProposal {
   dietary: 'veg' | 'nonveg';
   image_paths: string[];
   category_slug: string;
+  venue_dish_id?: string | null;
   status: ProposalStatus;
   verified_at: string | null;
   created_at: string;

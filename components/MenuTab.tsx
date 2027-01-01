@@ -23,6 +23,8 @@ interface MenuTabProps {
   verification: VerificationCounts;
   myVote: VerificationVote | null;
   onVerify: () => void;
+  /** Community average ratings keyed by dish id. */
+  ratings?: Record<string, { avg: number; count: number }>;
 }
 
 const VEG_DOT = <span className="veg-mark" aria-label="Vegetarian" />;
@@ -44,6 +46,7 @@ export function MenuTab({
   verification,
   myVote,
   onVerify,
+  ratings,
 }: MenuTabProps) {
   const handleSearch = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     onFilterChange({ ...filter, query: e.target.value });
@@ -165,6 +168,12 @@ export function MenuTab({
                       <p className="text-[11px] text-[#6E6259] mt-1 leading-relaxed">
                         {dish.desc}
                       </p>
+                      {ratings?.[dish.id] && (
+                        <p className="text-[10px] font-semibold text-[#A64422] mt-1">
+                          ★ {ratings[dish.id].avg} · {ratings[dish.id].count} rating
+                          {ratings[dish.id].count === 1 ? '' : 's'}
+                        </p>
+                      )}
                       {log?.note && (
                         <p className="text-[11px] text-[#5B4F46] mt-1.5 line-clamp-2">
                           ‘{log.note}’

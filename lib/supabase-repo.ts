@@ -61,6 +61,7 @@ function mapDish(r: Row): Dish {
     badges: r.badges ?? [],
     source: r.source,
     verified: Boolean(r.verified),
+    venueDishId: r.venue_dish_id ?? null,
   };
 }
 
@@ -69,12 +70,15 @@ function mapLog(r: Row): DishLog {
     id: r.id,
     userId: r.user_id,
     venueId: r.venue_id,
-    dishId: r.dish_id,
+    dishId: r.dish_id ?? null,
+    venueDishId: r.venue_dish_id,
     rating: r.rating ?? null,
     tags: r.tags ?? [],
     note: r.note ?? '',
     triedAt: r.tried_at,
     source: r.source,
+    visibility: r.visibility ?? 'private',
+    liked: Boolean(r.liked),
   };
 }
 
@@ -174,46 +178,51 @@ export class SupabaseRepo implements Repo {
     return (data ?? []).map(mapLog);
   }
 
-  async getDishLog(userId: string, dishId: string): Promise<DishLog | null> {
+  async getDishLog(userId: string, venueDishId: string): Promise<DishLog | null> {
     const { data, error } = await this.db
       .from('user_dish_logs')
       .select('*')
       .eq('user_id', userId)
-      .eq('dish_id', dishId)
+      .eq('venue_dish_id', venueDishId)
       .maybeSingle();
     if (error) throw error;
     return data ? mapLog(data) : null;
   }
 
   async upsertDishLog(userId: string, input: DishLogInput): Promise<DishLog> {
-    // Read-merge-write so callers can update one field (rating, note, tags)
-    // without wiping the others.
-    const existing = await this.getDishLog(userId, input.dishId);
+    // Logs key on the stable dish identity so republishing a menu keeps them.
+    const vd = input.venueDishId ?? input.dishId ?? '';
+    if (!vd) throw new Error('venueDishId is required');
+
+    const existing = await this.getDishLog(userId, vd);
     const row = {
       user_id: userId,
       venue_id: input.venueId,
-      dish_id: input.dishId,
+      venue_dish_id: vd,
+      dish_id: input.dishId === undefined ? existing?.dishId ?? null : input.dishId,
       rating: input.rating === undefined ? existing?.rating ?? null : input.rating,
       tags: input.tags === undefined ? existing?.tags ?? [] : input.tags,
       note: input.note === undefined ? existing?.note ?? '' : input.note,
       source: input.source ?? existing?.source ?? 'manual',
+      visibility: input.visibility ?? existing?.visibility ?? 'private',
+      liked: input.liked ?? existing?.liked ?? false,
       tried_at: existing?.triedAt ?? new Date().toISOString(),
     };
     const { data, error } = await this.db
       .from('user_dish_logs')
-      .upsert(row, { onConflict: 'user_id,dish_id' })
+      .upsert(row, { onConflict: 'user_id,venue_dish_id' })
       .select()
       .single();
     if (error) throw error;
     return mapLog(data);
   }
 
-  async deleteDishLog(userId: string, dishId: string): Promise<void> {
+  async deleteDishLog(userId: string, venueDishId: string): Promise<void> {
     const { error } = await this.db
       .from('user_dish_logs')
       .delete()
       .eq('user_id', userId)
-      .eq('dish_id', dishId);
+      .eq('venue_dish_id', venueDishId);
     if (error) throw error;
   }
 
@@ -227,8 +236,14 @@ export class SupabaseRepo implements Repo {
     if (!data) return null;
     return {
       id: data.id,
+      handle: data.handle,
       displayName: data.display_name,
       avatarUrl: data.avatar_url ?? null,
+      bio: data.bio ?? '',
+      city: data.city ?? '',
+      isPublic: Boolean(data.is_public),
+      requireFollowApproval: Boolean(data.require_follow_approval),
+      defaultLogVisibility: data.default_log_visibility ?? 'private',
       createdAt: data.created_at,
     };
   }
@@ -239,16 +254,33 @@ export class SupabaseRepo implements Repo {
       .from('profiles')
       .upsert({
         id: userId,
+        handle:
+          profile.handle ??
+          existing?.handle ??
+          `u${userId.replace(/[^a-z0-9]/g, '').slice(0, 12)}`,
         display_name: profile.displayName ?? existing?.displayName ?? 'Diner',
         avatar_url: profile.avatarUrl ?? existing?.avatarUrl ?? null,
+        bio: profile.bio ?? existing?.bio ?? '',
+        city: profile.city ?? existing?.city ?? '',
+        is_public: profile.isPublic ?? existing?.isPublic ?? false,
+        require_follow_approval:
+          profile.requireFollowApproval ?? existing?.requireFollowApproval ?? false,
+        default_log_visibility:
+          profile.defaultLogVisibility ?? existing?.defaultLogVisibility ?? 'private',
       })
       .select()
       .single();
     if (error) throw error;
     return {
       id: data.id,
+      handle: data.handle,
       displayName: data.display_name,
       avatarUrl: data.avatar_url ?? null,
+      bio: data.bio ?? '',
+      city: data.city ?? '',
+      isPublic: Boolean(data.is_public),
+      requireFollowApproval: Boolean(data.require_follow_approval),
+      defaultLogVisibility: data.default_log_visibility ?? 'private',
       createdAt: data.created_at,
     };
   }

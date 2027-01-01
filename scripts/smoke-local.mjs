@@ -126,6 +126,15 @@ try {
   });
   check('POST /api/scan/process requires auth', scanAnon.status === 401, `status=${scanAnon.status}`);
 
+  for (const path of ['/feed', '/settings', '/u/someone', '/u/someone/connections']) {
+    const res = await fetch(`${BASE}${path}`, { redirect: 'manual' });
+    check(
+      `GET ${path} requires sign-in`,
+      res.status === 307 && (res.headers.get('location') ?? '').includes('/login'),
+      `status=${res.status}`
+    );
+  }
+
   // Optional: full token_hash round trip against Supabase (needs the service role key).
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (serviceKey && process.env.NEXT_PUBLIC_SUPABASE_URL) {

@@ -5,12 +5,15 @@ export const EXPORT_VERSION = 1;
 
 export const exportLogSchema = z.object({
   venueId: z.string().min(1),
-  dishId: z.string().min(1),
+  venueDishId: z.string().optional(),
+  dishId: z.string().nullable().optional(),
   rating: z.number().int().min(1).max(5).nullable(),
   tags: z.array(z.string()).default([]),
   note: z.string().default(''),
   triedAt: z.string(),
   source: z.enum(['manual', 'table', 'import']).default('manual'),
+  visibility: z.enum(['private', 'followers', 'public']).default('private'),
+  liked: z.boolean().default(false),
 });
 
 export const exportPayloadSchema = z.object({
@@ -28,12 +31,15 @@ export function buildExport(logs: DishLog[], now: Date = new Date()): ExportPayl
     exportedAt: now.toISOString(),
     logs: logs.map((l) => ({
       venueId: l.venueId,
+      venueDishId: l.venueDishId,
       dishId: l.dishId,
       rating: l.rating,
       tags: l.tags,
       note: l.note,
       triedAt: l.triedAt,
       source: l.source,
+      visibility: l.visibility,
+      liked: l.liked,
     })),
   };
 }
@@ -64,11 +70,13 @@ export interface ImportSummary {
   unknown: number;
 }
 
-/** Dry-run: how many imported logs map to dishes that exist in this menu. */
+/** Dry-run: how many imported logs match a dish currently on the menu. */
 export function summarizeImport(
   payload: ExportPayload,
-  knownDishIds: Set<string>
+  knownVenueDishIds: Set<string>
 ): ImportSummary {
-  const known = payload.logs.filter((l) => knownDishIds.has(l.dishId)).length;
+  const known = payload.logs.filter(
+    (l) => Boolean(l.venueDishId) && knownVenueDishIds.has(l.venueDishId as string)
+  ).length;
   return { total: payload.logs.length, known, unknown: payload.logs.length - known };
 }
