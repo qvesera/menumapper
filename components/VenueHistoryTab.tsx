@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { format } from 'date-fns';
 import type { Dish, DishLog } from '@/lib/repo';
 import type { VisitedVenue } from '@/lib/types';
-import { Card } from '@/components/ui/surface';
+import { Card, EmptyState } from '@/components/ui/surface';
+import { buttonClass } from '@/components/ui/button';
 import { Stars } from '@/components/ui/stars';
 import { TransferControls } from '@/components/TransferControls';
 
@@ -51,8 +52,8 @@ export function VenueHistoryTab({
                   </span>
                   {log.rating ? <Stars value={log.rating} /> : null}
                 </div>
-                {log.note && <p className="mt-1 text-[11px] text-[#5B4F46]">“{log.note}”</p>}
-                <p className="mt-1 text-[10px] text-[#8C7E73]">
+                {log.note && <p className="mt-1 text-[11px] text-ink-muted">“{log.note}”</p>}
+                <p className="mt-1 text-[10px] text-ink-muted">
                   {format(new Date(log.triedAt), 'd MMM yyyy')}
                 </p>
               </li>
@@ -66,7 +67,15 @@ export function VenueHistoryTab({
           Other places you have tried
         </h3>
         {visitedVenues.length === 0 ? (
-          <p className="text-[11px] text-ink-muted">Check off a dish somewhere and it shows up here.</p>
+          <EmptyState
+            title="No other places yet"
+            body="Check off a dish somewhere else and it shows up here."
+            action={
+              <Link href="/venues" className={buttonClass('secondary', 'sm')}>
+                Discover venues
+              </Link>
+            }
+          />
         ) : (
           visitedVenues.map(({ venue, triedCount, lastTriedAt }) => (
             <Link key={venue.id} href={`/venue/${venue.slug}`} className="block">
@@ -76,7 +85,7 @@ export function VenueHistoryTab({
                     <p className="truncate text-sm font-bold text-ink">{venue.name}</p>
                     <p className="mt-0.5 text-[11px] text-ink-muted">{venue.area}</p>
                   </div>
-                  <span className="shrink-0 text-[10px] tabular-nums text-[#8C7E73]">
+                  <span className="shrink-0 text-[10px] tabular-nums text-ink-muted">
                     {triedCount} dish{triedCount === 1 ? '' : 'es'} · {format(new Date(lastTriedAt), 'd MMM')}
                   </span>
                 </div>

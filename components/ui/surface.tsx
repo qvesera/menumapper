@@ -79,8 +79,8 @@ export type BannerTone = 'neutral' | 'offline' | 'success' | 'danger';
 
 const BANNER_TONES: Record<BannerTone, string> = {
   neutral: 'bg-strip text-ink',
-  offline: 'bg-ink text-white',
-  success: 'border-y border-[#C6E6D2] bg-[#ECF7F0] text-verified',
+  offline: 'bg-ink text-cream',
+  success: 'border-y border-[var(--success-line)] bg-[var(--success-bg)] text-verified',
   danger: 'bg-accent-soft text-danger',
 };
 

@@ -18,12 +18,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Social surfaces rebuilt: passport view with visited place accordion and filters, redesigned feed and review cards, connections list, and sectioned settings with visibility controls
 - Discover, login, claim strip and owner console rebuilt on the app shell: kind chips, filter sheet and tried counts on Discover; sectioned owner console with segmented views and stat cards
 - Owner console redesigned: attention-first overview, reports and scans inboxes, sheet-based dish editor with explicit save, publish confirmation sheet, and category and dish reordering
+- Dark theme follows the system setting: the palette moved into CSS variables, so screens, sheets, chips and toasts switch with prefers-color-scheme and the light theme looks the same as before
+- Empty states on connections and the venue history tab use the shared empty state card with a next step instead of a bare line of text
 
 ### Added
 
 - Own this place? on the venue page: a signed-in diner who runs a place added by the community can claim it with a contact and a proof note, the claim is reviewed by an operator, and once approved the account becomes the owner with the owner console unlocked and a Verified owner badge on the venue page
 - Playwright end-to-end and visual test suite: layout and token assertions, dish sheet and table flows, service worker reload check and committed screenshot baselines
 - Owner console demo fixtures script and Playwright owner functional and visual tests
+- Skeleton placeholders while a screen loads on Discover, a venue and the shared table, each announced to screen readers as loading; the signed-in screens keep their server redirect instead, because a loading file would turn that redirect into a streamed page
 
 ### Fixed
 

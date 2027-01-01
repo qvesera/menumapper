@@ -36,7 +36,7 @@ export function DishCard({
     <article
       className={cn(
         'rounded-2xl border p-3 shadow-card transition-colors duration-150',
-        tried ? 'border-[#E7C9B9] bg-[#FFFDF9]' : 'border-line bg-card'
+        tried ? 'border-line bg-cream' : 'border-line bg-card'
       )}
     >
       <div className="flex items-start gap-2.5">
@@ -48,7 +48,7 @@ export function DishCard({
           onClick={() => onToggleTried(dish)}
           className={cn(
             'tap-target mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-[transform,background-color,border-color] duration-150 active:scale-[0.96]',
-            tried ? 'border-accent bg-accent text-white' : 'border-[#CBC0B4] bg-white hover:border-accent'
+            tried ? 'border-accent bg-accent text-white' : 'border-line bg-card hover:border-accent'
           )}
         >
           {tried && <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />}
@@ -64,7 +64,7 @@ export function DishCard({
               <h3
                 className={cn(
                   'text-[13px] font-bold leading-snug',
-                  tried ? 'text-[#5A4B42] line-through decoration-accent/40' : 'text-ink',
+                  tried ? 'text-ink-muted line-through decoration-accent/40' : 'text-ink',
                   !dish.available && 'opacity-60'
                 )}
               >
@@ -90,7 +90,7 @@ export function DishCard({
                 </Tag>
               ))}
               {rating && rating.count > 0 && (
-                <span className="text-[10px] font-semibold text-[#A64422]">
+                <span className="text-[10px] font-semibold text-accent-dark">
                   ★ {rating.avg.toFixed(1)} · {rating.count} rating{rating.count === 1 ? '' : 's'}
                 </span>
               )}
@@ -101,7 +101,7 @@ export function DishCard({
             <button
               type="button"
               onClick={() => onOpen(dish)}
-              className="mt-2 flex w-full items-start gap-1.5 rounded-xl border border-[#EDE5DA] bg-cream px-2.5 py-1.5 text-left text-[11px] text-[#4F433A]"
+              className="mt-2 flex w-full items-start gap-1.5 rounded-xl border border-line bg-cream px-2.5 py-1.5 text-left text-[11px] text-ink-muted"
             >
               <span aria-hidden="true" className="shrink-0">
                 “
@@ -110,13 +110,13 @@ export function DishCard({
             </button>
           )}
 
-          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#F4EEE6] pt-2">
+          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-line pt-2">
             <Stars value={myRating} onChange={(next) => onRate(dish, next)} label={`Rate ${dish.name}`} />
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => onOpen(dish)}
-                className="tap-target rounded-lg bg-[#F4EEE6] px-2 py-1 text-[10px] font-semibold text-[#3C312B] transition-colors duration-150 hover:bg-[#EAE1D5]"
+                className="tap-target rounded-lg bg-strip px-2 py-1 text-[10px] font-semibold text-ink-muted transition-colors duration-150 hover:bg-strip"
               >
                 {log?.note ? 'Edit Note' : '+ Note'}
               </button>
@@ -126,7 +126,7 @@ export function DishCard({
                   onClick={() => onAddToTable(dish)}
                   className={cn(
                     'tap-target rounded-lg px-2 py-1 text-[10px] font-bold transition-colors duration-150',
-                    tableQty > 0 ? 'bg-ink text-white' : 'bg-accent-soft text-accent hover:bg-[#F3DDD2]'
+                    tableQty > 0 ? 'bg-ink text-white' : 'bg-accent-soft text-accent hover:bg-accent-soft'
                   )}
                 >
                   {tableQty > 0 ? `Table (${tableQty})` : '+ Table'}

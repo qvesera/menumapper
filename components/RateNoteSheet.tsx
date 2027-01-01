@@ -107,7 +107,7 @@ export function RateNoteSheet({
               onClick={onToggleTried}
               className={cn(
                 'tap-target rounded-full px-3 py-1 text-[11px] font-bold transition-[transform,background-color,color] duration-150 active:scale-[0.96]',
-                tried ? 'bg-accent text-white' : 'bg-[#E6DDD1] text-[#4A3F37]'
+                tried ? 'bg-accent text-white' : 'bg-strip text-ink-muted'
               )}
             >
               {tried ? '✓ Tried' : 'Mark Tried'}
@@ -169,7 +169,7 @@ export function RateNoteSheet({
             rows={3}
             maxLength={1000}
             placeholder="e.g. Great crust, ask for chilli oil on the side next time…"
-            className="mt-2 w-full rounded-xl border border-[#DFD6CA] bg-cream px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+            className="mt-2 w-full rounded-xl border border-line bg-cream px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
           />
         </div>
 
@@ -181,11 +181,11 @@ export function RateNoteSheet({
             className={cn(
               'flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold transition-colors duration-150',
               draftLiked
-                ? 'border-[#B83227] bg-accent-soft text-danger'
-                : 'border-line bg-white text-ink-muted'
+                ? 'border-danger bg-accent-soft text-danger'
+                : 'border-line bg-card text-ink-muted'
             )}
           >
-            <Heart className={cn('h-3.5 w-3.5', draftLiked && 'fill-[#B83227]')} aria-hidden="true" />
+            <Heart className={cn('h-3.5 w-3.5', draftLiked && 'fill-danger')} aria-hidden="true" />
             {draftLiked ? 'Liked' : 'Like'}
           </button>
         </div>
@@ -206,12 +206,12 @@ export function RateNoteSheet({
           </p>
         </fieldset>
 
-        <div className="flex items-center justify-between gap-2 border-t border-[#EFE8DF] pt-3">
+        <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
           {onFlag ? (
             <button
               type="button"
               onClick={onFlag}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8C4A32] hover:underline"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent-dark hover:underline"
             >
               <Flag className="h-3.5 w-3.5" aria-hidden="true" />
               Flag price / discontinued

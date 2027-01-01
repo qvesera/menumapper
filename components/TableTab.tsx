@@ -62,7 +62,7 @@ export function TableTab() {
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Aarav"
               maxLength={40}
-              className="mt-2 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
+              className="mt-2 w-full rounded-xl border border-line bg-card px-3 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
             />
           </div>
           {canCreate && (
@@ -91,7 +91,7 @@ export function TableTab() {
             onChange={(e) => setJoinCode(e.target.value.toUpperCase().slice(0, 6))}
             placeholder="CODE"
             autoCapitalize="characters"
-            className="flex-1 rounded-xl border border-line bg-white px-3 py-2.5 text-sm font-bold uppercase tracking-[0.2em] text-ink focus:border-accent focus:outline-none"
+            className="flex-1 rounded-xl border border-line bg-card px-3 py-2.5 text-sm font-bold uppercase tracking-[0.2em] text-ink focus:border-accent focus:outline-none"
           />
           <Button type="submit" variant="secondary" disabled={busy || !table.deviceId || joinCode.trim().length !== 6}>
             Join
@@ -176,13 +176,13 @@ export function TableTab() {
             <div
               className={cn(
                 'mb-1.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold',
-                isOpen ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-white/80'
+                isOpen ? 'bg-emerald-500/20 text-emerald-300' : 'bg-card/10 text-white/80'
               )}
             >
               <span
                 className={cn(
                   'h-1.5 w-1.5 rounded-full',
-                  isOpen ? 'animate-pulse bg-emerald-400' : 'bg-white/50'
+                  isOpen ? 'animate-pulse bg-emerald-400' : 'bg-card/50'
                 )}
               />
               {isOpen ? 'Live table sync active' : session.status === 'closed' ? 'Table closed' : 'Table expired'}
@@ -197,14 +197,14 @@ export function TableTab() {
               <button
                 type="button"
                 onClick={() => void copyInvite()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 hover:bg-white/20"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-card/10 px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 hover:bg-card/20"
               >
                 <Copy className="h-3 w-3" aria-hidden="true" /> Copy join link
               </button>
               <button
                 type="button"
                 onClick={() => setShareOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 hover:bg-white/20"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-card/10 px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 hover:bg-card/20"
               >
                 <Share2 className="h-3 w-3" aria-hidden="true" /> Invite
               </button>
@@ -217,7 +217,7 @@ export function TableTab() {
               </button>
             </div>
           </div>
-          <div className="shrink-0 rounded-xl bg-white p-2">
+          <div className="shrink-0 rounded-xl bg-card p-2">
             <QRCodeSVG value={shareUrl || `dishlog:${session.join_code}`} size={68} aria-label="Table QR code" />
           </div>
         </div>
@@ -264,7 +264,7 @@ export function TableTab() {
               const activePeople = sharersOf(item);
               const allMembers = activePeople.length === members.length;
               return (
-                <div key={item.id} className="rounded-xl border border-[#EDE5DA] bg-cream px-3 py-2.5">
+                <div key={item.id} className="rounded-xl border border-line bg-cream px-3 py-2.5">
                   <div className="flex items-center justify-between gap-2.5">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
@@ -290,7 +290,7 @@ export function TableTab() {
                         </span>
                       </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-1 rounded-lg border border-[#E2D9CD] bg-white px-1 py-0.5">
+                    <div className="flex shrink-0 items-center gap-1 rounded-lg border border-line bg-card px-1 py-0.5">
                       <IconButton
                         label={`Decrease ${item.name}`}
                         tone="plain"
@@ -314,7 +314,7 @@ export function TableTab() {
                   </div>
 
                   {isOpen && members.length > 0 && (
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#EAE2D7] pt-2">
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
                       <div className="flex flex-wrap items-center gap-1">
                         <span className="mr-0.5 text-[10px] font-medium text-ink-muted">Split:</span>
                         {members.map((member) => {
@@ -339,7 +339,7 @@ export function TableTab() {
                                 'tap-target rounded-full border px-2 py-0.5 text-[10px] font-bold transition-colors duration-150',
                                 selected
                                   ? 'border-ink bg-ink text-white'
-                                  : 'border-[#DCD2C4] bg-white text-ink-muted hover:border-accent'
+                                  : 'border-line bg-card text-ink-muted hover:border-accent'
                               )}
                             >
                               {member.id === myMemberId ? 'You' : member.display_name}
@@ -379,7 +379,7 @@ export function TableTab() {
           <button
             type="button"
             onClick={() => setPickerOpen(true)}
-            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-accent py-2.5 text-xs font-bold text-[#8C4A32]"
+            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-accent py-2.5 text-xs font-bold text-accent-dark"
           >
             <Plus className="h-4 w-4" aria-hidden="true" /> Add a dish
           </button>
@@ -402,7 +402,7 @@ export function TableTab() {
               <span className="font-semibold tabular-nums text-ink">{formatInr(bill.service)}</span>
             </div>
           )}
-          <div className="flex items-center justify-between border-t border-[#F0EAE2] pt-2 text-sm font-bold text-ink">
+          <div className="flex items-center justify-between border-t border-line pt-2 text-sm font-bold text-ink">
             <span>Total</span>
             <span className="tabular-nums">{formatInr(bill.total)}</span>
           </div>
@@ -428,7 +428,7 @@ export function TableTab() {
             {rows.map((row) => (
               <div
                 key={row.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-[#EDE5DA] bg-cream px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-xl border border-line bg-cream px-3 py-2"
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <Avatar name={row.name} seed={row.id} size="sm" />
@@ -486,7 +486,7 @@ export function TableTab() {
             onChange={(e) => setDishSearch(e.target.value)}
             placeholder="Search the menu…"
             aria-label="Search the menu"
-            className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+            className="w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
           />
           <div className="max-h-[50vh] space-y-1.5 overflow-y-auto">
             {pickerDishes.map((dish) => (
@@ -497,10 +497,10 @@ export function TableTab() {
                   setPickerOpen(false);
                   void table.addDish(dish.id);
                 }}
-                className="flex w-full items-center justify-between gap-2 rounded-xl border border-line bg-white px-3 py-2.5 text-left transition-colors duration-150 hover:bg-cream"
+                className="flex w-full items-center justify-between gap-2 rounded-xl border border-line bg-card px-3 py-2.5 text-left transition-colors duration-150 hover:bg-cream"
               >
                 <span className="truncate text-xs font-bold text-ink">{dish.name}</span>
-                <span className="shrink-0 text-[11px] font-bold tabular-nums text-[#A64422]">
+                <span className="shrink-0 text-[11px] font-bold tabular-nums text-accent-dark">
                   {formatInr(dish.priceMinor)}
                 </span>
               </button>
@@ -518,7 +518,7 @@ export function TableTab() {
         <div className="space-y-4 pt-6 text-center">
           <h3 className="text-base font-extrabold tracking-tight text-ink">Invite to table</h3>
           {shareUrl && (
-            <div className="mx-auto w-fit rounded-2xl bg-white p-3 ring-1 ring-line">
+            <div className="mx-auto w-fit rounded-2xl bg-card p-3 ring-1 ring-line">
               <QRCodeSVG value={shareUrl} size={168} />
             </div>
           )}

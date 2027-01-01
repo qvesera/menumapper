@@ -47,11 +47,11 @@ export function OwnPlaceButton({
 
   if (view.kind === 'hidden') {
     return (
-      <div className="flex items-center justify-between gap-2 border-b border-[#EBE4DA] bg-[#FAF7F2] px-4 py-2">
-        <span className="text-[11px] font-semibold text-[#6E6259]">You manage this venue</span>
+      <div className="flex items-center justify-between gap-2 border-b border-line bg-cream px-4 py-2">
+        <span className="text-[11px] font-semibold text-ink-muted">You manage this venue</span>
         <Link
           href={`/owner/${venueSlug}`}
-          className="flex items-center gap-1 text-[11px] font-bold text-[#A64422] hover:underline"
+          className="flex items-center gap-1 text-[11px] font-bold text-accent-dark hover:underline"
         >
           <Store className="w-3 h-3" /> Owner console
         </Link>
@@ -61,11 +61,11 @@ export function OwnPlaceButton({
 
   if (view.kind === 'pending') {
     return (
-      <div className="flex items-center gap-2 border-b border-[#EBE4DA] bg-[#FAF7F2] px-4 py-2">
-        <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#C85A32]" />
-        <p className="text-[11px] font-semibold text-[#231B16]">
+      <div className="flex items-center gap-2 border-b border-line bg-cream px-4 py-2">
+        <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-accent" />
+        <p className="text-[11px] font-semibold text-ink">
           Claim under review.{' '}
-          <span className="font-normal text-[#6E6259]">
+          <span className="font-normal text-ink-muted">
             The owner console opens up once it is approved.
           </span>
         </p>
@@ -76,14 +76,14 @@ export function OwnPlaceButton({
   const rejected = view.kind === 'rejected' ? view.reviewNote : null;
 
   return (
-    <div className="border-b border-[#EBE4DA] bg-[#FAF7F2] px-4 py-2">
+    <div className="border-b border-line bg-cream px-4 py-2">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold text-[#231B16]">
+          <p className="text-[11px] font-semibold text-ink">
             {rejected ? 'Claim not approved' : 'Run this place?'}
           </p>
           {rejected && (
-            <p className="text-[10px] text-[#6E6259] mt-0.5 line-clamp-2">
+            <p className="text-[10px] text-ink-muted mt-0.5 line-clamp-2">
               {rejected} You can send another claim with more detail.
             </p>
           )}
@@ -91,7 +91,7 @@ export function OwnPlaceButton({
         {view.kind === 'signed_out' ? (
           <Link
             href={`/login?next=/venue/${venueSlug}`}
-            className="shrink-0 rounded-full border border-[#C85A32] bg-white px-3 py-1.5 text-[11px] font-bold text-[#A64422]"
+            className="shrink-0 rounded-full border border-accent bg-card px-3 py-1.5 text-[11px] font-bold text-accent-dark"
           >
             Own this place?
           </Link>
@@ -102,7 +102,7 @@ export function OwnPlaceButton({
               setError(null);
               setOpen(true);
             }}
-            className="shrink-0 rounded-full border border-[#C85A32] bg-white px-3 py-1.5 text-[11px] font-bold text-[#A64422] active:scale-95"
+            className="shrink-0 rounded-full border border-accent bg-card px-3 py-1.5 text-[11px] font-bold text-accent-dark active:scale-95"
           >
             Own this place?
           </button>
@@ -133,10 +133,10 @@ export function OwnPlaceButton({
           }}
         >
           <div>
-            <h2 className="text-base font-extrabold tracking-tight text-[#231B16]">
+            <h2 className="text-base font-extrabold tracking-tight text-ink">
               Claim “{venueName}”
             </h2>
-            <p className="text-[11px] text-[#6E6259] mt-1">
+            <p className="text-[11px] text-ink-muted mt-1">
               Tell us how to reach the venue and we will review it. Once approved this account becomes
               its owner and can publish the menu.
             </p>
@@ -145,7 +145,7 @@ export function OwnPlaceButton({
           <div>
             <label
               htmlFor="claimContact"
-              className="block text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]"
+              className="block text-[11px] font-extrabold uppercase tracking-wider text-ink-muted"
             >
               Phone, email or handle
             </label>
@@ -157,14 +157,14 @@ export function OwnPlaceButton({
               minLength={5}
               maxLength={120}
               placeholder="+91 98765 43210"
-              className="mt-2 w-full rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
+              className="mt-2 w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
 
           <div>
             <label
               htmlFor="claimNote"
-              className="block text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]"
+              className="block text-[11px] font-extrabold uppercase tracking-wider text-ink-muted"
             >
               Anything that proves it is yours (optional)
             </label>
@@ -175,17 +175,17 @@ export function OwnPlaceButton({
               rows={3}
               maxLength={500}
               placeholder="The listing phone number, your Instagram page, the FSSAI number..."
-              className="mt-2 w-full rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
+              className="mt-2 w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
 
           {error && (
-            <p role="alert" className="text-[11px] font-semibold text-[#B83227]">
+            <p role="alert" className="text-[11px] font-semibold text-danger">
               {error}
             </p>
           )}
           {!online && (
-            <p className="text-[11px] font-semibold text-[#6E6259]">
+            <p className="text-[11px] font-semibold text-ink-muted">
               You are offline: connect to send the claim.
             </p>
           )}

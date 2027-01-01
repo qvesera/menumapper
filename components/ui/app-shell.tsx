@@ -63,7 +63,7 @@ export function AppBar({
         {brand && (
           <Link
             href="/venues"
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 shadow-sm ring-1 ring-line"
+            className="inline-flex items-center gap-1.5 rounded-full bg-card/90 px-2.5 py-1 shadow-sm ring-1 ring-line"
           >
             <NotebookPen className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             <span className="text-[11px] font-bold tracking-tight text-ink">DishLog</span>

@@ -9,9 +9,9 @@ const BASE =
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-accent text-white shadow-sm hover:bg-accent-dark',
-  secondary: 'border border-line bg-white text-ink hover:bg-cream',
+  secondary: 'border border-line bg-card text-ink hover:bg-cream',
   ghost: 'bg-transparent text-ink hover:bg-accent-soft',
-  danger: 'border border-line bg-white text-danger hover:bg-accent-soft',
+  danger: 'border border-line bg-card text-danger hover:bg-accent-soft',
 };
 
 const SIZES: Record<ButtonSize, string> = {
@@ -57,7 +57,7 @@ export function IconButton({ label, tone = 'light', className, type = 'button', 
       aria-label={label}
       className={cn(
         'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-[transform,background-color,color] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-50',
-        tone === 'light' ? 'bg-white/90 text-ink shadow-sm backdrop-blur' : 'text-ink hover:bg-accent-soft',
+        tone === 'light' ? 'bg-card/90 text-ink shadow-sm backdrop-blur' : 'text-ink hover:bg-accent-soft',
         className
       )}
       {...rest}

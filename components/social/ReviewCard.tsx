@@ -118,9 +118,9 @@ export function ReviewCard({ log, viewerId, showVisibility }: ReviewCardProps) {
         {showVisibility && log.visibility && <Tag>{log.visibility}</Tag>}
       </div>
 
-      {log.note && <p className="text-[11px] leading-relaxed text-[#5B4F46]">“{log.note}”</p>}
+      {log.note && <p className="text-[11px] leading-relaxed text-ink-muted">“{log.note}”</p>}
 
-      <div className="flex items-center gap-3 border-t border-[#F4EEE6] pt-1.5">
+      <div className="flex items-center gap-3 border-t border-line pt-1.5">
         <button
           type="button"
           disabled={busy}
@@ -131,7 +131,7 @@ export function ReviewCard({ log, viewerId, showVisibility }: ReviewCardProps) {
             log.likedByMe ? 'text-danger' : 'text-ink-muted hover:text-danger'
           )}
         >
-          <Heart className={cn('h-3 w-3', log.likedByMe && 'fill-[#B83227]')} aria-hidden="true" />
+          <Heart className={cn('h-3 w-3', log.likedByMe && 'fill-danger')} aria-hidden="true" />
           {log.likes > 0 ? log.likes : 'Like'}
         </button>
         {viewerId && viewerId !== log.authorId && (
@@ -139,7 +139,7 @@ export function ReviewCard({ log, viewerId, showVisibility }: ReviewCardProps) {
             type="button"
             disabled={busy}
             onClick={() => void report()}
-            className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#8C7E73] transition-colors duration-150 hover:text-danger disabled:opacity-50"
+            className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink-muted transition-colors duration-150 hover:text-danger disabled:opacity-50"
           >
             <Flag className="h-3 w-3" aria-hidden="true" /> Report
           </button>

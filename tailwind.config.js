@@ -1,6 +1,13 @@
-/** @type {import('tailwindcss').Config} */
+/**
+ * @type {import('tailwindcss').Config}
+ *
+ * Colours read the CSS variables declared in app/globals.css (channel form, so
+ * `bg-card/90` still works), which is what lets the dark block there flip every
+ * utility at once. Do not paste hex values back in here: a token change belongs
+ * in globals.css and lib/design-tokens.ts.
+ */
 module.exports = {
-  darkMode: 'class',
+  darkMode: 'media',
   content: [
     './app/**/*.{js,ts,jsx,tsx}',
     './components/**/*.{js,ts,jsx,tsx}',
@@ -9,21 +16,21 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        ink: '#231B16',
-        'ink-muted': '#6E6259',
-        accent: '#C85A32',
-        'accent-dark': '#A64422',
-        'accent-soft': '#F9EBE4',
-        cream: '#FAF7F2',
-        card: '#FFFFFF',
-        veg: '#1E7E45',
-        nonveg: '#B83227',
-        line: '#EBE4DA',
-        bg: '#ECE5DC',
-        strip: '#F3ECE3',
-        star: '#E59A23',
-        verified: '#1E7E45',
-        danger: '#B83227',
+        ink: 'rgb(var(--ink-rgb) / <alpha-value>)',
+        'ink-muted': 'rgb(var(--ink-muted-rgb) / <alpha-value>)',
+        accent: 'rgb(var(--accent-rgb) / <alpha-value>)',
+        'accent-dark': 'rgb(var(--accent-dark-rgb) / <alpha-value>)',
+        'accent-soft': 'rgb(var(--accent-soft-rgb) / <alpha-value>)',
+        cream: 'rgb(var(--bg-cream-rgb) / <alpha-value>)',
+        card: 'rgb(var(--bg-card-rgb) / <alpha-value>)',
+        veg: 'rgb(var(--veg-rgb) / <alpha-value>)',
+        nonveg: 'rgb(var(--nonveg-rgb) / <alpha-value>)',
+        line: 'rgb(var(--line-rgb) / <alpha-value>)',
+        bg: 'rgb(var(--bg-rgb) / <alpha-value>)',
+        strip: 'rgb(var(--strip-rgb) / <alpha-value>)',
+        star: 'rgb(var(--star-rgb) / <alpha-value>)',
+        verified: 'rgb(var(--verified-rgb) / <alpha-value>)',
+        danger: 'rgb(var(--danger-rgb) / <alpha-value>)',
       },
       fontFamily: {
         inter: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],

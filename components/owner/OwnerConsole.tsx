@@ -125,7 +125,7 @@ export function OwnerConsole({
                         className={
                           item.tone === 'warn'
                             ? 'mt-1 h-2 w-2 shrink-0 rounded-full bg-accent'
-                            : 'mt-1 h-2 w-2 shrink-0 rounded-full bg-[#C9BDB0]'
+                            : 'mt-1 h-2 w-2 shrink-0 rounded-full bg-line'
                         }
                       />
                       <div className="min-w-0 flex-1">

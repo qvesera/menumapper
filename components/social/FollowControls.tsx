@@ -89,7 +89,7 @@ export function FollowControls({ handle, follow, blocked, isSelf }: FollowContro
                   void run(() => socialApi.block(db, handle), 'Blocked');
                 }
               }}
-              className="text-[10px] font-semibold text-[#8C7E73] transition-colors duration-150 hover:text-danger disabled:opacity-50"
+              className="text-[10px] font-semibold text-ink-muted transition-colors duration-150 hover:text-danger disabled:opacity-50"
             >
               Block
             </button>

@@ -61,7 +61,7 @@ export function VenuesBrowser({
     <div className="space-y-3 px-4 py-4">
       <div className="relative">
         <Search
-          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8C7E73]"
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
           aria-hidden="true"
         />
         <input
@@ -71,7 +71,7 @@ export function VenuesBrowser({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by name, area or cuisine…"
           aria-label="Search venues"
-          className="w-full rounded-xl border border-[#E5DDD2] bg-white py-2.5 pl-9 pr-3 text-xs text-ink placeholder:text-[#9B8E83] focus:border-accent focus:outline-none"
+          className="w-full rounded-xl border border-line bg-card py-2.5 pl-9 pr-3 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
         />
       </div>
 
@@ -93,7 +93,7 @@ export function VenuesBrowser({
         <button
           type="button"
           onClick={() => setFiltersOpen(true)}
-          className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-3 py-1.5 text-[11px] font-semibold text-ink"
+          className="inline-flex items-center gap-1 rounded-full border border-line bg-card px-3 py-1.5 text-[11px] font-semibold text-ink"
         >
           <SlidersHorizontal className="h-3 w-3" aria-hidden="true" /> Filters
           {activeFilters > 0 ? ` (${activeFilters})` : ''}
@@ -161,13 +161,13 @@ export function VenuesBrowser({
                         .filter(Boolean)
                         .join(' · ')}
                     </p>
-                    <p className="mt-0.5 truncate text-[10px] text-[#8C7E73]">
+                    <p className="mt-0.5 truncate text-[10px] text-ink-muted">
                       {placeLocation(venue.area, venue.city)}
                       {venue.isSample ? ' · Sample data' : ''}
                     </p>
                   </div>
                   {tried > 0 && (
-                    <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold tabular-nums text-[#B34B26]">
+                    <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold tabular-nums text-accent-dark">
                       {tried} tried
                     </span>
                   )}

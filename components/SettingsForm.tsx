@@ -102,7 +102,7 @@ export function SettingsForm({
   };
 
   const field =
-    'mt-2 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none';
+    'mt-2 w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none';
   const label = 'block text-[11px] font-extrabold uppercase tracking-wider text-ink-muted';
 
   return (
@@ -168,12 +168,12 @@ export function SettingsForm({
 
         <Card className="space-y-3">
           <h2 className="text-sm font-bold text-ink">Privacy</h2>
-          <label className="flex items-start gap-3 rounded-xl border border-line bg-white px-3 py-2.5">
+          <label className="flex items-start gap-3 rounded-xl border border-line bg-card px-3 py-2.5">
             <input
               type="checkbox"
               checked={form.isPublic}
               onChange={(e) => setForm({ ...form, isPublic: e.target.checked })}
-              className="mt-0.5 h-4 w-4 accent-[#C85A32]"
+              className="mt-0.5 h-4 w-4 accent-accent"
             />
             <span>
               <span className="block text-xs font-semibold text-ink">Public profile</span>
@@ -182,12 +182,12 @@ export function SettingsForm({
               </span>
             </span>
           </label>
-          <label className="flex items-start gap-3 rounded-xl border border-line bg-white px-3 py-2.5">
+          <label className="flex items-start gap-3 rounded-xl border border-line bg-card px-3 py-2.5">
             <input
               type="checkbox"
               checked={form.requireFollowApproval}
               onChange={(e) => setForm({ ...form, requireFollowApproval: e.target.checked })}
-              className="mt-0.5 h-4 w-4 accent-[#C85A32]"
+              className="mt-0.5 h-4 w-4 accent-accent"
             />
             <span>
               <span className="block text-xs font-semibold text-ink">Require approval</span>
@@ -227,7 +227,7 @@ export function SettingsForm({
           blocked.map((b) => (
             <div
               key={b.handle}
-              className="flex items-center justify-between gap-2 rounded-xl border border-line bg-white px-3 py-2.5"
+              className="flex items-center justify-between gap-2 rounded-xl border border-line bg-card px-3 py-2.5"
             >
               <span className="truncate text-xs font-bold text-ink">
                 {b.display_name} <span className="font-semibold text-ink-muted">@{b.handle}</span>

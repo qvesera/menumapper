@@ -95,7 +95,7 @@ export function LoginForm({ next = '/venues' }: { next?: string }) {
 
   const busy = status === 'sending';
   const inputClass =
-    'w-full rounded-xl border border-line bg-white py-2.5 pl-9 pr-3 text-sm text-ink focus:border-accent focus:outline-none';
+    'w-full rounded-xl border border-line bg-card py-2.5 pl-9 pr-3 text-sm text-ink focus:border-accent focus:outline-none';
 
   return (
     <div className="space-y-4">

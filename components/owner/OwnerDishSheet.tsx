@@ -83,7 +83,7 @@ export function OwnerDishSheet({
   };
 
   const field =
-    'mt-1.5 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none';
+    'mt-1.5 w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none';
   const label = 'block text-[11px] font-extrabold uppercase tracking-wider text-ink-muted';
 
   return (
@@ -176,13 +176,13 @@ export function OwnerDishSheet({
           </div>
         )}
 
-        <label className="flex items-start gap-3 rounded-xl border border-line bg-white px-3 py-2.5">
+        <label className="flex items-start gap-3 rounded-xl border border-line bg-card px-3 py-2.5">
           <input
             type="checkbox"
             role="switch"
             checked={available}
             onChange={(e) => setAvailable(e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-[#C85A32]"
+            className="mt-0.5 h-4 w-4 accent-accent"
           />
           <span>
             <span className="block text-xs font-semibold text-ink">Available</span>
@@ -199,7 +199,7 @@ export function OwnerDishSheet({
         )}
 
         {confirmDelete && dish && (
-          <div className="space-y-2 rounded-xl border border-[#E7D2CB] bg-accent-soft p-3">
+          <div className="space-y-2 rounded-xl border border-line bg-accent-soft p-3">
             <p className="text-[11px] font-semibold text-ink">
               Remove “{dish.name}” from the draft? It disappears from the menu when you publish.
             </p>

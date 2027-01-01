@@ -82,18 +82,18 @@ export function PassportView({
         <Link href={`/u/${profile.handle}/connections`} className="text-accent hover:underline">
           {stats.followers} follower{stats.followers === 1 ? '' : 's'}
         </Link>
-        <span className="text-[#C9BDB0]">·</span>
+        <span className="text-line">·</span>
         <Link href={`/u/${profile.handle}/connections`} className="text-accent hover:underline">
           {stats.following} following
         </Link>
-        <span className="text-[#C9BDB0]">·</span>
+        <span className="text-line">·</span>
         <span className="text-ink-muted">{stats.reviews} reviews</span>
       </div>
 
       {viewer.is_self && viewer.pending_requests > 0 && (
         <Link
           href={`/u/${profile.handle}/connections`}
-          className="block rounded-xl border border-[#F5EFE6] bg-accent-soft px-3 py-2 text-[11px] font-bold text-[#A64422]"
+          className="block rounded-xl border border-line bg-accent-soft px-3 py-2 text-[11px] font-bold text-accent-dark"
         >
           {viewer.pending_requests} follow request{viewer.pending_requests === 1 ? '' : 's'} waiting →
         </Link>
@@ -118,7 +118,7 @@ export function PassportView({
       <section className="space-y-2">
         <div className="relative">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8C7E73]"
+            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
             aria-hidden="true"
           />
           <input
@@ -127,7 +127,7 @@ export function PassportView({
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search visited places or dishes…"
             aria-label="Search visited places or dishes"
-            className="w-full rounded-xl border border-[#E5DDD2] bg-white py-2 pl-8 pr-3 text-xs text-ink placeholder:text-[#9B8E83] focus:border-accent focus:outline-none"
+            className="w-full rounded-xl border border-line bg-card py-2 pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
           />
         </div>
         <div className="flex items-center gap-1.5">
@@ -162,7 +162,7 @@ export function PassportView({
                 >
                   <div className="min-w-0 flex-1">
                     <h3 className="truncate text-sm font-bold text-ink">{place.name}</h3>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[10px] font-semibold text-[#574B42]">
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[10px] font-semibold text-ink-muted">
                       <span>{place.dishes.length} dish{place.dishes.length === 1 ? '' : 'es'} tried</span>
                       {place.avg !== null && (
                         <>
@@ -175,14 +175,14 @@ export function PassportView({
                       )}
                     </div>
                   </div>
-                  <span className="pt-0.5 text-xs font-bold text-[#8C7E73]" aria-hidden="true">
+                  <span className="pt-0.5 text-xs font-bold text-ink-muted" aria-hidden="true">
                     {open ? '▲' : '▼'}
                   </span>
                 </button>
                 {open && (
-                  <div className="space-y-2 border-t border-[#F2ECE3] bg-cream/60 px-3.5 pb-3.5 pt-2">
+                  <div className="space-y-2 border-t border-line bg-cream/60 px-3.5 pb-3.5 pt-2">
                     {place.dishes.map((dish, index) => (
-                      <div key={`${dish.name}-${index}`} className="rounded-xl border border-line bg-white px-3 py-2">
+                      <div key={`${dish.name}-${index}`} className="rounded-xl border border-line bg-card px-3 py-2">
                         <div className="flex items-center justify-between gap-2">
                           <span className="truncate text-xs font-bold text-ink">{dish.name}</span>
                           {dish.rating ? (
@@ -191,7 +191,7 @@ export function PassportView({
                             <span className="text-[10px] font-semibold text-ink-muted">Unrated</span>
                           )}
                         </div>
-                        {dish.note && <p className="mt-1 text-[11px] text-[#5B4F46]">“{dish.note}”</p>}
+                        {dish.note && <p className="mt-1 text-[11px] text-ink-muted">“{dish.note}”</p>}
                       </div>
                     ))}
                     <Link
