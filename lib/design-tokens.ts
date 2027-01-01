@@ -28,6 +28,8 @@ export const designTokens = {
     danger: '#B83227',
     focus: '#C85A32',
     scrim: 'rgba(25, 18, 14, 0.52)',
+    hero: '#231B16',
+    'hero-ink': '#FFFFFF',
   },
   darkColors: {
     ink: '#F5EEE7',
@@ -49,6 +51,8 @@ export const designTokens = {
     danger: '#F0736A',
     focus: '#E26E44',
     scrim: 'rgba(0, 0, 0, 0.64)',
+    hero: '#2B221D',
+    'hero-ink': '#F5EEE7',
   },
   font: {
     inter: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",

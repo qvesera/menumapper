@@ -31,6 +31,10 @@
   --star-rgb: 229 154 35;
   --verified-rgb: 30 126 69;
   --danger-rgb: 184 50 39;
+  /* A surface that stays dark in both themes (hero cards, pill picks, active
+     chips) and the text that sits on it. `ink` cannot do this job: it flips. */
+  --hero-rgb: 35 27 22;
+  --hero-ink-rgb: 255 255 255;
 
   --bg-cream: rgb(var(--bg-cream-rgb));
   --bg-card: rgb(var(--bg-card-rgb));
@@ -47,6 +51,8 @@
   --star: rgb(var(--star-rgb));
   --verified: rgb(var(--verified-rgb));
   --danger: rgb(var(--danger-rgb));
+  --hero: rgb(var(--hero-rgb));
+  --hero-ink: rgb(var(--hero-ink-rgb));
 
   --scrim: rgba(25, 18, 14, 0.52);
   --focus: rgb(var(--accent-rgb));
@@ -77,6 +83,8 @@
     --star-rgb: 240 177 74;
     --verified-rgb: 76 192 123;
     --danger-rgb: 240 115 106;
+    --hero-rgb: 43 34 29;
+    --hero-ink-rgb: 245 238 231;
 
     --scrim: rgba(0, 0, 0, 0.64);
     --success-bg: #14261C;

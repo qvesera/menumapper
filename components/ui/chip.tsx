@@ -14,7 +14,7 @@ export function Chip({ active = false, count, className, children, type = 'butto
       aria-pressed={active}
       className={cn(
         'tap-target inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-[transform,background-color,border-color,color] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-50',
-        active ? 'border-ink bg-ink text-white' : 'border-line bg-card text-ink-muted hover:border-accent',
+        active ? 'border-hero bg-hero text-hero-ink' : 'border-line bg-card text-ink-muted hover:border-accent',
         className
       )}
       {...rest}

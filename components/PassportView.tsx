@@ -45,7 +45,7 @@ export function PassportView({
 
   return (
     <div className="space-y-3.5 px-4 py-4">
-      <section className="rounded-2xl bg-ink p-4 text-white shadow-md">
+      <section className="rounded-2xl bg-hero p-4 text-hero-ink shadow-md">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <Avatar name={profile.display_name} seed={profile.handle} size="lg" className="ring-2 ring-white/15" />

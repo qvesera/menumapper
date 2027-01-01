@@ -31,6 +31,8 @@ module.exports = {
         star: 'rgb(var(--star-rgb) / <alpha-value>)',
         verified: 'rgb(var(--verified-rgb) / <alpha-value>)',
         danger: 'rgb(var(--danger-rgb) / <alpha-value>)',
+        hero: 'rgb(var(--hero-rgb) / <alpha-value>)',
+        'hero-ink': 'rgb(var(--hero-ink-rgb) / <alpha-value>)',
       },
       fontFamily: {
         inter: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],

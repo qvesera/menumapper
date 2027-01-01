@@ -185,7 +185,7 @@ export function TableTab() {
 
   return (
     <section className="space-y-3.5 px-4 py-4">
-      <Card className="border-0 bg-ink p-4 text-white shadow-md">
+      <Card className="border-0 bg-hero p-4 text-hero-ink shadow-md">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div
@@ -353,7 +353,7 @@ export function TableTab() {
                               className={cn(
                                 'tap-target rounded-full border px-2 py-0.5 text-[10px] font-bold transition-colors duration-150',
                                 selected
-                                  ? 'border-ink bg-ink text-white'
+                                  ? 'border-hero bg-hero text-hero-ink'
                                   : 'border-line bg-card text-ink-muted hover:border-accent'
                               )}
                             >

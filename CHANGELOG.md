@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Service worker no longer serves stale stylesheets: network-first for pages and assets, cache name bumped and registration skipped in dev
 - Venue location line no longer repeats the city when the area already names it
+- Dark theme contrast on the surfaces that stay dark on purpose: the passport hero card, the active filter chip, the table room card and the table toggle on a dish card use a dedicated hero surface token, so their text no longer washes out when the ink token flips
 
 ## [0.1.0] - 2026-12-31
 
