@@ -1045,7 +1045,7 @@ tasks:
   reporter: null
   assignee: "qvesera"
   created_at: "2027-01-01T12:33:49Z"
-  notes: []
+  notes: ["2027-01-01T15:37:35Z · applied 20261231000016 to the linked project (supabase db push via the session pooler); migration list is 1:1 and scripts/check-dish-families.mjs passes 20/20 live"]
   sessions:
   - start: "2027-01-01T14:15:55Z"
     end: "2027-01-01T14:29:30Z"
@@ -1348,4 +1348,33 @@ tasks:
     proof: ["7aff263"]
     effort: {commits: 1, files: 2, insertions: 149, deletions: 107}
   spent_min: 7
+  session_count: 1
+- id: "T-058"
+  title: "check-dish-families.mjs: signIn returned a bare token, so every authed call sent Bearer undefined (401)"
+  status: "done"
+  type: "fix"
+  area: "testing"
+  tier: null
+  estimate_min: 15
+  estimate_basis: "cli"
+  issue: null
+  pr: null
+  internal: true
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: "T-045 follow-up"
+  time_source: "measured"
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T15:37:28Z"
+  notes: ["2027-01-01T15:37:28Z · found while running the acceptance script after the migration was applied; diner RLS checks were false positives until fixed"]
+  sessions:
+  - start: "2027-01-01T15:37:28Z"
+    end: "2027-01-01T15:38:14Z"
+    measured: true
+    note: "signIn now returns {token,uid}; sweep guards non-array bodies; live run 20/20 pass"
+    proof: ["2c0bcf5"]
+    effort: {commits: 1, files: 2, insertions: 43, deletions: 9}
+  spent_min: 1
   session_count: 1
