@@ -38,6 +38,7 @@ import type {
 import { freshnessLabel, voteLabel } from '@/lib/verification';
 import { cuisineLabel, kindLabel } from '@/lib/taxonomy';
 import { formatMenuPrice } from '@/lib/split';
+import { placeLocation } from '@/lib/place';
 
 type VenueTab = 'menu' | 'picks' | 'history';
 
@@ -360,7 +361,7 @@ function VenueScreen({
       ? dishes.find((dish) => dish.id === sheet.target.dishId)
       : undefined;
   const metaParts = [
-    [venue.area, venue.city].filter(Boolean).join(', '),
+    placeLocation(venue.area, venue.city),
     (venue.cuisines ?? []).map(cuisineLabel).filter(Boolean).join(', ') || venue.cuisine,
     kindLabel(venue.kindSlug),
   ].filter(Boolean);

@@ -13,6 +13,10 @@
     "test:watch": "vitest",
     "verify": "npm run typecheck && npm run lint && npm test && npm run build",
     "smoke": "node scripts/smoke-local.mjs",
+    "test:e2e": "npm run build && playwright test",
+    "test:e2e:only": "playwright test",
+    "test:visual": "playwright test tests/visual",
+    "test:visual:update": "playwright test tests/visual --update-snapshots",
     "seed:test-users": "node scripts/seed-test-users.mjs",
     "deploy:publish": "node scripts/publish-staging.mjs",
     "prepare": "python3 scripts/tasks.py install-hooks || echo 'task-tracking: hooks not installed (python3 missing?)'",
@@ -57,6 +61,7 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^6.4.0",
     "@testing-library/react": "^16.0.0",
     "@testing-library/user-event": "^14.5.0",
