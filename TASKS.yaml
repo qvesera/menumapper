@@ -4,7 +4,7 @@ version: 1
 tasks:
 - id: "T-001"
   title: "Set up the agent workflow: task ledger, changelog, migration guard, writing-style gate, hooks, skills, CI"
-  status: "in-progress"
+  status: "done"
   type: "infra"
   area: "infra"
   tier: null
@@ -17,19 +17,19 @@ tasks:
   blocked_by: []
   parent: null
   source: null
-  time_source: null
+  time_source: "measured"
   reporter: null
   assignee: "qvesera"
   created_at: "2027-01-01T09:04:01Z"
   notes: ["2027-01-01T09:04:01Z · port of the fewer workflow: scripts/tasks.py + changelog.py + migrations.py + no_em_dash.py, .clinerules, .agents skills/workflows, git hooks, CI gates, PR and issue templates"]
   sessions:
   - start: "2027-01-01T09:04:07Z"
-    end: null
+    end: "2027-01-01T09:16:12Z"
     measured: true
-    note: ""
-    proof: []
-    effort: null
-  spent_min: 0
+    note: "ported the workflow: 4 python scripts, 4 rules, 3 skills, issue-triage workflow, PR and issue templates, CI gates job, npm scripts; swept 136 em dashes in 45 files; verify/smoke-build gates green"
+    proof: ["f4bce6e"]
+    effort: {commits: 1, files: 64, insertions: 7118, deletions: 133}
+  spent_min: 12
   session_count: 1
 - id: "T-002"
   title: "Phase 6 harden: e2e, accessibility and performance passes before real diners"
