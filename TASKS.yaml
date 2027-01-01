@@ -1819,3 +1819,32 @@ tasks:
     effort: {commits: 1, files: 8, insertions: 20, deletions: 5}
   spent_min: 4
   session_count: 1
+- id: "T-074"
+  title: "Discover kind chip rail scrolls vertically instead of horizontally: the 44px tap target of a chip overflows the 31px scroll row, so a swipe pan the rail up and down"
+  status: "triaged"
+  type: "fix"
+  area: "ui"
+  tier: null
+  estimate_min: 120
+  estimate_basis: "type-default"
+  issue: 84
+  pr: null
+  internal: false
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: "gh#84"
+  time_source: "measured"
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T21:49:11Z"
+  notes: []
+  sessions:
+  - start: "2027-01-01T21:49:11Z"
+    end: "2027-01-01T21:52:28Z"
+    measured: true
+    note: "chip rail is 44px with overflow-y-hidden and touch-pan-x on Discover and the venue menu, plus expectHorizontalRail in tests/helpers.ts and its call in the Discover spec"
+    proof: ["cae2936"]
+    effort: {commits: 1, files: 5, insertions: 34, deletions: 3}
+  spent_min: 3
+  session_count: 1
