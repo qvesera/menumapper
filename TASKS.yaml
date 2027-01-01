@@ -683,7 +683,7 @@ tasks:
   session_count: 0
 - id: "T-030"
   title: "Share cards and deep links for a menu, a review, a shared table"
-  status: "backlog"
+  status: "triaged"
   type: "feat"
   area: "social"
   tier: null
@@ -1699,7 +1699,7 @@ tasks:
   session_count: 1
 - id: "T-070"
   title: "S6 UI polish follow-up: dark theme, share cards, skeleton and empty states"
-  status: "triaged"
+  status: "in-progress"
   type: "feat"
   area: "ui"
   tier: null
@@ -1717,9 +1717,15 @@ tasks:
   assignee: "qvesera"
   created_at: "2027-01-01T17:20:16Z"
   notes: []
-  sessions: []
+  sessions:
+  - start: "2027-01-01T20:38:31Z"
+    end: null
+    measured: true
+    note: ""
+    proof: []
+    effort: null
   spent_min: 0
-  session_count: 0
+  session_count: 1
 - id: "T-071"
   title: "Playwright e2e and visual tests; fix the service worker serving stale stylesheets"
   status: "review"
