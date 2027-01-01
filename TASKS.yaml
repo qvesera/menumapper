@@ -1407,3 +1407,90 @@ tasks:
     effort: {commits: 1, files: 2, insertions: 34, deletions: 1}
   spent_min: 3
   session_count: 1
+- id: "T-060"
+  title: "Owner claims backend: venue_claims table, RLS, submit_venue_claim and service-role review_venue_claim"
+  status: "done"
+  type: "feat"
+  area: "owner"
+  tier: null
+  estimate_min: 300
+  estimate_basis: "cli"
+  issue: 59
+  pr: null
+  internal: false
+  milestone: null
+  blocked_by: []
+  parent: "T-037"
+  source: "T-037 split"
+  time_source: "measured"
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T15:58:26Z"
+  notes: []
+  sessions:
+  - start: "2027-01-01T16:04:18Z"
+    end: "2027-01-01T16:08:57Z"
+    measured: true
+    note: "migration 20261231000017 applied (db push); check-venue-claims 20/20 live, incl. service_role-only review and verified badge flip"
+    proof: ["b20dc50"]
+    effort: {commits: 1, files: 3, insertions: 419, deletions: 0}
+  spent_min: 5
+  session_count: 1
+- id: "T-061"
+  title: "Own this place? button and claim sheet on the venue page, pending state, verified owner badge"
+  status: "done"
+  type: "feat"
+  area: "owner"
+  tier: null
+  estimate_min: 240
+  estimate_basis: "cli"
+  issue: 60
+  pr: null
+  internal: false
+  milestone: null
+  blocked_by: []
+  parent: "T-037"
+  source: "T-037 split"
+  time_source: "measured"
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T15:58:26Z"
+  notes: []
+  sessions:
+  - start: "2027-01-01T16:09:38Z"
+    end: "2027-01-01T16:12:10Z"
+    measured: true
+    note: "claim button, sheet, pending/rejected/member states, verified badge; 8 new unit tests, typecheck clean"
+    proof: ["dd115cf", "b2f33cf"]
+    effort: {commits: 2, files: 6, insertions: 393, deletions: 11}
+  spent_min: 3
+  session_count: 1
+- id: "T-062"
+  title: "Operator review script for venue claims, README docs, end-to-end claim to console check"
+  status: "done"
+  type: "task"
+  area: "owner"
+  tier: null
+  estimate_min: 120
+  estimate_basis: "cli"
+  issue: 61
+  pr: null
+  internal: false
+  milestone: null
+  blocked_by: []
+  parent: "T-037"
+  source: "T-037 split"
+  time_source: "measured"
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T15:58:26Z"
+  notes: []
+  sessions:
+  - start: "2027-01-01T16:12:48Z"
+    end: "2027-01-01T16:16:36Z"
+    measured: true
+    note: "review-claims list/approve/reject verified end to end: claim -> approve -> owner membership + verified badge, venue cleaned up"
+    proof: ["cd167a2", "817aa51"]
+    effort: {commits: 2, files: 3, insertions: 122, deletions: 10}
+  spent_min: 4
+  session_count: 1

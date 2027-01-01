@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { NotebookPen, Share2, Plus, Settings, WifiOff } from 'lucide-react';
+import { NotebookPen, Share2, Plus, Settings, WifiOff, ShieldCheck } from 'lucide-react';
 import {
   filterAndSortDishes,
   groupByCategory,
@@ -17,6 +17,8 @@ import { MenuTab } from '@/components/MenuTab';
 import { TableTab } from '@/components/TableTab';
 import { DinerMissingDish } from '@/components/DinerMissingDish';
 import { CommunityDishes } from '@/components/CommunityDishes';
+import { OwnPlaceButton } from '@/components/OwnPlaceButton';
+import type { VenueClaim } from '@/lib/claims';
 import type { DishProposal } from '@/lib/community';
 import { PicksTab } from '@/components/PicksTab';
 import { ProfileTab } from '@/components/ProfileTab';
@@ -69,6 +71,11 @@ export interface VenueShellProps {
   proposals: DishProposal[];
   ratings: Record<string, { avg: number; count: number }>;
   recentReviews: RecentReview[];
+  /** Owner verification: the viewer's membership and latest claim for this venue. */
+  ownership?: {
+    isMember: boolean;
+    claim: Pick<VenueClaim, 'status' | 'contact' | 'note' | 'review_note' | 'created_at'> | null;
+  } | null;
   viewer: {
     id: string;
     email: string;
@@ -92,6 +99,7 @@ export function VenueShell({
   proposals,
   ratings,
   recentReviews,
+  ownership,
   viewer,
 }: VenueShellProps) {
   const router = useRouter();
@@ -295,8 +303,26 @@ export function VenueShell({
               .join(' · ')}
             {venue.isSample ? ' · Sample data' : ''}
           </p>
+          {venue.verificationStatus === 'verified' && (
+            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#1E7E45]">
+              <ShieldCheck className="w-3 h-3" /> Verified owner
+            </span>
+          )}
         </div>
       </header>
+
+      {ownership && (
+        <OwnPlaceButton
+          venueId={venue.id}
+          venueSlug={venue.slug}
+          venueName={venue.name}
+          signedIn={Boolean(viewer)}
+          isMember={ownership.isMember}
+          claim={ownership.claim}
+          online={online}
+          onToast={showToast}
+        />
+      )}
 
       {!online && (
         <div

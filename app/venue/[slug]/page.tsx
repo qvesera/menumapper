@@ -4,6 +4,7 @@ import { BackendNotice } from '@/components/BackendNotice';
 import { VenueShell } from '@/components/VenueShell';
 import type { VerificationCounts } from '@/lib/types';
 import type { DishProposal } from '@/lib/community';
+import type { VenueClaim } from '@/lib/claims';
 
 export const dynamic = 'force-dynamic';
 
@@ -155,6 +156,33 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
     }));
   }
 
+  // Owner verification: is the viewer already a member, and do they have a claim?
+  type ClaimRow = Pick<VenueClaim, 'status' | 'contact' | 'note' | 'review_note' | 'created_at'>;
+  let ownership: { isMember: boolean; claim: ClaimRow | null } | null = null;
+  if (user) {
+    const [memberRes, claimRes] = await Promise.all([
+      data.db
+        .from('venue_members')
+        .select('role, status')
+        .eq('venue_id', venue.id)
+        .eq('user_id', user.id)
+        .eq('status', 'active')
+        .limit(1),
+      data.db
+        .from('venue_claims')
+        .select('status, contact, note, review_note, created_at')
+        .eq('venue_id', venue.id)
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(1),
+    ]);
+    const claimRows = (claimRes.data ?? []) as unknown as ClaimRow[];
+    ownership = {
+      isMember: (memberRes.data?.length ?? 0) > 0,
+      claim: claimRows[0] ?? null,
+    };
+  }
+
   return (
     <VenueShell
       venue={venue}
@@ -166,6 +194,7 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
       proposals={proposals}
       ratings={ratings}
       recentReviews={recentReviews}
+      ownership={ownership}
       viewer={
         user
           ? {
