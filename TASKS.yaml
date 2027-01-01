@@ -844,27 +844,33 @@ tasks:
   session_count: 0
 - id: "T-037"
   title: "Owner verification workflow and pipeline: claim a venue, proof of ownership, review queue, grants venue_members, sets venues.verification_status, badge on the venue page"
-  status: "backlog"
+  status: "done"
   type: "feat"
   area: "owner"
   tier: null
   estimate_min: 1200
   estimate_basis: "cli"
   issue: 35
-  pr: null
+  pr: 62
   internal: false
   milestone: null
   blocked_by: []
   parent: null
   source: "request:2027-01-01#owner-verification"
-  time_source: null
+  time_source: "reconstructed"
   reporter: null
   assignee: "qvesera"
   created_at: "2027-01-01T12:33:48Z"
-  notes: []
-  sessions: []
-  spent_min: 0
-  session_count: 0
+  notes: ["2027-01-01T16:19:40Z · umbrella closed by PR #62; children T-060, T-061, T-062 all shipped"]
+  sessions:
+  - start: "2027-01-01T16:18:20Z"
+    end: "2027-01-01T16:20:20Z"
+    measured: false
+    note: "umbrella close-out: children T-060, T-061, T-062 shipped in PR #62"
+    proof: ["#62"]
+    effort: null
+  spent_min: 2
+  session_count: 1
 - id: "T-038"
   title: "Public open tables (Playo-style): post a plan (venue, date and time, party size, seats open), browse by area and time, RSVP going / maybe / cancel, attendee list, convert into a shared table session"
   status: "backlog"
