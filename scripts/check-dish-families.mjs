@@ -41,7 +41,8 @@ async function signIn(email, password) {
     body: JSON.stringify({ email, password }),
   });
   if (!res.ok) throw new Error(`sign-in failed for ${email}: ${res.status} ${await res.text()}`);
-  return (await res.json()).access_token;
+  const j = await res.json();
+  return { token: j.access_token, uid: j.user.id };
 }
 
 async function rest(path, { method = 'GET', token = ANON, body, prefer } = {}) {
@@ -76,7 +77,7 @@ check('dish_family_addons readable by anon', anonAddons.ok, `status=${anonAddons
 if (!anonFamilies.ok || !anonAddons.ok) process.exit(1);
 
 // --- 2. draft, family, then the RLS denial ---------------------------------
-const venue = (await rest('/rest/v1/venues?slug=eq.kora-bistro&select=id,name', { token: owner })).body?.[0];
+const venue = (await rest('/rest/v1/venues?slug=eq.kora-bistro&select=id,name', { token: owner.token })).body?.[0];
 check('owner sees venue', Boolean(venue), venue?.name);
 if (!venue) process.exit(1);
 
@@ -215,16 +216,20 @@ check(
 
 // --- 5. cleanup: drop the test rows from the draft and the published version -
 async function sweep(versionId) {
-  const rows = (await rest(
+  const dishRes = await rest(
     `/rest/v1/dishes?menu_version_id=eq.${versionId}&name=eq.${encodeURIComponent(variantName)}&select=id`,
     { token: owner.token }
-  )).body ?? [];
-  for (const r of rows) await rest(`/rest/v1/dishes?id=eq.${r.id}`, { method: 'DELETE', token: owner.token });
-  const fams = (await rest(
+  );
+  for (const r of Array.isArray(dishRes.body) ? dishRes.body : []) {
+    await rest(`/rest/v1/dishes?id=eq.${r.id}`, { method: 'DELETE', token: owner.token });
+  }
+  const famRes = await rest(
     `/rest/v1/dish_families?menu_version_id=eq.${versionId}&name=eq.${encodeURIComponent(familyName)}&select=id`,
     { token: owner.token }
-  )).body ?? [];
-  for (const f of fams) await rest(`/rest/v1/dish_families?id=eq.${f.id}`, { method: 'DELETE', token: owner.token });
+  );
+  for (const f of Array.isArray(famRes.body) ? famRes.body : []) {
+    await rest(`/rest/v1/dish_families?id=eq.${f.id}`, { method: 'DELETE', token: owner.token });
+  }
 }
 await sweep(draft2);
 await sweep(draft);
