@@ -39,9 +39,9 @@ tasks:
   tier: null
   estimate_min: 1800
   estimate_basis: "cli"
-  issue: null
+  issue: 1
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -62,9 +62,9 @@ tasks:
   tier: null
   estimate_min: 480
   estimate_basis: "cli"
-  issue: null
+  issue: 2
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -85,9 +85,9 @@ tasks:
   tier: null
   estimate_min: 1920
   estimate_basis: "cli"
-  issue: null
+  issue: 3
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -137,9 +137,9 @@ tasks:
   tier: null
   estimate_min: 240
   estimate_basis: "cli"
-  issue: null
+  issue: 4
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -160,9 +160,9 @@ tasks:
   tier: null
   estimate_min: 480
   estimate_basis: "cli"
-  issue: null
+  issue: 5
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -183,9 +183,9 @@ tasks:
   tier: null
   estimate_min: 120
   estimate_basis: "cli"
-  issue: null
+  issue: 6
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -206,9 +206,9 @@ tasks:
   tier: null
   estimate_min: 120
   estimate_basis: "cli"
-  issue: null
+  issue: 7
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -229,9 +229,9 @@ tasks:
   tier: null
   estimate_min: 480
   estimate_basis: "cli"
-  issue: null
+  issue: 8
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -252,9 +252,9 @@ tasks:
   tier: null
   estimate_min: 120
   estimate_basis: "cli"
-  issue: null
+  issue: 9
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -275,9 +275,9 @@ tasks:
   tier: null
   estimate_min: 480
   estimate_basis: "cli"
-  issue: null
+  issue: 10
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -298,9 +298,9 @@ tasks:
   tier: null
   estimate_min: 240
   estimate_basis: "cli"
-  issue: null
+  issue: 11
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -321,9 +321,9 @@ tasks:
   tier: null
   estimate_min: 360
   estimate_basis: "cli"
-  issue: null
+  issue: 12
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: ["T-009"]
   parent: null
@@ -344,9 +344,9 @@ tasks:
   tier: null
   estimate_min: 480
   estimate_basis: "cli"
-  issue: null
+  issue: 13
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -367,9 +367,9 @@ tasks:
   tier: null
   estimate_min: 480
   estimate_basis: "cli"
-  issue: null
+  issue: 14
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: ["T-007"]
   parent: null
@@ -390,9 +390,9 @@ tasks:
   tier: null
   estimate_min: 240
   estimate_basis: "cli"
-  issue: null
+  issue: 15
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -413,9 +413,9 @@ tasks:
   tier: null
   estimate_min: 240
   estimate_basis: "cli"
-  issue: null
+  issue: 16
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -436,9 +436,9 @@ tasks:
   tier: null
   estimate_min: 480
   estimate_basis: "cli"
-  issue: null
+  issue: 17
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: "T-002"
@@ -459,9 +459,9 @@ tasks:
   tier: null
   estimate_min: 360
   estimate_basis: "cli"
-  issue: null
+  issue: 18
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: "T-002"
@@ -482,9 +482,9 @@ tasks:
   tier: null
   estimate_min: 480
   estimate_basis: "cli"
-  issue: null
+  issue: 19
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: "T-002"
@@ -505,9 +505,9 @@ tasks:
   tier: null
   estimate_min: 180
   estimate_basis: "cli"
-  issue: null
+  issue: 20
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: "T-002"
@@ -528,9 +528,9 @@ tasks:
   tier: null
   estimate_min: 180
   estimate_basis: "cli"
-  issue: null
+  issue: 21
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: "T-002"
@@ -551,9 +551,9 @@ tasks:
   tier: null
   estimate_min: 360
   estimate_basis: "cli"
-  issue: null
+  issue: 22
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: "T-004"
@@ -574,9 +574,9 @@ tasks:
   tier: null
   estimate_min: 480
   estimate_basis: "cli"
-  issue: null
+  issue: 23
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: "T-004"
@@ -597,9 +597,9 @@ tasks:
   tier: null
   estimate_min: 240
   estimate_basis: "cli"
-  issue: null
+  issue: 24
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: "T-004"
@@ -620,9 +620,9 @@ tasks:
   tier: null
   estimate_min: 180
   estimate_basis: "cli"
-  issue: null
+  issue: 25
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: "T-004"
@@ -643,9 +643,9 @@ tasks:
   tier: null
   estimate_min: 360
   estimate_basis: "cli"
-  issue: null
+  issue: 26
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: "T-004"
@@ -666,9 +666,9 @@ tasks:
   tier: null
   estimate_min: 240
   estimate_basis: "cli"
-  issue: null
+  issue: 27
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: "T-004"
@@ -689,9 +689,9 @@ tasks:
   tier: null
   estimate_min: 360
   estimate_basis: "cli"
-  issue: null
+  issue: 28
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -712,9 +712,9 @@ tasks:
   tier: null
   estimate_min: 480
   estimate_basis: "cli"
-  issue: null
+  issue: 29
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -735,9 +735,9 @@ tasks:
   tier: null
   estimate_min: 720
   estimate_basis: "cli"
-  issue: null
+  issue: 30
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: ["T-011"]
   parent: null
@@ -758,9 +758,9 @@ tasks:
   tier: null
   estimate_min: 960
   estimate_basis: "cli"
-  issue: null
+  issue: 31
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -781,9 +781,9 @@ tasks:
   tier: null
   estimate_min: 240
   estimate_basis: "cli"
-  issue: null
+  issue: 32
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -804,9 +804,9 @@ tasks:
   tier: null
   estimate_min: 480
   estimate_basis: "cli"
-  issue: null
+  issue: 33
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -827,9 +827,9 @@ tasks:
   tier: null
   estimate_min: 480
   estimate_basis: "cli"
-  issue: null
+  issue: 34
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -850,9 +850,9 @@ tasks:
   tier: null
   estimate_min: 1200
   estimate_basis: "cli"
-  issue: null
+  issue: 35
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -873,9 +873,9 @@ tasks:
   tier: null
   estimate_min: 960
   estimate_basis: "cli"
-  issue: null
+  issue: 36
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -896,9 +896,9 @@ tasks:
   tier: null
   estimate_min: 720
   estimate_basis: "cli"
-  issue: null
+  issue: 37
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -919,9 +919,9 @@ tasks:
   tier: null
   estimate_min: 360
   estimate_basis: "cli"
-  issue: null
+  issue: 38
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -942,9 +942,9 @@ tasks:
   tier: null
   estimate_min: 480
   estimate_basis: "cli"
-  issue: null
+  issue: 39
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -965,9 +965,9 @@ tasks:
   tier: null
   estimate_min: 720
   estimate_basis: "cli"
-  issue: null
+  issue: 40
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -988,9 +988,9 @@ tasks:
   tier: null
   estimate_min: 480
   estimate_basis: "cli"
-  issue: null
+  issue: 41
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -1011,9 +1011,9 @@ tasks:
   tier: null
   estimate_min: 240
   estimate_basis: "cli"
-  issue: null
+  issue: 42
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: ["T-042"]
   parent: null
@@ -1034,9 +1034,9 @@ tasks:
   tier: null
   estimate_min: 480
   estimate_basis: "cli"
-  issue: null
+  issue: 43
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: []
   parent: null
@@ -1057,9 +1057,9 @@ tasks:
   tier: null
   estimate_min: 300
   estimate_basis: "cli"
-  issue: null
+  issue: 44
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: ["T-045"]
   parent: null
@@ -1080,9 +1080,9 @@ tasks:
   tier: null
   estimate_min: 480
   estimate_basis: "cli"
-  issue: null
+  issue: 45
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: ["T-045"]
   parent: null
@@ -1103,9 +1103,9 @@ tasks:
   tier: null
   estimate_min: 300
   estimate_basis: "cli"
-  issue: null
+  issue: 46
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: ["T-045"]
   parent: null
@@ -1126,9 +1126,9 @@ tasks:
   tier: null
   estimate_min: 420
   estimate_basis: "cli"
-  issue: null
+  issue: 47
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: ["T-045"]
   parent: null
@@ -1149,9 +1149,9 @@ tasks:
   tier: null
   estimate_min: 480
   estimate_basis: "cli"
-  issue: null
+  issue: 48
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: ["T-045"]
   parent: null
@@ -1172,9 +1172,9 @@ tasks:
   tier: null
   estimate_min: 420
   estimate_basis: "cli"
-  issue: null
+  issue: 49
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: ["T-045"]
   parent: null
@@ -1195,9 +1195,9 @@ tasks:
   tier: null
   estimate_min: 300
   estimate_basis: "cli"
-  issue: null
+  issue: 50
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: ["T-045"]
   parent: null
@@ -1218,9 +1218,9 @@ tasks:
   tier: null
   estimate_min: 240
   estimate_basis: "cli"
-  issue: null
+  issue: 51
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: ["T-045"]
   parent: null
@@ -1241,9 +1241,9 @@ tasks:
   tier: null
   estimate_min: 240
   estimate_basis: "cli"
-  issue: null
+  issue: 52
   pr: null
-  internal: true
+  internal: false
   milestone: null
   blocked_by: ["T-045"]
   parent: null
@@ -1313,4 +1313,33 @@ tasks:
     proof: ["4812c8b"]
     effort: {commits: 1, files: 13, insertions: 112, deletions: 56}
   spent_min: 4
+  session_count: 1
+- id: "T-057"
+  title: "gh-sync: --include-internal turns open internal rows into real GitHub issues"
+  status: "done"
+  type: "infra"
+  area: "infra"
+  tier: null
+  estimate_min: 45
+  estimate_basis: "cli"
+  issue: 53
+  pr: null
+  internal: false
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: "request:2027-01-01#sync-issues"
+  time_source: "measured"
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T13:54:59Z"
+  notes: ["2027-01-01T13:54:59Z · 49 roadmap rows are internal by design, so gh-sync skipped them all; add an opt-in flag, clear internal on create, keep done rows internal"]
+  sessions:
+  - start: "2027-01-01T13:55:00Z"
+    end: "2027-01-01T14:02:07Z"
+    measured: true
+    note: "gh-sync --include-internal: 53 issues created and linked, doctor clean"
+    proof: ["7aff263"]
+    effort: {commits: 1, files: 2, insertions: 149, deletions: 107}
+  spent_min: 7
   session_count: 1
