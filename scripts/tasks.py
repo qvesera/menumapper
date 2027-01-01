@@ -2617,9 +2617,18 @@ def cmd_gh_sync(args: argparse.Namespace) -> int:
     ledger = load()
     created: list[str] = []
     relabelled: list[str] = []
+    include_internal = getattr(args, "include_internal", False)
     if not args.status_only:
         for row in ledger["tasks"]:
-            if row.get("issue") or row.get("internal"):
+            if row.get("issue"):
+                continue
+            # An internal row has no issue by design. `--include-internal` turns
+            # the open ones into real issues, because a backlog that lives only
+            # in the ledger is invisible on GitHub. Done and wontfix rows stay
+            # internal: filing an issue for shipped work is noise.
+            if row.get("internal") and not (
+                include_internal and row.get("status") not in ("done", "wontfix")
+            ):
                 continue
             labels = type_labels(row["type"])
             labels.append(STATUS_LABEL["triaged"] or "status:triaged")
@@ -2628,8 +2637,9 @@ def cmd_gh_sync(args: argparse.Namespace) -> int:
             section = todo_section(row["title"]) if str(row.get("source", "")).startswith("TO-DO.md#") else ""
             body = (section + "\n\n" if section else "") + (
                 f"<!-- task:{row['id']} -->\n\n"
-                f"Adopted from `{row.get('source') or 'TO-DO.md'}`: tracked in "
-                f"`TASKS.yaml` as `{row['id']}`. Work is logged against that row "
+                f"Tracked in `TASKS.yaml` as `{row['id']}`"
+                + (f" (source: `{row['source']}`)" if row.get("source") else "")
+                + ". Work is logged against that row "
                 f"(`python3 scripts/tasks.py start {row['id']}`).")
             if args.dry_run:
                 print(f"would create issue {issue_title(row['type'], row['title'])!r} "
@@ -2637,6 +2647,7 @@ def cmd_gh_sync(args: argparse.Namespace) -> int:
                 continue
             number = create_issue(title=issue_title(row["type"], row["title"]), body=body, labels=labels)
             row["issue"] = number
+            row["internal"] = False
             created.append(f"{row['id']}→#{number}")
         if created:
             save(ledger)
@@ -4405,6 +4416,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--status-only", action="store_true")
     sp.add_argument("--relink", action="store_true",
                     help="also drop GitHub sub-issue links the ledger no longer has")
+    sp.add_argument("--include-internal", action="store_true",
+                    help="also file issues for open rows marked internal, and clear the flag")
 
     sp = add("reconcile", cmd_reconcile, "GitHub open/closed + PR merge → ledger status")
     sp.add_argument("--apply", action="store_true")
