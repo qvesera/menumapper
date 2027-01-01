@@ -20,14 +20,17 @@ module.exports = {
         nonveg: '#B83227',
         line: '#EBE4DA',
         bg: '#ECE5DC',
+        strip: '#F3ECE3',
+        star: '#E59A23',
+        verified: '#1E7E45',
+        danger: '#B83227',
       },
       fontFamily: {
         inter: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
       },
-      borderRadius: {
-        'xl': '24px',
-        '2xl': '32px',
-        'full': '9999px',
+      boxShadow: {
+        card: '0 1px 2px rgba(35, 27, 22, 0.03), 0 10px 24px -18px rgba(35, 27, 22, 0.28)',
+        nav: '0 -1px 0 rgba(35, 27, 22, 0.06), 0 -10px 24px -18px rgba(35, 27, 22, 0.22)',
       },
       animation: {
         'scan-move': 'scanMove 1.6s ease-in-out infinite',

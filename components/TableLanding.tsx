@@ -1,0 +1,36 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { useOnline } from '@/lib/use-online';
+import { TableTab } from '@/components/TableTab';
+import { Toast } from '@/components/toast';
+import { Banner } from '@/components/ui/surface';
+
+/** Entry point of the Table nav slot when there is no code and no venue context. */
+export function TableLanding({
+  viewer,
+}: {
+  viewer: { id: string; email: string; displayName: string } | null;
+}) {
+  const online = useOnline();
+  const [toast, setToast] = useState<string | null>(null);
+
+  return (
+    <main>
+      {!online && (
+        <Banner tone="offline" role="status">
+          Offline: table changes disabled
+        </Banner>
+      )}
+      <TableTab viewer={viewer} online={online} onToast={setToast} />
+      <p className="px-4 pb-6 text-center text-[11px] text-ink-muted">
+        Start a table from a venue page, or join one with a code above.{' '}
+        <Link href="/venues" className="font-semibold text-accent hover:underline">
+          Discover venues
+        </Link>
+      </p>
+      <Toast open={toast !== null} message={toast ?? ''} onClose={() => setToast(null)} />
+    </main>
+  );
+}

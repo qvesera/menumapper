@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Copy, page titles and seed messages use a comma, colon, middle dot or hyphen where they used an em dash, so the interface reads in the same voice everywhere
+- UI foundation: corrected radius scale (12px controls, 16px cards, 24px sheets), added star/strip/verified tokens, shared primitives and the app shell with a five-slot bottom navigation
 
 ### Added
 

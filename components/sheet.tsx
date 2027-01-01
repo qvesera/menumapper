@@ -87,11 +87,11 @@ export function Sheet({ open = false, onClose = () => {}, label, children }: She
       >
         <button
           type="button"
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#F5EFE6] text-[#785E45] flex items-center justify-center text-xs font-bold active:scale-95"
+          className="absolute right-2.5 top-2.5 inline-flex h-11 w-11 items-center justify-center rounded-full bg-strip text-ink-muted transition-[transform,background-color] duration-150 hover:bg-line active:scale-[0.96]"
           aria-label="Close"
           onClick={onClose}
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
         {children}
       </div>
