@@ -1790,3 +1790,32 @@ tasks:
     effort: {commits: 1, files: 22, insertions: 1867, deletions: 598}
   spent_min: 36
   session_count: 1
+- id: "T-073"
+  title: "Dark mode contrast: passport hero card, active filter chip, table room card and pill picks use bg-ink text-white, which turns into white text on a near-white card when ink flips in dark mode"
+  status: "triaged"
+  type: "fix"
+  area: "ui"
+  tier: null
+  estimate_min: 120
+  estimate_basis: "type-default"
+  issue: 83
+  pr: null
+  internal: false
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: "gh#83"
+  time_source: "measured"
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T21:45:04Z"
+  notes: []
+  sessions:
+  - start: "2027-01-01T21:45:04Z"
+    end: "2027-01-01T21:49:08Z"
+    measured: true
+    note: "hero and hero-ink tokens so the passport card, table room card, active chip, split picker pill and dish table toggle stay dark with light text in both themes"
+    proof: ["1ceb0ee"]
+    effort: {commits: 1, files: 8, insertions: 20, deletions: 5}
+  spent_min: 4
+  session_count: 1
