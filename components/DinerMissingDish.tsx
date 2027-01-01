@@ -19,15 +19,32 @@ interface DinerMissingDishProps {
   viewer: { id: string } | null;
   online: boolean;
   onToast: (message: string) => void;
+  /** Controlled mode: the venue hero opens this sheet. */
+  open?: boolean;
+  onClose?: () => void;
+  hideTrigger?: boolean;
 }
 
 /** Diner manually adds a dish that is missing from the menu. The request never
  *  changes the live menu: the venue owner reviews it and can approve it into
  *  their draft menu. */
-export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMissingDishProps) {
+export function DinerMissingDish({
+  venueId,
+  viewer,
+  online,
+  onToast,
+  open: openProp,
+  onClose,
+  hideTrigger = false,
+}: DinerMissingDishProps) {
   const db = useMemo(() => createClient(), []);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = openProp ?? internalOpen;
+  const close = () => {
+    onClose?.();
+    if (openProp === undefined) setInternalOpen(false);
+  };
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const [dietary, setDietary] = useState<'veg' | 'nonveg'>('veg');
@@ -86,7 +103,7 @@ export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMiss
         imagePaths,
         category,
       });
-      setOpen(false);
+      close();
       setName('');
       setPrice('');
       setDietary('veg');
@@ -107,17 +124,19 @@ export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMiss
 
   return (
     <>
-      <div className="px-4 pb-4">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="w-full rounded-xl border border-dashed border-[#C85A32] py-2.5 text-[11px] font-bold text-[#8C4A32] flex items-center justify-center gap-1.5"
-        >
-          <UtensilsCrossed className="w-3.5 h-3.5" /> Add a dish that&apos;s missing
-        </button>
-      </div>
+      {!hideTrigger && (
+        <div className="px-4 pb-4">
+          <button
+            type="button"
+            onClick={() => setInternalOpen(true)}
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-accent py-2.5 text-[11px] font-bold text-[#8C4A32]"
+          >
+            <UtensilsCrossed className="h-3.5 w-3.5" aria-hidden="true" /> Add a dish that&apos;s missing
+          </button>
+        </div>
+      )}
 
-      <Sheet open={open} onClose={() => setOpen(false)} label="Add a missing dish">
+      <Sheet open={open} onClose={close} label="Add a missing dish">
         <form onSubmit={submit} className="pt-6 space-y-4">
           <div>
             <h2 className="text-base font-extrabold tracking-tight text-[#231B16]">

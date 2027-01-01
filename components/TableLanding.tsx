@@ -7,10 +7,12 @@ import { TableTab } from '@/components/TableTab';
 import { Toast } from '@/components/toast';
 import { Banner } from '@/components/ui/surface';
 
-/** Entry point of the Table nav slot when there is no code and no venue context. */
+/** Entry point of the Table nav slot: join with a code, or start one at ?venue=slug. */
 export function TableLanding({
+  venueSlug,
   viewer,
 }: {
+  venueSlug?: string;
   viewer: { id: string; email: string; displayName: string } | null;
 }) {
   const online = useOnline();
@@ -23,9 +25,9 @@ export function TableLanding({
           Offline: table changes disabled
         </Banner>
       )}
-      <TableTab viewer={viewer} online={online} onToast={setToast} />
+      <TableTab venueSlug={venueSlug} viewer={viewer} online={online} onToast={setToast} />
       <p className="px-4 pb-6 text-center text-[11px] text-ink-muted">
-        Start a table from a venue page, or join one with a code above.{' '}
+        {venueSlug ? 'Or join a table with a code above.' : 'Start a table from a venue page, or join one with a code above.'}{' '}
         <Link href="/venues" className="font-semibold text-accent hover:underline">
           Discover venues
         </Link>

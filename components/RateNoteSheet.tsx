@@ -1,16 +1,22 @@
 'use client';
 
 import { useState } from 'react';
-import { Heart } from 'lucide-react';
+import { Flag, Heart } from 'lucide-react';
 import { Sheet } from '@/components/sheet';
 import { QUICK_TAGS } from '@/lib/menu';
 import type { LogVisibility } from '@/lib/types';
+import { Button } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
+import { SegmentedControl } from '@/components/ui/segmented-control';
+import { Stars } from '@/components/ui/stars';
 import { cn } from '@/components/ui/utils';
 
 export interface RateTarget {
   venueDishId: string;
   name: string;
   dishId?: string | null;
+  /** Category and price line under the title. */
+  meta?: string;
 }
 
 interface RateNoteSheetProps {
@@ -20,6 +26,9 @@ interface RateNoteSheetProps {
   note: string;
   visibility: LogVisibility;
   liked: boolean;
+  tried?: boolean;
+  onToggleTried?: () => void;
+  onFlag?: () => void;
   onSave: (next: {
     rating: number | null;
     tags: string[];
@@ -30,11 +39,17 @@ interface RateNoteSheetProps {
   onClose: () => void;
 }
 
-const VISIBILITIES: { id: LogVisibility; label: string; hint: string }[] = [
-  { id: 'private', label: 'Private', hint: 'Only you can see this' },
-  { id: 'followers', label: 'Followers', hint: 'Your accepted followers can see it' },
-  { id: 'public', label: 'Public', hint: 'Anyone signed in can see it with your @handle' },
+const VISIBILITIES: { id: LogVisibility; label: string }[] = [
+  { id: 'private', label: 'Private' },
+  { id: 'followers', label: 'Followers' },
+  { id: 'public', label: 'Public' },
 ];
+
+const VISIBILITY_HINT: Record<LogVisibility, string> = {
+  private: 'Only you can see this',
+  followers: 'Your accepted followers can see it',
+  public: 'Anyone signed in can see it with your @handle',
+};
 
 export function RateNoteSheet({
   target,
@@ -43,6 +58,9 @@ export function RateNoteSheet({
   note,
   visibility,
   liked,
+  tried = false,
+  onToggleTried,
+  onFlag,
   onSave,
   onClose,
 }: RateNoteSheetProps) {
@@ -75,36 +93,44 @@ export function RateNoteSheet({
           });
         }}
       >
-        <h2 className="text-base font-extrabold tracking-tight text-[#231B16]">{target.name}</h2>
+        <div>
+          <h2 className="text-base font-extrabold tracking-tight text-ink">{target.name}</h2>
+          {target.meta && <p className="mt-0.5 text-xs text-ink-muted">{target.meta}</p>}
+        </div>
+
+        {onToggleTried && (
+          <div className="flex items-center justify-between rounded-xl border border-line bg-cream px-3.5 py-2.5">
+            <span className="text-xs font-semibold text-ink">Mark as tried on my checklist</span>
+            <button
+              type="button"
+              aria-pressed={tried}
+              onClick={onToggleTried}
+              className={cn(
+                'tap-target rounded-full px-3 py-1 text-[11px] font-bold transition-[transform,background-color,color] duration-150 active:scale-[0.96]',
+                tried ? 'bg-accent text-white' : 'bg-[#E6DDD1] text-[#4A3F37]'
+              )}
+            >
+              {tried ? '✓ Tried' : 'Mark Tried'}
+            </button>
+          </div>
+        )}
 
         <fieldset>
-          <legend className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]">
-            Rating
+          <legend className="text-[11px] font-extrabold uppercase tracking-wider text-ink-muted">
+            Your rating
           </legend>
-          <div className="flex gap-2 mt-2" role="radiogroup" aria-label="Rating">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <button
-                key={star}
-                type="button"
-                role="radio"
-                aria-checked={draftRating === star}
-                aria-label={`${star} star${star === 1 ? '' : 's'}`}
-                onClick={() => setDraftRating(star)}
-                className={cn(
-                  'w-9 h-9 rounded-full text-xs font-bold transition star-btn',
-                  draftRating !== null && draftRating >= star
-                    ? 'bg-[#F5A888] text-white'
-                    : 'bg-[#EBE4DA] text-[#6E6259]'
-                )}
-              >
-                {star}
-              </button>
-            ))}
+          <div className="mt-2 flex items-center gap-2">
+            <Stars
+              value={draftRating ?? 0}
+              onChange={(next) => setDraftRating(next)}
+              label={`Rate ${target.name}`}
+              size="lg"
+            />
             {draftRating !== null && (
               <button
                 type="button"
                 onClick={() => setDraftRating(null)}
-                className="text-[11px] font-semibold text-[#8C4A32] underline ml-1"
+                className="text-[11px] font-semibold text-accent underline"
               >
                 Clear
               </button>
@@ -113,47 +139,37 @@ export function RateNoteSheet({
         </fieldset>
 
         <fieldset>
-          <legend className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]">
-            Tags
+          <legend className="text-[11px] font-extrabold uppercase tracking-wider text-ink-muted">
+            Quick taste tags
           </legend>
-          <div className="flex flex-wrap gap-2 mt-2">
-            {QUICK_TAGS.map((tag) => {
-              const active = draftTags.includes(tag.label);
-              return (
-                <button
-                  key={tag.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => toggleTag(tag.label)}
-                  className={cn(
-                    'px-3 py-1.5 rounded-full text-[11px] font-semibold border transition',
-                    active
-                      ? 'bg-[#C85A32] text-white border-[#C85A32]'
-                      : 'bg-white text-[#6E6259] border-[#EBE4DA] hover:bg-[#FAF7F2]'
-                  )}
-                >
-                  {tag.label}
-                </button>
-              );
-            })}
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {QUICK_TAGS.map((tag) => (
+              <Chip
+                key={tag.id}
+                active={draftTags.includes(tag.label)}
+                onClick={() => toggleTag(tag.label)}
+              >
+                {tag.label}
+              </Chip>
+            ))}
           </div>
         </fieldset>
 
         <div>
           <label
             htmlFor="dishNote"
-            className="block text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]"
+            className="block text-[11px] font-extrabold uppercase tracking-wider text-ink-muted"
           >
-            Review (optional)
+            Personal note
           </label>
           <textarea
             id="dishNote"
             value={draftNote}
             onChange={(e) => setDraftNote(e.target.value)}
-            rows={4}
+            rows={3}
             maxLength={1000}
-            placeholder="Was it worth reordering? Portion size, spice level…"
-            className="mt-2 w-full rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
+            placeholder="e.g. Great crust, ask for chilli oil on the side next time…"
+            className="mt-2 w-full rounded-xl border border-[#DFD6CA] bg-cream px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
           />
         </div>
 
@@ -163,51 +179,50 @@ export function RateNoteSheet({
             aria-pressed={draftLiked}
             onClick={() => setDraftLiked((v) => !v)}
             className={cn(
-              'flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold transition',
+              'flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold transition-colors duration-150',
               draftLiked
-                ? 'border-[#B83227] bg-[#F9EBE4] text-[#B83227]'
-                : 'border-[#EBE4DA] bg-white text-[#6E6259]'
+                ? 'border-[#B83227] bg-accent-soft text-danger'
+                : 'border-line bg-white text-ink-muted'
             )}
           >
-            <Heart className={cn('w-3.5 h-3.5', draftLiked && 'fill-[#B83227]')} />
+            <Heart className={cn('h-3.5 w-3.5', draftLiked && 'fill-[#B83227]')} aria-hidden="true" />
             {draftLiked ? 'Liked' : 'Like'}
           </button>
         </div>
 
         <fieldset>
-          <legend className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]">
+          <legend className="text-[11px] font-extrabold uppercase tracking-wider text-ink-muted">
             Who can see this
           </legend>
-          <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Visibility">
-            {VISIBILITIES.map((v) => (
-              <button
-                key={v.id}
-                type="button"
-                role="radio"
-                aria-checked={draftVisibility === v.id}
-                onClick={() => setDraftVisibility(v.id)}
-                className={cn(
-                  'rounded-xl border px-2 py-2 text-[11px] font-bold transition',
-                  draftVisibility === v.id
-                    ? 'bg-[#C85A32] text-white border-[#C85A32]'
-                    : 'bg-white text-[#6E6259] border-[#EBE4DA]'
-                )}
-              >
-                {v.label}
-              </button>
-            ))}
-          </div>
-          <p className="mt-2 text-[10px] text-[#6E6259]">
-            {VISIBILITIES.find((v) => v.id === draftVisibility)?.hint}
+          <SegmentedControl
+            className="mt-2"
+            value={draftVisibility}
+            segments={VISIBILITIES}
+            onChange={setDraftVisibility}
+            label="Visibility"
+          />
+          <p className="mt-2 text-[10px] text-ink-muted">
+            {VISIBILITY_HINT[draftVisibility]}
           </p>
         </fieldset>
 
-        <button
-          type="submit"
-          className="w-full rounded-xl bg-[#C85A32] py-3 text-xs font-bold text-white shadow-sm active:scale-95"
-        >
-          Save
-        </button>
+        <div className="flex items-center justify-between gap-2 border-t border-[#EFE8DF] pt-3">
+          {onFlag ? (
+            <button
+              type="button"
+              onClick={onFlag}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8C4A32] hover:underline"
+            >
+              <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+              Flag price / discontinued
+            </button>
+          ) : (
+            <span />
+          )}
+          <Button type="submit" size="sm" className="min-w-[96px]">
+            Save log
+          </Button>
+        </div>
       </form>
     </Sheet>
   );

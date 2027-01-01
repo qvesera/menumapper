@@ -9,6 +9,14 @@ export function formatInr(minorUnits: number): string {
   return `${CURRENCY_SYMBOL}${rupees.toFixed(2)}`;
 }
 
+/** Menu prices drop the ".00" tail so a list reads like the printed card. */
+export function formatMenuPrice(minorUnits: number): string {
+  const rupees = minorUnits / 100;
+  return Number.isInteger(rupees)
+    ? `${CURRENCY_SYMBOL}${rupees}`
+    : `${CURRENCY_SYMBOL}${rupees.toFixed(2)}`;
+}
+
 /** Round a rupee amount to minor units (paise), half-up. */
 export function toMinorUnits(rupees: number): number {
   return Math.round(rupees * 100);
