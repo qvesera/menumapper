@@ -1531,7 +1531,7 @@ tasks:
   session_count: 1
 - id: "T-064"
   title: "UI overhaul: match the DishLog POC and extend it for feed, passport, settings and owner"
-  status: "triaged"
+  status: "review"
   type: "feat"
   area: "ui"
   tier: null
@@ -1670,7 +1670,7 @@ tasks:
   session_count: 1
 - id: "T-069"
   title: "S5 Entry and owner: discover, add place, claim strip, table join, login, backend notice, owner console"
-  status: "review"
+  status: "done"
   type: "feat"
   area: "ui"
   tier: null
@@ -1699,7 +1699,7 @@ tasks:
   session_count: 1
 - id: "T-070"
   title: "S6 UI polish follow-up: dark theme, share cards, skeleton and empty states"
-  status: "blocked"
+  status: "triaged"
   type: "feat"
   area: "ui"
   tier: null
