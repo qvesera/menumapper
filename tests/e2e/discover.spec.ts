@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { backgroundColor, expectBottomNavHorizontal, expectShell, rootToken } from '../helpers';
+import {
+  backgroundColor,
+  expectBottomNavHorizontal,
+  expectHorizontalRail,
+  expectShell,
+  rootToken,
+} from '../helpers';
 
 test.describe('Discover', () => {
   test('renders the token-driven theme, a horizontal bottom nav and venue cards', async ({ page }) => {
@@ -24,6 +30,9 @@ test.describe('Discover', () => {
     const active = page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Discover' });
     await expect(active).toHaveAttribute('aria-current', 'page');
     expect(await backgroundColor(active)).toBe('rgb(249, 235, 228)');
+
+    // The kind rail scrolls sideways only, never up and down.
+    await expectHorizontalRail(page.locator('div.no-scrollbar').first());
   });
 
   test('search and the filter sheet narrow the list', async ({ page }) => {

@@ -42,6 +42,24 @@ export async function expectBottomNavHorizontal(page: Page) {
   expect(navBox!.height).toBeLessThan(140);
 }
 
+/**
+ * A chip rail scrolls sideways only. Catches the row whose content is taller
+ * than its box (a chip's 44px tap target, or wrapping children), which turns a
+ * sideways swipe into a vertical pan and shows a vertical scrollbar.
+ */
+export async function expectHorizontalRail(locator: import('@playwright/test').Locator) {
+  const metrics = await locator.evaluate((el) => ({
+    clientHeight: el.clientHeight,
+    scrollHeight: el.scrollHeight,
+    clientWidth: el.clientWidth,
+    scrollWidth: el.scrollWidth,
+    overflowY: getComputedStyle(el).overflowY,
+  }));
+  expect(metrics.overflowY, 'rail hides vertical overflow').toBe('hidden');
+  expect(metrics.scrollHeight, 'rail content fits its height').toBeLessThanOrEqual(metrics.clientHeight);
+  expect(metrics.scrollWidth, 'rail scrolls horizontally').toBeGreaterThan(metrics.clientWidth);
+}
+
 /** Reads a CSS custom property from :root (proves globals.css is loaded). */
 export async function rootToken(page: Page, name: string): Promise<string> {
   return page.evaluate(

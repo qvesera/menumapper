@@ -75,7 +75,10 @@ export function VenuesBrowser({
         />
       </div>
 
-      <div className="no-scrollbar -mx-4 flex items-center gap-1.5 overflow-x-auto px-4">
+      {/* Horizontal chip rail: the scroll container is 44px tall so the chip's
+          44px tap target fits inside it, and overflow-y-hidden keeps a vertical
+          scrollbar (and a diagonal swipe) from stealing the gesture. */}
+      <div className="no-scrollbar -mx-4 -my-2 flex touch-pan-x items-center gap-1.5 overflow-x-auto overflow-y-hidden px-4 py-2">
         <Chip active={kind === ''} onClick={() => setKind('')}>
           All
         </Chip>

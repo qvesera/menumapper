@@ -146,7 +146,7 @@ export function MenuTab({
         </select>
       </div>
 
-      <div className="no-scrollbar -mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1">
+      <div className="no-scrollbar -mx-4 -my-2 flex touch-pan-x items-center gap-1.5 overflow-x-auto overflow-y-hidden px-4 py-2">
         {CHIPS.map((chip) => (
           <Chip
             key={chip.id}
