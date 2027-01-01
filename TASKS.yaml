@@ -1554,14 +1554,14 @@ tasks:
   session_count: 0
 - id: "T-065"
   title: "S1 UI foundation: design tokens, radius scale, primitives, AppShell and bottom nav, a11y baseline"
-  status: "triaged"
+  status: "review"
   type: "feat"
   area: "ui"
   tier: null
   estimate_min: 420
   estimate_basis: "cli"
   issue: 66
-  pr: null
+  pr: 72
   internal: false
   milestone: null
   blocked_by: []
