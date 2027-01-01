@@ -683,7 +683,7 @@ tasks:
   session_count: 0
 - id: "T-030"
   title: "Share cards and deep links for a menu, a review, a shared table"
-  status: "triaged"
+  status: "review"
   type: "feat"
   area: "social"
   tier: null
@@ -700,7 +700,7 @@ tasks:
   reporter: null
   assignee: "qvesera"
   created_at: "2027-01-01T12:29:48Z"
-  notes: []
+  notes: ["2027-01-01T21:10:57Z · branch feat/ui-polish-share-cards pushed, PR blocked: GitHub API rate limit exceeded, open with gh pr create then attach-pr"]
   sessions:
   - start: "2027-01-01T20:51:43Z"
     end: "2027-01-01T21:08:58Z"
@@ -1705,7 +1705,7 @@ tasks:
   session_count: 1
 - id: "T-070"
   title: "S6 UI polish follow-up: dark theme, share cards, skeleton and empty states"
-  status: "triaged"
+  status: "review"
   type: "feat"
   area: "ui"
   tier: null
@@ -1722,7 +1722,7 @@ tasks:
   reporter: null
   assignee: "qvesera"
   created_at: "2027-01-01T17:20:16Z"
-  notes: []
+  notes: ["2027-01-01T21:10:57Z · branch feat/ui-polish-share-cards pushed, PR blocked: GitHub API rate limit exceeded, open with gh pr create then attach-pr"]
   sessions:
   - start: "2027-01-01T20:38:31Z"
     end: "2027-01-01T20:51:41Z"
