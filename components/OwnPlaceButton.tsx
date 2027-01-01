@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ShieldCheck, Store } from 'lucide-react';
 import { Sheet } from '@/components/sheet';
+import { Button } from '@/components/ui/button';
 import { createClient } from '@/lib/supabase/client';
 import { claimErrorMessage, claimView, submitVenueClaim, type VenueClaim } from '@/lib/claims';
 
@@ -189,13 +190,9 @@ export function OwnPlaceButton({
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={busy || !online}
-            className="w-full rounded-xl bg-[#C85A32] py-3 text-xs font-bold text-white shadow-sm active:scale-95 disabled:opacity-60"
-          >
+          <Button type="submit" className="w-full" disabled={busy || !online}>
             {busy ? 'Sending…' : 'Send claim'}
-          </button>
+          </Button>
         </form>
       </Sheet>
     </div>

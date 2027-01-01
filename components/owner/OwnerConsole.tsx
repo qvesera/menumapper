@@ -1,9 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Store } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import type { DraftCategory, DraftDish, OwnerReport, OwnerStats } from '@/lib/owner';
 import { freshnessLabel } from '@/lib/verification';
@@ -19,9 +17,19 @@ import {
   validateScanFile,
   type ScanJob,
 } from '@/lib/scan/client';
-import { cn } from '@/components/ui/utils';
+import { AppBar, AppShell } from '@/components/ui/app-shell';
+import { StatCard } from '@/components/ui/surface';
+import { Tag } from '@/components/ui/chip';
+import { SegmentedControl, type Segment } from '@/components/ui/segmented-control';
 
 type Tab = 'overview' | 'menu' | 'reports' | 'scans';
+
+const TAB_SEGMENTS: Segment<Tab>[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'menu', label: 'Menu' },
+  { id: 'reports', label: 'Reports' },
+  { id: 'scans', label: 'Scans' },
+];
 
 interface OwnerConsoleProps {
   venue: { id: string; name: string; slug: string; area: string };
@@ -97,64 +105,48 @@ export function OwnerConsole({
   ];
 
   return (
-    <div className="app-shell min-h-screen flex flex-col">
-      <header className="flex items-center gap-2 px-4 py-3 border-b border-[#EBE4DA] bg-[#FAF7F2]">
-        <Link href="/owner" className="flex items-center gap-1 text-[#6E6259]" aria-label="Back to owner console">
-          <ArrowLeft className="w-4 h-4" />
-        </Link>
-        <Store className="w-4 h-4 text-[#C85A32]" />
-        <span className="flex-1 text-[12px] font-extrabold tracking-tight text-[#231B16] truncate">
-          {venue.name}
-        </span>
-        <span className="rounded-full bg-[#F9EBE4] text-[#A64422] px-2 py-0.5 text-[10px] font-bold uppercase">
-          {role}
-        </span>
-      </header>
+    <AppShell
+      nav={false}
+      header={
+        <AppBar
+          backHref="/owner"
+          backLabel="Back to owner console"
+          title={venue.name}
+          right={<Tag tone="accent">{role}</Tag>}
+        />
+      }
+    >
+      <div className="px-4 pt-4">
+        <SegmentedControl
+          value={tab}
+          segments={TAB_SEGMENTS.map((segment) => ({
+            ...segment,
+            count:
+              segment.id === 'reports' && openReports > 0
+                ? openReports
+                : segment.id === 'scans' && pendingScans > 0
+                  ? pendingScans
+                  : segment.id === 'menu' && draft
+                    ? '•'
+                    : undefined,
+          }))}
+          onChange={setTab}
+          label="Owner views"
+        />
+      </div>
 
-      <nav className="flex border-b border-[#EBE4DA] bg-[#FAF7F2]">
-        {(
-          [
-            ['overview', 'Overview'],
-            ['menu', `Menu${draft ? ' •' : ''}`],
-            ['reports', `Reports${openReports > 0 ? ` (${openReports})` : ''}`],
-            ['scans', `Scans${pendingScans > 0 ? ` (${pendingScans})` : ''}`],
-          ] as [Tab, string][]
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            aria-current={tab === id ? 'page' : undefined}
-            onClick={() => setTab(id)}
-            className={cn(
-              'flex-1 px-3 py-3 text-xs font-bold tracking-tight transition',
-              tab === id
-                ? 'text-[#C85A32] border-b-2 border-[#C85A32] bg-[#F9EBE4]'
-                : 'text-[#6E6259] border-b-2 border-transparent'
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
-
-      <main className="flex-1 overflow-y-auto pb-24">
+      <main>
         {tab === 'overview' && (
-          <section className="px-4 py-6 space-y-5">
+          <section className="space-y-5 px-4 py-4">
             <div className="grid grid-cols-2 gap-3">
               {cards.map((c) => (
-                <div key={c.label} className="rounded-xl bg-white border border-[#EBE4DA] px-4 py-3">
-                  <h3 className="text-[10px] font-extrabold uppercase tracking-wider text-[#6E6259]">
-                    {c.label}
-                  </h3>
-                  <p
-                    className={cn(
-                      'mt-1 text-base font-extrabold',
-                      c.tone === 'warn' ? 'text-[#B83227]' : 'text-[#231B16]'
-                    )}
-                  >
-                    {c.value}
-                  </p>
-                </div>
+                <StatCard
+                  key={c.label}
+                  label={c.label}
+                  value={c.value}
+                  tone={c.tone === 'warn' ? 'accent' : 'ink'}
+                  className="text-left"
+                />
               ))}
             </div>
 
@@ -256,6 +248,6 @@ export function OwnerConsole({
       </main>
 
       <Toast open={toast !== null} message={toast ?? ''} onClose={() => setToast(null)} />
-    </div>
+    </AppShell>
   );
 }

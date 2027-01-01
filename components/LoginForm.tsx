@@ -5,6 +5,8 @@ import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import { friendlyAuthError } from '@/lib/auth-messages';
 import { sanitizeNextPath } from '@/lib/next-path';
 import { Mail, Lock, LogIn, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 
 type Mode = 'magic' | 'password';
 
@@ -92,48 +94,31 @@ export function LoginForm({ next = '/venues' }: { next?: string }) {
   };
 
   const busy = status === 'sending';
+  const inputClass =
+    'w-full rounded-xl border border-line bg-white py-2.5 pl-9 pr-3 text-sm text-ink focus:border-accent focus:outline-none';
 
   return (
     <div className="space-y-4">
-      <div
-        role="tablist"
-        aria-label="Sign-in method"
-        className="flex gap-1 rounded-xl bg-[#F5EFE6] p-1"
-      >
-        {(
-          [
-            ['magic', 'Email link'],
-            ['password', 'Password'],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={mode === id}
-            onClick={() => {
-              setMode(id);
-              setStatus('idle');
-              setMessage('');
-            }}
-            className={`flex-1 rounded-lg px-3 py-2 text-[11px] font-bold transition ${
-              mode === id ? 'bg-white text-[#231B16] shadow-sm' : 'text-[#6E6259]'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        value={mode}
+        segments={[
+          { id: 'magic', label: 'Email link' },
+          { id: 'password', label: 'Password sign-in' },
+        ]}
+        onChange={(id) => {
+          setMode(id);
+          setStatus('idle');
+          setMessage('');
+        }}
+        label="Sign-in method"
+      />
 
       <form onSubmit={mode === 'magic' ? sendMagicLink : signInWithPassword} className="space-y-3">
-        <label
-          htmlFor="loginEmail"
-          className="block text-xs font-extrabold uppercase tracking-wider text-[#6E6259]"
-        >
+        <label htmlFor="loginEmail" className="block text-[11px] font-extrabold uppercase tracking-wider text-ink-muted">
           Email
         </label>
         <div className="relative">
-          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6E6259]" />
+          <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
           <input
             id="loginEmail"
             type="email"
@@ -142,20 +127,17 @@ export function LoginForm({ next = '/venues' }: { next?: string }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#EBE4DA] bg-white text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
+            className={inputClass}
           />
         </div>
 
         {mode === 'password' && (
           <>
-            <label
-              htmlFor="loginPassword"
-              className="block text-xs font-extrabold uppercase tracking-wider text-[#6E6259]"
-            >
+            <label htmlFor="loginPassword" className="block text-[11px] font-extrabold uppercase tracking-wider text-ink-muted">
               Password
             </label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6E6259]" />
+              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
               <input
                 id="loginPassword"
                 type="password"
@@ -164,47 +146,36 @@ export function LoginForm({ next = '/venues' }: { next?: string }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#EBE4DA] bg-white text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
+                className={inputClass}
               />
             </div>
           </>
         )}
 
-        <button
-          type="submit"
-          disabled={busy || (mode === 'magic' && status === 'sent')}
-          className="w-full rounded-xl bg-[#C85A32] py-3 text-xs font-bold text-white shadow-sm active:scale-95 disabled:opacity-60 flex items-center justify-center gap-2"
-        >
+        <Button type="submit" className="w-full" disabled={busy || (mode === 'magic' && status === 'sent')}>
           {busy ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : mode === 'magic' ? (
-            <Mail className="w-4 h-4" />
+            <Mail className="h-4 w-4" aria-hidden="true" />
           ) : (
-            <Lock className="w-4 h-4" />
+            <Lock className="h-4 w-4" aria-hidden="true" />
           )}
           {mode === 'magic' ? 'Email me a magic link' : 'Sign in with password'}
-        </button>
+        </Button>
       </form>
 
       <div className="flex items-center gap-2">
-        <div className="flex-1 h-px bg-[#EBE4DA]" />
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[#6E6259]">or</span>
-        <div className="flex-1 h-px bg-[#EBE4DA]" />
+        <div className="h-px flex-1 bg-line" />
+        <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">or</span>
+        <div className="h-px flex-1 bg-line" />
       </div>
 
-      <button
-        type="button"
-        onClick={signInWithGoogle}
-        className="w-full rounded-xl border border-[#EBE4DA] bg-white py-3 text-xs font-bold text-[#231B16] active:scale-95 flex items-center justify-center gap-2 hover:bg-[#FAF7F2]"
-      >
-        <LogIn className="w-4 h-4" /> Continue with Google
-      </button>
+      <Button type="button" variant="secondary" className="w-full" onClick={() => void signInWithGoogle()}>
+        <LogIn className="h-4 w-4" aria-hidden="true" /> Continue with Google
+      </Button>
 
       {message && (
-        <p
-          role="status"
-          className={`text-[11px] text-center ${status === 'error' ? 'text-[#B83227]' : 'text-[#6E6259]'}`}
-        >
+        <p role="status" className={status === 'error' ? 'text-center text-[11px] text-danger' : 'text-center text-[11px] text-ink-muted'}>
           {message}
         </p>
       )}
