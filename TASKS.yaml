@@ -690,7 +690,7 @@ tasks:
   estimate_min: 360
   estimate_basis: "cli"
   issue: 28
-  pr: null
+  pr: 82
   internal: false
   milestone: null
   blocked_by: []
@@ -1712,7 +1712,7 @@ tasks:
   estimate_min: 360
   estimate_basis: "cli"
   issue: 71
-  pr: null
+  pr: 82
   internal: false
   milestone: null
   blocked_by: ["T-065", "T-066", "T-067", "T-068", "T-069"]
