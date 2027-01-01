@@ -1407,3 +1407,78 @@ tasks:
     effort: {commits: 1, files: 2, insertions: 34, deletions: 1}
   spent_min: 3
   session_count: 1
+- id: "T-060"
+  title: "Owner claims backend: venue_claims table, RLS, submit_venue_claim and service-role review_venue_claim"
+  status: "in-progress"
+  type: "feat"
+  area: "owner"
+  tier: null
+  estimate_min: 300
+  estimate_basis: "cli"
+  issue: 59
+  pr: null
+  internal: false
+  milestone: null
+  blocked_by: []
+  parent: "T-037"
+  source: "T-037 split"
+  time_source: null
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T15:58:26Z"
+  notes: []
+  sessions:
+  - start: "2027-01-01T16:04:18Z"
+    end: null
+    measured: true
+    note: ""
+    proof: []
+    effort: null
+  spent_min: 0
+  session_count: 1
+- id: "T-061"
+  title: "Own this place? button and claim sheet on the venue page, pending state, verified owner badge"
+  status: "triaged"
+  type: "feat"
+  area: "owner"
+  tier: null
+  estimate_min: 240
+  estimate_basis: "cli"
+  issue: 60
+  pr: null
+  internal: false
+  milestone: null
+  blocked_by: []
+  parent: "T-037"
+  source: "T-037 split"
+  time_source: null
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T15:58:26Z"
+  notes: []
+  sessions: []
+  spent_min: 0
+  session_count: 0
+- id: "T-062"
+  title: "Operator review script for venue claims, README docs, end-to-end claim to console check"
+  status: "triaged"
+  type: "task"
+  area: "owner"
+  tier: null
+  estimate_min: 120
+  estimate_basis: "cli"
+  issue: 61
+  pr: null
+  internal: false
+  milestone: null
+  blocked_by: []
+  parent: "T-037"
+  source: "T-037 split"
+  time_source: null
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T15:58:26Z"
+  notes: []
+  sessions: []
+  spent_min: 0
+  session_count: 0
