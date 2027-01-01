@@ -1531,7 +1531,7 @@ tasks:
   session_count: 1
 - id: "T-064"
   title: "UI overhaul: match the DishLog POC and extend it for feed, passport, settings and owner"
-  status: "triaged"
+  status: "review"
   type: "feat"
   area: "ui"
   tier: null
