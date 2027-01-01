@@ -1670,32 +1670,32 @@ tasks:
   session_count: 1
 - id: "T-069"
   title: "S5 Entry and owner: discover, add place, claim strip, table join, login, backend notice, owner console"
-  status: "in-progress"
+  status: "review"
   type: "feat"
   area: "ui"
   tier: null
   estimate_min: 480
   estimate_basis: "cli"
   issue: 70
-  pr: null
+  pr: 76
   internal: false
   milestone: null
   blocked_by: ["T-065"]
   parent: "T-064"
   source: null
-  time_source: null
+  time_source: "measured"
   reporter: null
   assignee: "qvesera"
   created_at: "2027-01-01T17:20:16Z"
   notes: []
   sessions:
   - start: "2027-01-01T17:55:33Z"
-    end: null
+    end: "2027-01-01T17:58:51Z"
     measured: true
-    note: ""
-    proof: []
-    effort: null
-  spent_min: 0
+    note: "S5 entry and owner: Discover cards and filters, login, claim strip, backend notice, owner console chrome; verify + smoke green"
+    proof: ["c0529ee", "#76"]
+    effort: {commits: 1, files: 13, insertions: 399, deletions: 387}
+  spent_min: 3
   session_count: 1
 - id: "T-070"
   title: "S6 UI polish follow-up: dark theme, share cards, skeleton and empty states"
