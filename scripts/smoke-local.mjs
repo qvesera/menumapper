@@ -80,7 +80,7 @@ try {
   const loginHtml = await login.text();
   check('GET /login 200', login.status === 200);
   check('/login renders form', /Email me a magic link/.test(loginHtml));
-  check('/login offers password sign-in', /role="tab"[^>]*>Password</.test(loginHtml));
+  check('/login offers password sign-in', /Password sign-in/.test(loginHtml));
   check('/login offers Google', /Continue with Google/.test(loginHtml));
 
   const loginErr = await fetch(`${BASE}/login?error=auth&reason=code_verifier`);

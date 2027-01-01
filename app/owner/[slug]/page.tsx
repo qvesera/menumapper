@@ -28,11 +28,11 @@ export default async function OwnerVenuePage({ params }: { params: Promise<{ slu
   if (!membership) {
     return (
       <main className="app-shell min-h-screen flex flex-col items-center justify-center gap-3 px-6 text-center">
-        <h1 className="text-lg font-extrabold tracking-tight">Not your venue</h1>
-        <p className="text-xs text-[#6E6259]">
+        <h1 className="text-lg font-extrabold tracking-tight text-ink">Not your venue</h1>
+        <p className="text-xs text-ink-muted">
           This account is not an owner or manager of {venue.name}.
         </p>
-        <Link href="/owner" className="text-[11px] font-bold text-[#8C4A32] underline">
+        <Link href="/owner" className="text-[11px] font-bold text-accent underline">
           Back to owner console
         </Link>
       </main>

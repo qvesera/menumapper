@@ -1641,7 +1641,7 @@ tasks:
   session_count: 1
 - id: "T-068"
   title: "S4 Social surfaces: passport, connections, feed cards, settings, picks and venue history"
-  status: "review"
+  status: "done"
   type: "feat"
   area: "social"
   tier: null
@@ -1670,7 +1670,7 @@ tasks:
   session_count: 1
 - id: "T-069"
   title: "S5 Entry and owner: discover, add place, claim strip, table join, login, backend notice, owner console"
-  status: "blocked"
+  status: "in-progress"
   type: "feat"
   area: "ui"
   tier: null
@@ -1688,9 +1688,15 @@ tasks:
   assignee: "qvesera"
   created_at: "2027-01-01T17:20:16Z"
   notes: []
-  sessions: []
+  sessions:
+  - start: "2027-01-01T17:55:33Z"
+    end: null
+    measured: true
+    note: ""
+    proof: []
+    effort: null
   spent_min: 0
-  session_count: 0
+  session_count: 1
 - id: "T-070"
   title: "S6 UI polish follow-up: dark theme, share cards, skeleton and empty states"
   status: "blocked"

@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { MapPin } from 'lucide-react';
+import { NotebookPen } from 'lucide-react';
 import { LoginForm } from '@/components/LoginForm';
 import { getServerData } from '@/lib/data';
+import { AppShell } from '@/components/ui/app-shell';
+import { Card } from '@/components/ui/surface';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,39 +42,41 @@ export default async function LoginPage({
   if (data?.user) redirect(next);
 
   return (
-    <main className="app-shell min-h-screen flex flex-col justify-center px-5 py-10">
-      <div className="flex items-center gap-1.5 mb-6">
-        <MapPin className="w-4 h-4 text-[#C85A32]" />
-        <span className="text-[13px] font-extrabold tracking-tight text-[#231B16]">DishLog</span>
-      </div>
-      <h1 className="text-2xl font-extrabold tracking-tight text-[#231B16]">Sign in</h1>
-      <p className="text-xs text-[#6E6259] mt-1 mb-6">
-        Keep your dish log, ratings and notes across devices.
-      </p>
-
-      {error === 'auth' && (
-        <p role="alert" className="mb-4 rounded-xl bg-[#F9EBE4] px-3 py-2 text-[11px] font-semibold text-[#B83227]">
-          {failureMessage(reason)}
+    <AppShell nav={false}>
+      <div className="flex min-h-[80vh] flex-col justify-center px-5 py-10">
+        <div className="mb-6 flex items-center gap-1.5">
+          <NotebookPen className="h-4 w-4 text-accent" aria-hidden="true" />
+          <span className="text-[13px] font-extrabold tracking-tight text-ink">DishLog</span>
+        </div>
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">Sign in</h1>
+        <p className="mb-6 mt-1 text-xs text-ink-muted">
+          Keep your dish log, ratings and notes across devices.
         </p>
-      )}
 
-      {data === null ? (
-        <p className="rounded-xl bg-[#FAF7F2] border border-[#EBE4DA] px-4 py-3 text-xs text-[#6E6259]">
-          Backend not configured. Set <code>NEXT_PUBLIC_SUPABASE_URL</code> and{' '}
-          <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to enable sign-in.
-        </p>
-      ) : (
-        <>
-          <LoginForm next={next} />
-          <p className="mt-3 text-[10px] text-[#6E6259]">
-            Open the email link in this same browser. Password and Google sign-in work on any device.
+        {error === 'auth' && (
+          <p role="alert" className="mb-4 rounded-xl bg-accent-soft px-3 py-2 text-[11px] font-semibold text-danger">
+            {failureMessage(reason)}
           </p>
-        </>
-      )}
+        )}
 
-      <Link href="/venues" className="mt-8 text-center text-[11px] font-semibold text-[#8C4A32] hover:underline">
-        Browse menus without signing in
-      </Link>
-    </main>
+        {data === null ? (
+          <Card className="text-xs text-ink-muted">
+            Backend not configured. Set <code>NEXT_PUBLIC_SUPABASE_URL</code> and{' '}
+            <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to enable sign-in.
+          </Card>
+        ) : (
+          <>
+            <LoginForm next={next} />
+            <p className="mt-3 text-[10px] text-ink-muted">
+              Open the email link in this same browser. Password and Google sign-in work on any device.
+            </p>
+          </>
+        )}
+
+        <Link href="/venues" className="mt-8 text-center text-[11px] font-semibold text-accent hover:underline">
+          Browse menus without signing in
+        </Link>
+      </div>
+    </AppShell>
   );
 }

@@ -7,7 +7,8 @@ import { Plus } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { ownerApi, ownerErrorMessage } from '@/lib/owner';
 import { CUISINES, MAX_CUISINES, PRICE_BANDS, VENUE_KINDS } from '@/lib/taxonomy';
-import { cn } from '@/components/ui/utils';
+import { Button, buttonClass } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
 import { Sheet } from '@/components/sheet';
 
 /** Any signed-in user can add a place. They become its owner, so the owner
@@ -35,10 +36,7 @@ export function AddPlaceSheet({ signedIn }: { signedIn: boolean }) {
 
   if (!signedIn) {
     return (
-      <Link
-        href="/login?next=/venues"
-        className="block w-full rounded-xl border border-dashed border-[#C85A32] py-2.5 text-center text-[11px] font-bold text-[#8C4A32]"
-      >
+      <Link href="/login?next=/venues" className={buttonClass('secondary', 'md', 'w-full border-dashed')}>
         Sign in to add a place
       </Link>
     );
@@ -78,9 +76,9 @@ export function AddPlaceSheet({ signedIn }: { signedIn: boolean }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="w-full rounded-xl border border-dashed border-[#C85A32] py-2.5 text-[11px] font-bold text-[#8C4A32] flex items-center justify-center gap-1.5"
+        className={buttonClass('secondary', 'md', 'w-full border-dashed')}
       >
-        <Plus className="w-3.5 h-3.5" /> Add a place
+        <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add a place
       </button>
 
       <Sheet open={open} onClose={() => setOpen(false)} label="Add a place">
@@ -171,27 +169,19 @@ export function AddPlaceSheet({ signedIn }: { signedIn: boolean }) {
             <legend className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]">
               Cuisines (up to {MAX_CUISINES})
             </legend>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-2 flex flex-wrap gap-1.5">
               {CUISINES.map((c) => {
                 const active = selectedCuisines.includes(c.slug);
                 const full = !active && selectedCuisines.length >= MAX_CUISINES;
                 return (
-                  <button
+                  <Chip
                     key={c.slug}
-                    type="button"
-                    aria-pressed={active}
+                    active={active}
                     disabled={full}
                     onClick={() => toggleCuisine(c.slug)}
-                    className={cn(
-                      'rounded-full border px-3 py-1.5 text-[11px] font-semibold transition',
-                      active
-                        ? 'bg-[#C85A32] text-white border-[#C85A32]'
-                        : 'bg-white text-[#6E6259] border-[#EBE4DA]',
-                      full && 'opacity-40'
-                    )}
                   >
                     {c.label}
-                  </button>
+                  </Chip>
                 );
               })}
             </div>
@@ -201,24 +191,13 @@ export function AddPlaceSheet({ signedIn }: { signedIn: boolean }) {
             <legend className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]">
               Price band (optional)
             </legend>
-            <div className="mt-2 flex gap-2">
+            <div className="mt-2 flex flex-wrap gap-1.5">
               {PRICE_BANDS.map((b) => {
                 const active = priceBand === b.slug;
                 return (
-                  <button
-                    key={b.slug}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setPriceBand(active ? '' : b.slug)}
-                    className={cn(
-                      'rounded-xl border px-3 py-2 text-[11px] font-bold transition',
-                      active
-                        ? 'bg-[#C85A32] text-white border-[#C85A32]'
-                        : 'bg-white text-[#6E6259] border-[#EBE4DA]'
-                    )}
-                  >
+                  <Chip key={b.slug} active={active} onClick={() => setPriceBand(active ? '' : b.slug)}>
                     {b.label}
-                  </button>
+                  </Chip>
                 );
               })}
             </div>
@@ -230,13 +209,9 @@ export function AddPlaceSheet({ signedIn }: { signedIn: boolean }) {
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full rounded-xl bg-[#C85A32] py-3 text-xs font-bold text-white shadow-sm active:scale-95 disabled:opacity-60"
-          >
+          <Button type="submit" className="w-full" disabled={busy}>
             {busy ? 'Adding…' : 'Add place'}
-          </button>
+          </Button>
         </form>
       </Sheet>
     </>
