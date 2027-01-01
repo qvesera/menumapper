@@ -1612,7 +1612,7 @@ tasks:
   session_count: 1
 - id: "T-067"
   title: "S3 Shared table: lift table session, room card, cart with inline split chips, split previews, bill card"
-  status: "review"
+  status: "done"
   type: "feat"
   area: "shared-table"
   tier: null
@@ -1641,27 +1641,33 @@ tasks:
   session_count: 1
 - id: "T-068"
   title: "S4 Social surfaces: passport, connections, feed cards, settings, picks and venue history"
-  status: "blocked"
+  status: "review"
   type: "feat"
   area: "social"
   tier: null
   estimate_min: 540
   estimate_basis: "cli"
   issue: 69
-  pr: null
+  pr: 75
   internal: false
   milestone: null
   blocked_by: ["T-065"]
   parent: "T-064"
   source: null
-  time_source: null
+  time_source: "measured"
   reporter: null
   assignee: "qvesera"
   created_at: "2027-01-01T17:20:16Z"
   notes: []
-  sessions: []
-  spent_min: 0
-  session_count: 0
+  sessions:
+  - start: "2027-01-01T17:49:35Z"
+    end: "2027-01-01T17:53:42Z"
+    measured: true
+    note: "S4 social surfaces: passport view, connections, feed cards, settings; verify + smoke green (100 tests)"
+    proof: ["e1f2c68", "#75"]
+    effort: {commits: 1, files: 12, insertions: 632, deletions: 414}
+  spent_min: 4
+  session_count: 1
 - id: "T-069"
   title: "S5 Entry and owner: discover, add place, claim strip, table join, login, backend notice, owner console"
   status: "blocked"

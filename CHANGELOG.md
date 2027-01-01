@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - UI foundation: corrected radius scale (12px controls, 16px cards, 24px sheets), added star/strip/verified tokens, shared primitives and the app shell with a five-slot bottom navigation
 - Venue screen now matches the POC: hero with freshness strip, segmented Menu/Picks/History views, progress card, search with sort, filter chips with counts, rich dish cards with price, inline stars, note and table actions, and the app bottom navigation
 - Shared table rebuilt: one live table session shared across the venue menu and the table view, room card with QR and copy link, inline per-item split chips, split mode previews (Equal, Per item, Item split), per-person breakdown and check-off CTA
+- Social surfaces rebuilt: passport view with visited place accordion and filters, redesigned feed and review cards, connections list, and sectioned settings with visibility controls
 
 ### Added
 

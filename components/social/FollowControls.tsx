@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { socialApi, socialErrorMessage } from '@/lib/social';
-import { cn } from '@/components/ui/utils';
+import { Button, buttonClass } from '@/components/ui/button';
 
 interface FollowControlsProps {
   handle: string;
@@ -37,10 +37,7 @@ export function FollowControls({ handle, follow, blocked, isSelf }: FollowContro
 
   if (isSelf) {
     return (
-      <Link
-        href="/settings"
-        className="rounded-xl border border-[#EBE4DA] bg-white px-3 py-1.5 text-[11px] font-bold text-[#231B16]"
-      >
+      <Link href="/settings" className={buttonClass('secondary', 'sm')}>
         Edit profile
       </Link>
     );
@@ -50,18 +47,19 @@ export function FollowControls({ handle, follow, blocked, isSelf }: FollowContro
     <div className="flex flex-col items-end gap-1">
       <div className="flex items-center gap-2">
         {blocked ? (
-          <button
-            type="button"
+          <Button
+            size="sm"
+            variant="secondary"
             disabled={busy}
             onClick={() => void run(() => socialApi.unblock(db, handle), 'Unblocked')}
-            className="rounded-xl border border-[#EBE4DA] bg-white px-3 py-1.5 text-[11px] font-bold text-[#231B16] disabled:opacity-50"
           >
             Unblock
-          </button>
+          </Button>
         ) : (
           <>
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant={follow === 'accepted' ? 'secondary' : 'primary'}
               disabled={busy}
               onClick={() => {
                 if (follow) {
@@ -76,17 +74,9 @@ export function FollowControls({ handle, follow, blocked, isSelf }: FollowContro
                   });
                 }
               }}
-              className={cn(
-                'rounded-xl px-3 py-1.5 text-[11px] font-bold disabled:opacity-50',
-                follow === 'accepted'
-                  ? 'border border-[#EBE4DA] bg-white text-[#231B16]'
-                  : follow === 'pending'
-                    ? 'border border-[#EBE4DA] bg-[#FAF7F2] text-[#6E6259]'
-                    : 'bg-[#C85A32] text-white'
-              )}
             >
               {follow === 'accepted' ? 'Following' : follow === 'pending' ? 'Requested' : 'Follow'}
-            </button>
+            </Button>
             <button
               type="button"
               disabled={busy}
@@ -99,7 +89,7 @@ export function FollowControls({ handle, follow, blocked, isSelf }: FollowContro
                   void run(() => socialApi.block(db, handle), 'Blocked');
                 }
               }}
-              className="text-[10px] font-semibold text-[#8C7E73] hover:text-[#B83227] disabled:opacity-50"
+              className="text-[10px] font-semibold text-[#8C7E73] transition-colors duration-150 hover:text-danger disabled:opacity-50"
             >
               Block
             </button>
@@ -107,7 +97,7 @@ export function FollowControls({ handle, follow, blocked, isSelf }: FollowContro
         )}
       </div>
       {msg && (
-        <p role="status" className="text-[10px] text-[#6E6259]">
+        <p role="status" className="text-[10px] text-ink-muted">
           {msg}
         </p>
       )}
@@ -133,7 +123,6 @@ export function RequestActions({ requests }: RequestActionsProps) {
       await socialApi.respondRequest(db, id, accept);
       router.refresh();
     } catch (err) {
-      // surface through button label fallback: no toast here
       window.alert(socialErrorMessage(err));
     } finally {
       setBusyId(null);
@@ -142,34 +131,34 @@ export function RequestActions({ requests }: RequestActionsProps) {
 
   return (
     <div className="space-y-2">
-      <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#6E6259]">
+      <h3 className="text-xs font-extrabold uppercase tracking-wider text-ink-muted">
         Follow requests ({requests.length})
       </h3>
-      {requests.map((r) => (
+      {requests.map((request) => (
         <div
-          key={r.id}
-          className="flex items-center justify-between gap-2 rounded-xl bg-white border border-[#EBE4DA] px-3 py-2.5"
+          key={request.id}
+          className="flex items-center justify-between gap-2 rounded-2xl border border-line bg-card px-3 py-2.5 shadow-card"
         >
-          <Link href={`/u/${r.handle}`} className="text-xs font-bold text-[#231B16] hover:underline">
-            {r.display_name} <span className="font-semibold text-[#6E6259]">@{r.handle}</span>
+          <Link href={`/u/${request.handle}`} className="truncate text-xs font-bold text-ink hover:underline">
+            {request.display_name}{' '}
+            <span className="font-semibold text-ink-muted">@{request.handle}</span>
           </Link>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              disabled={busyId === r.id}
-              onClick={() => void respond(r.id, true)}
-              className="rounded-lg bg-[#C85A32] px-3 py-1.5 text-[10px] font-bold text-white disabled:opacity-50"
+          <div className="flex shrink-0 gap-2">
+            <Button
+              size="sm"
+              disabled={busyId === request.id}
+              onClick={() => void respond(request.id, true)}
             >
               Accept
-            </button>
-            <button
-              type="button"
-              disabled={busyId === r.id}
-              onClick={() => void respond(r.id, false)}
-              className="rounded-lg border border-[#EBE4DA] bg-white px-3 py-1.5 text-[10px] font-bold text-[#231B16] disabled:opacity-50"
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={busyId === request.id}
+              onClick={() => void respond(request.id, false)}
             >
               Decline
-            </button>
+            </Button>
           </div>
         </div>
       ))}
