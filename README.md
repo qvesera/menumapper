@@ -36,6 +36,7 @@ Site: <https://menumapper.netlify.app> (Netlify project `menumapper`, repo `qves
 - Env vars are set in Netlify for all contexts:
   - `NEXT_PUBLIC_SUPABASE_URL=https://ptsduwwizdjizcziypqn.supabase.co`
   - `NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key>` (public by design)
+  - `NEXT_PUBLIC_SITE_URL` (optional: absolute origin for link previews; Netlify's `URL` is the fallback)
 - Supabase auth allow-list includes `https://menumapper.netlify.app/auth/callback`, `https://*--menumapper.netlify.app/auth/callback` and the local origins.
 
 ## Local-first workflow

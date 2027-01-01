@@ -6,6 +6,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { isRecent, useTableSession } from '@/components/table/TableSessionProvider';
 import { Sheet } from '@/components/sheet';
 import { formatInr, previewEqualSplit, previewPerItemSplit } from '@/lib/split';
+import { shareOrCopy, sharePayload, type SharePayload } from '@/lib/share';
 import { Avatar } from '@/components/ui/avatar';
 import { avatarTone } from '@/lib/avatar';
 import { Button, IconButton } from '@/components/ui/button';
@@ -166,6 +167,20 @@ export function TableTab() {
     } catch {
       onToast('Could not copy: select the link above');
     }
+  };
+
+  /** Native sheet where it exists, copy where it does not (lib/share.ts decides). */
+  const shareInvite = async () => {
+    const nav = navigator as Navigator & { share?: (data: SharePayload) => Promise<void> };
+    const outcome = await shareOrCopy(
+      sharePayload({ kind: 'table', code: session.join_code }, window.location.origin),
+      {
+        share: typeof nav.share === 'function' ? (data) => nav.share!(data) : undefined,
+        clipboard: nav.clipboard,
+      }
+    );
+    if (outcome === 'copied') onToast('Invite link copied');
+    else if (outcome === 'unavailable') onToast('Could not share: copy the link above');
   };
 
   return (
@@ -528,6 +543,9 @@ export function TableTab() {
               {shareUrl}
             </code>
           )}
+          <Button className="w-full" onClick={() => void shareInvite()}>
+            <Share2 className="h-3.5 w-3.5" aria-hidden="true" /> Share invite
+          </Button>
           <Button variant="secondary" className="w-full" onClick={() => void copyInvite()}>
             Copy link
           </Button>

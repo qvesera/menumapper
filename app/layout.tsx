@@ -5,7 +5,17 @@ import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' });
 
+/**
+ * Open Graph and Twitter tags need absolute URLs, so the preview image resolves
+ * against a known origin. NEXT_PUBLIC_SITE_URL wins; Netlify's build-time URL
+ * is the fallback; without either, Next falls back to localhost in dev.
+ */
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.URL ? `https://${process.env.URL}` : undefined);
+
 export const metadata: Metadata = {
+  metadataBase: siteUrl ? new URL(siteUrl) : undefined,
   title: 'DishLog: Menu Checklist & Shared Table',
   description: 'Discover venue menus, check off dishes, rate and note them, and split a shared table bill.',
   manifest: '/manifest.json',

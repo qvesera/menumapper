@@ -1,9 +1,27 @@
+import type { Metadata } from 'next';
 import { getServerData } from '@/lib/data';
 import { BackendNotice } from '@/components/BackendNotice';
 import { TableJoin } from '@/components/TableJoin';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Shared table · DishLog' };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ code: string }>;
+}): Promise<Metadata> {
+  const { code: raw } = await params;
+  const code = raw.toUpperCase().slice(0, 6);
+  const title = `Join table ${code} · DishLog`;
+  const description =
+    'Scan the room code to add dishes to one shared table cart and split the bill per item or equally. No account needed.';
+
+  return {
+    title,
+    description,
+    openGraph: { title, description, siteName: 'DishLog', type: 'website' },
+  };
+}
 
 export default async function TablePage({ params }: { params: Promise<{ code: string }> }) {
   const { code: rawCode } = await params;

@@ -8,6 +8,7 @@ import { format } from 'date-fns';
 import { createClient } from '@/lib/supabase/client';
 import { socialApi, socialErrorMessage } from '@/lib/social';
 import { Card } from '@/components/ui/surface';
+import { ShareButton } from '@/components/ShareButton';
 import { Avatar } from '@/components/ui/avatar';
 import { Stars } from '@/components/ui/stars';
 import { Tag } from '@/components/ui/chip';
@@ -80,7 +81,7 @@ export function ReviewCard({ log, viewerId, showVisibility }: ReviewCardProps) {
   };
 
   return (
-    <Card className="space-y-2 py-2.5">
+    <Card id={`log-${log.id}`} className="space-y-2 py-2.5">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <Avatar name={log.authorName} seed={log.authorHandle ?? log.authorId} size="sm" />
@@ -134,6 +135,21 @@ export function ReviewCard({ log, viewerId, showVisibility }: ReviewCardProps) {
           <Heart className={cn('h-3 w-3', log.likedByMe && 'fill-danger')} aria-hidden="true" />
           {log.likes > 0 ? log.likes : 'Like'}
         </button>
+        {log.authorHandle && (
+          <ShareButton
+            target={{
+              kind: 'review',
+              handle: log.authorHandle,
+              logId: log.id,
+              dishName: log.dishName,
+              venueName: log.venueName,
+            }}
+            label={`Share ${log.authorName}'s review of ${log.dishName}`}
+            tone="plain"
+            className="tap-target h-6 w-6"
+            onToast={setMsg}
+          />
+        )}
         {viewerId && viewerId !== log.authorId && (
           <button
             type="button"

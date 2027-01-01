@@ -17,6 +17,7 @@ import { VenueHistoryTab } from '@/components/VenueHistoryTab';
 import { DinerMissingDish } from '@/components/DinerMissingDish';
 import { CommunityDishes } from '@/components/CommunityDishes';
 import { OwnPlaceButton } from '@/components/OwnPlaceButton';
+import { ShareButton } from '@/components/ShareButton';
 import { RateNoteSheet, type RateTarget } from '@/components/RateNoteSheet';
 import { FlagSheet, type ReportType } from '@/components/FlagSheet';
 import {
@@ -394,6 +395,16 @@ function VenueScreen({
               <span className="text-[11px] font-bold tracking-tight text-ink">DishLog</span>
             </Link>
             <div className="flex items-center gap-2">
+              <ShareButton
+                target={{
+                  kind: 'venue',
+                  slug: venue.slug,
+                  name: venue.name,
+                  detail: placeLocation(venue.area, venue.city),
+                }}
+                label={`Share ${venue.name}`}
+                onToast={showToast}
+              />
               <button
                 type="button"
                 onClick={() => {
