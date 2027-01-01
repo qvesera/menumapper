@@ -69,6 +69,7 @@ try {
   check('GET /venues 200', venues.status === 200);
   check('/venues renders venue data', /Kora Bistro|No venues available/.test(venuesHtml));
   check('/venues is not the setup notice', !venuesHtml.includes('Backend not configured'));
+  check('no inline sw script in layout', !venuesHtml.includes('id="sw-register"'));
 
   const venue = await fetch(`${BASE}/venue/kora-bistro`);
   const venueHtml = await venue.text();
