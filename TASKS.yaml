@@ -1749,3 +1749,32 @@ tasks:
     effort: {commits: 1, files: 26, insertions: 590, deletions: 35}
   spent_min: 14
   session_count: 1
+- id: "T-072"
+  title: "Owner console redesign: attention-first overview, sheet-based menu editor, reports and scans inboxes"
+  status: "review"
+  type: "feat"
+  area: "owner"
+  tier: null
+  estimate_min: 480
+  estimate_basis: "cli"
+  issue: 80
+  pr: 81
+  internal: false
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: null
+  time_source: "measured"
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T19:22:56Z"
+  notes: []
+  sessions:
+  - start: "2027-01-01T19:23:12Z"
+    end: "2027-01-01T19:59:17Z"
+    measured: true
+    note: "S3 owner console redesign: attention overview, sheet menu editor with reorder, reports and scans inboxes, owner fixtures, Playwright e2e and visual specs"
+    proof: ["e680ce2", "#81"]
+    effort: {commits: 1, files: 22, insertions: 1867, deletions: 598}
+  spent_min: 36
+  session_count: 1

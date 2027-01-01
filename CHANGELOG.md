@@ -17,11 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Shared table rebuilt: one live table session shared across the venue menu and the table view, room card with QR and copy link, inline per-item split chips, split mode previews (Equal, Per item, Item split), per-person breakdown and check-off CTA
 - Social surfaces rebuilt: passport view with visited place accordion and filters, redesigned feed and review cards, connections list, and sectioned settings with visibility controls
 - Discover, login, claim strip and owner console rebuilt on the app shell: kind chips, filter sheet and tried counts on Discover; sectioned owner console with segmented views and stat cards
+- Owner console redesigned: attention-first overview, reports and scans inboxes, sheet-based dish editor with explicit save, publish confirmation sheet, and category and dish reordering
 
 ### Added
 
 - Own this place? on the venue page: a signed-in diner who runs a place added by the community can claim it with a contact and a proof note, the claim is reviewed by an operator, and once approved the account becomes the owner with the owner console unlocked and a Verified owner badge on the venue page
 - Playwright end-to-end and visual test suite: layout and token assertions, dish sheet and table flows, service worker reload check and committed screenshot baselines
+- Owner console demo fixtures script and Playwright owner functional and visual tests
 
 ### Fixed
 
