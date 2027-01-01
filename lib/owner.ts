@@ -182,6 +182,11 @@ export const ownerApi = {
     if (error) throw new Error(error.message);
   },
 
+  async updateCategory(db: SupabaseClient, id: string, patch: { name?: string; position?: number }) {
+    const { error } = await db.from('categories').update(patch).eq('id', id);
+    if (error) throw new Error(error.message);
+  },
+
   async deleteCategory(db: SupabaseClient, id: string) {
     const { error } = await db.from('categories').delete().eq('id', id);
     if (error) throw new Error(error.message);

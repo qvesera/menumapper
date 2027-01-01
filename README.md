@@ -112,6 +112,7 @@ project, wires roles on the sample venue, and prints fresh sign-in links
 | `manager@dishlog.test` | `TestManager123!` | `venue_members` manager on Kora Bistro |
 
 ```bash
+node scripts/seed-owner-fixtures.mjs                                            # demo reports + needs_review scan
 SUPABASE_SERVICE_ROLE_KEY=... npm run seed:test-users                         # localhost:3000 links
 SUPABASE_SERVICE_ROLE_KEY=... npm run seed:test-users -- --base https://menumapper.netlify.app
 ```
@@ -144,7 +145,9 @@ with `npm run test:visual:update` and look at the diff before merging.
 
 The suite talks to the Supabase project in `.env.local`, so it is not run in CI.
 The signed-in specs use the seeded accounts from `npm run seed:test-users`
-(`diner@dishlog.test` by default, override with `E2E_EMAIL` / `E2E_PASSWORD`).
+(`diner@dishlog.test` by default, override with `E2E_EMAIL` / `E2E_PASSWORD`). The owner
+console specs sign in as `owner@dishlog.test` and expect the demo reports and scan
+created by `node scripts/seed-owner-fixtures.mjs` (idempotent, dev only).
 
 Dev sign-in without email (rate limits don't apply, no inbox needed):
 
@@ -213,6 +216,7 @@ Rules live in `.clinerules/` (`task-tracking.md`, `pr-checks.md`, `migrations.md
 - `app/venues` venue discovery (search by name/area/cuisine)
 - `app/venue/[slug]` menu, picks, profile tabs for one venue
 - `app/table` shared-table entry (join with a code; start one from a venue page)
+- `app/owner` + `components/owner` owner console: attention-first overview, draft menu editor with explicit save and a publish confirmation sheet, diner reports inbox and scans inbox
 - `app/passport` opens your own `/u/[handle]` profile (the Passport nav slot)
 - `app/login`, `app/auth/callback`, `app/auth/signout` auth (magic link + Google)
 - `app/api/health` health/feature probe
