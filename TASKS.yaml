@@ -1467,7 +1467,7 @@ tasks:
   session_count: 1
 - id: "T-062"
   title: "Operator review script for venue claims, README docs, end-to-end claim to console check"
-  status: "triaged"
+  status: "in-progress"
   type: "task"
   area: "owner"
   tier: null
@@ -1485,6 +1485,12 @@ tasks:
   assignee: "qvesera"
   created_at: "2027-01-01T15:58:26Z"
   notes: []
-  sessions: []
+  sessions:
+  - start: "2027-01-01T16:12:48Z"
+    end: null
+    measured: true
+    note: ""
+    proof: []
+    effort: null
   spent_min: 0
-  session_count: 0
+  session_count: 1
