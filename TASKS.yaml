@@ -700,7 +700,7 @@ tasks:
   reporter: null
   assignee: "qvesera"
   created_at: "2027-01-01T12:29:48Z"
-  notes: ["2027-01-01T21:10:57Z · branch feat/ui-polish-share-cards pushed, PR blocked: GitHub API rate limit exceeded, open with gh pr create then attach-pr"]
+  notes: ["2027-01-01T21:10:57Z · branch feat/ui-polish-share-cards pushed, PR blocked: GitHub API rate limit exceeded, open with gh pr create then attach-pr", "2027-01-01T21:20:40Z · pr-metadata 82 applied by hand over the REST API (labels enhancement, size:m, category:social, category:ui, status:review; assignee qvesera) because gh pr view hit the GraphQL rate limit; re-run pr-metadata 82 later to confirm it is a no-op"]
   sessions:
   - start: "2027-01-01T20:51:43Z"
     end: "2027-01-01T21:08:58Z"
@@ -1722,7 +1722,7 @@ tasks:
   reporter: null
   assignee: "qvesera"
   created_at: "2027-01-01T17:20:16Z"
-  notes: ["2027-01-01T21:10:57Z · branch feat/ui-polish-share-cards pushed, PR blocked: GitHub API rate limit exceeded, open with gh pr create then attach-pr"]
+  notes: ["2027-01-01T21:10:57Z · branch feat/ui-polish-share-cards pushed, PR blocked: GitHub API rate limit exceeded, open with gh pr create then attach-pr", "2027-01-01T21:20:40Z · pr-metadata 82 applied by hand over the REST API (labels enhancement, size:m, category:social, category:ui, status:review; assignee qvesera) because gh pr view hit the GraphQL rate limit; re-run pr-metadata 82 later to confirm it is a no-op"]
   sessions:
   - start: "2027-01-01T20:38:31Z"
     end: "2027-01-01T20:51:41Z"
