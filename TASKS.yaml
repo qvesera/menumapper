@@ -1554,7 +1554,7 @@ tasks:
   session_count: 0
 - id: "T-065"
   title: "S1 UI foundation: design tokens, radius scale, primitives, AppShell and bottom nav, a11y baseline"
-  status: "review"
+  status: "done"
   type: "feat"
   area: "ui"
   tier: null
