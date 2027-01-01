@@ -19,6 +19,10 @@ import { CommunityDishes } from '@/components/CommunityDishes';
 import { OwnPlaceButton } from '@/components/OwnPlaceButton';
 import { RateNoteSheet, type RateTarget } from '@/components/RateNoteSheet';
 import { FlagSheet, type ReportType } from '@/components/FlagSheet';
+import {
+  TableSessionProvider,
+  useTableSession,
+} from '@/components/table/TableSessionProvider';
 import { createClient } from '@/lib/supabase/client';
 import { SupabaseRepo } from '@/lib/supabase-repo';
 import { useOnline } from '@/lib/use-online';
@@ -94,9 +98,66 @@ export function VenueShell({
   ownership,
   viewer,
 }: VenueShellProps) {
-  const router = useRouter();
   const online = useOnline();
+  const [toast, setToast] = useState<string | null>(null);
+  const showToast = useCallback((message: string) => setToast(message), []);
+
+  return (
+    <TableSessionProvider
+      venueSlug={venue.slug}
+      dishes={menu?.dishes ?? []}
+      viewer={viewer}
+      online={online}
+      onToast={showToast}
+    >
+      <VenueScreen
+        venue={venue}
+        menu={menu}
+        logs={logs}
+        verification={verification}
+        myVote={myVote}
+        visitedVenues={visitedVenues}
+        proposals={proposals}
+        ratings={ratings}
+        recentReviews={recentReviews}
+        ownership={ownership}
+        viewer={viewer}
+        online={online}
+        toast={toast}
+        showToast={showToast}
+        setToast={setToast}
+      />
+    </TableSessionProvider>
+  );
+}
+
+interface VenueScreenProps extends VenueShellProps {
+  online: boolean;
+  toast: string | null;
+  showToast: (message: string) => void;
+  setToast: (value: string | null) => void;
+}
+
+function VenueScreen({
+  venue,
+  menu,
+  logs,
+  verification,
+  myVote,
+  visitedVenues,
+  proposals,
+  ratings,
+  recentReviews,
+  ownership,
+  viewer,
+  online,
+  toast,
+  showToast,
+  setToast,
+}: VenueScreenProps) {
+  const router = useRouter();
   const repo = useMemo(() => new SupabaseRepo(createClient()), []);
+  const table = useTableSession();
 
   const dishes = useMemo(() => menu?.dishes ?? [], [menu]);
   const categories = useMemo(() => menu?.categories ?? [], [menu]);
@@ -105,10 +166,24 @@ export function VenueShell({
   const [filter, setFilter] = useState<MenuFilter>(DEFAULT_MENU_FILTER);
   const [sheet, setSheet] = useState<SheetState>(null);
   const [missingOpen, setMissingOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
 
-  const showToast = useCallback((message: string) => setToast(message), []);
   const defaultVisibility: LogVisibility = viewer?.defaultLogVisibility ?? 'private';
+
+  const tableQty = useMemo(() => {
+    const counts: Record<string, number> = {};
+    table.state?.items.forEach((item) => {
+      if (item.dish_id) counts[item.dish_id] = (counts[item.dish_id] ?? 0) + item.qty;
+    });
+    return counts;
+  }, [table.state]);
+  const tableBadge = table.state?.items.reduce((sum, item) => sum + item.qty, 0) ?? 0;
+  const addToTable = useCallback(
+    (dish: Dish) => {
+      if (table.state && table.isOpen) void table.addDish(dish.id);
+      else router.push(`/table?venue=${venue.slug}`);
+    },
+    [router, table, venue.slug]
+  );
 
   // Logs are keyed by stable dish identity; map them onto the current menu rows.
   const logByVd = useMemo(() => new Map(logs.map((l) => [l.venueDishId, l] as const)), [logs]);
@@ -291,7 +366,7 @@ export function VenueShell({
   ].filter(Boolean);
 
   return (
-    <AppShell>
+    <AppShell tableBadge={tableBadge}>
       <header className="relative">
         <div className="relative h-44 w-full overflow-hidden bg-[#2F231C]">
           {venue.imageUrl ? (
@@ -450,6 +525,8 @@ export function VenueShell({
               onToggleTried={toggleTried}
               onRate={rate}
               onOpen={openDish}
+              onAddToTable={addToTable}
+              tableQty={tableQty}
               tableHref={`/table?venue=${venue.slug}`}
             />
             <div className="mt-4 space-y-4">

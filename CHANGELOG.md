@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Copy, page titles and seed messages use a comma, colon, middle dot or hyphen where they used an em dash, so the interface reads in the same voice everywhere
 - UI foundation: corrected radius scale (12px controls, 16px cards, 24px sheets), added star/strip/verified tokens, shared primitives and the app shell with a five-slot bottom navigation
 - Venue screen now matches the POC: hero with freshness strip, segmented Menu/Picks/History views, progress card, search with sort, filter chips with counts, rich dish cards with price, inline stars, note and table actions, and the app bottom navigation
+- Shared table rebuilt: one live table session shared across the venue menu and the table view, room card with QR and copy link, inline per-item split chips, split mode previews (Equal, Per item, Item split), per-person breakdown and check-off CTA
 
 ### Added
 
