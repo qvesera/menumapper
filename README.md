@@ -126,9 +126,25 @@ form now explains that instead of showing the raw API error.
 ## Scripts
 
 ```bash
-npm run verify     # typecheck + lint + unit tests + next build
-npm run smoke      # boots next start on :3311 and checks the real routes
+npm run verify            # typecheck + lint + unit tests + next build
+npm run smoke             # boots next start on :3311 and checks the real routes
+npm run test:e2e          # builds, boots next start on :3312, runs Playwright (functional + visual)
+npm run test:e2e:only     # reuse an existing build / running server
+npm run test:visual:update  # accept new screenshot baselines in tests/visual
 ```
+
+### Browser tests (Playwright)
+
+`tests/e2e` drives the production build in a 430x932 phone viewport: bottom nav
+layout, token colours, chip and sheet behaviour, the dish sheet, the shared table
+entry, the service worker reload path, and a signed-in flow (rate a dish, passport,
+feed, settings). `tests/visual` compares viewport screenshots against the committed
+baselines in `tests/visual/screens.spec.ts-snapshots/`; regenerate them on purpose
+with `npm run test:visual:update` and look at the diff before merging.
+
+The suite talks to the Supabase project in `.env.local`, so it is not run in CI.
+The signed-in specs use the seeded accounts from `npm run seed:test-users`
+(`diner@dishlog.test` by default, override with `E2E_EMAIL` / `E2E_PASSWORD`).
 
 Dev sign-in without email (rate limits don't apply, no inbox needed):
 

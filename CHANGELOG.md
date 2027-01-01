@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Own this place? on the venue page: a signed-in diner who runs a place added by the community can claim it with a contact and a proof note, the claim is reviewed by an operator, and once approved the account becomes the owner with the owner console unlocked and a Verified owner badge on the venue page
+- Playwright end-to-end and visual test suite: layout and token assertions, dish sheet and table flows, service worker reload check and committed screenshot baselines
+
+### Fixed
+
+- Service worker no longer serves stale stylesheets: network-first for pages and assets, cache name bumped and registration skipped in dev
+- Venue location line no longer repeats the city when the area already names it
 
 ## [0.1.0] - 2026-12-31
 

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Search, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import type { Venue } from '@/lib/repo';
 import { initialsFor } from '@/lib/avatar';
+import { placeLocation } from '@/lib/place';
 import { AddPlaceSheet } from '@/components/AddPlaceSheet';
 import { Card, EmptyState } from '@/components/ui/surface';
 import { Chip } from '@/components/ui/chip';
@@ -161,7 +162,7 @@ export function VenuesBrowser({
                         .join(' · ')}
                     </p>
                     <p className="mt-0.5 truncate text-[10px] text-[#8C7E73]">
-                      {[venue.area, venue.city].filter(Boolean).join(', ')}
+                      {placeLocation(venue.area, venue.city)}
                       {venue.isSample ? ' · Sample data' : ''}
                     </p>
                   </div>
