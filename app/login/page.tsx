@@ -6,7 +6,7 @@ import { getServerData } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = { title: 'Sign in — DishLog' };
+export const metadata = { title: 'Sign in · DishLog' };
 
 const REASONS: Record<string, string> = {
   code_verifier:
@@ -18,7 +18,7 @@ const REASONS: Record<string, string> = {
   missing_token: 'That link was incomplete. Request a new one.',
   missing_code: 'That sign-in link did not work. Request a new one.',
   access_denied: 'Sign-in was cancelled.',
-  email_exists: 'That email already has an account — request a sign-in link instead.',
+  email_exists: 'That email already has an account: request a sign-in link instead.',
   email_not_confirmed: 'Confirm your email first, then sign in again.',
 };
 

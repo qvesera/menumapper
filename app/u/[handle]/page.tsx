@@ -146,7 +146,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ handle
           </div>
           <div className="rounded-xl bg-white border border-[#EBE4DA] py-2.5">
             <p className="text-base font-extrabold text-[#231B16]">
-              {s.avg_rating ?? '—'}
+              {s.avg_rating ?? '-'}
             </p>
             <p className="text-[10px] font-bold uppercase tracking-wider text-[#6E6259]">Avg ★</p>
           </div>
@@ -197,7 +197,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ handle
           </h2>
           {logs.length === 0 ? (
             <p className="text-[11px] text-[#6E6259]">
-              Nothing logged yet{v.is_self ? ' — check off a dish to start your diary.' : '.'}
+              Nothing logged yet{v.is_self ? ': check off a dish to start your diary.' : '.'}
             </p>
           ) : (
             logs.map((log) => (

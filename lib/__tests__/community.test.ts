@@ -21,10 +21,10 @@ describe('proposalProgressLabel', () => {
   it('shows progress while open', () => {
     expect(CONFIRM_THRESHOLD).toBe(3);
     expect(proposalProgressLabel({ status: 'open', confirm_count: 1, dispute_count: 0 })).toBe(
-      '1/3 confirmations — needs 2 more'
+      '1/3 confirmations: needs 2 more'
     );
     expect(proposalProgressLabel({ status: 'open', confirm_count: 2, dispute_count: 0 })).toBe(
-      '2/3 confirmations — needs 1 more'
+      '2/3 confirmations: needs 1 more'
     );
   });
 

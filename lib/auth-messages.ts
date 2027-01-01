@@ -19,7 +19,7 @@ export function friendlyAuthError(message: string): string {
     m.includes('error sending') ||
     m.includes('failed to make post request')
   ) {
-    return 'Could not send the sign-in email — the mail provider refused it. Try again later or use Google sign-in.';
+    return 'Could not send the sign-in email: the mail provider refused it. Try again later or use Google sign-in.';
   }
   if (m.includes('invalid email') || m.includes('unable to validate email')) {
     return 'That email address looks invalid.';

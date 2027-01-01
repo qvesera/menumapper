@@ -1,0 +1,102 @@
+# menumapper task ledger: owned by scripts/tasks.py. Never edit by hand:
+# run a verb (python3 scripts/tasks.py -h) and `validate` to check.
+version: 1
+tasks:
+- id: "T-001"
+  title: "Set up the agent workflow: task ledger, changelog, migration guard, writing-style gate, hooks, skills, CI"
+  status: "in-progress"
+  type: "infra"
+  area: "infra"
+  tier: null
+  estimate_min: 240
+  estimate_basis: "cli"
+  issue: null
+  pr: null
+  internal: true
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: null
+  time_source: null
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T09:04:01Z"
+  notes: ["2027-01-01T09:04:01Z · port of the fewer workflow: scripts/tasks.py + changelog.py + migrations.py + no_em_dash.py, .clinerules, .agents skills/workflows, git hooks, CI gates, PR and issue templates"]
+  sessions:
+  - start: "2027-01-01T09:04:07Z"
+    end: null
+    measured: true
+    note: ""
+    proof: []
+    effort: null
+  spent_min: 0
+  session_count: 1
+- id: "T-002"
+  title: "Phase 6 harden: e2e, accessibility and performance passes before real diners"
+  status: "backlog"
+  type: "task"
+  area: "testing"
+  tier: null
+  estimate_min: 960
+  estimate_basis: "cli"
+  issue: null
+  pr: null
+  internal: true
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: "README.md#status"
+  time_source: null
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T09:04:01Z"
+  notes: []
+  sessions: []
+  spent_min: 0
+  session_count: 0
+- id: "T-003"
+  title: "Security review: RLS policy and SECURITY DEFINER RPC audit, dependency sweep"
+  status: "backlog"
+  type: "task"
+  area: "security"
+  tier: null
+  estimate_min: 480
+  estimate_basis: "cli"
+  issue: null
+  pr: null
+  internal: true
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: "README.md#status"
+  time_source: null
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T09:04:01Z"
+  notes: []
+  sessions: []
+  spent_min: 0
+  session_count: 0
+- id: "T-004"
+  title: "Phase 7 rollout and ops: production domain, separate Supabase project, monitoring and backups"
+  status: "backlog"
+  type: "task"
+  area: "ops"
+  tier: null
+  estimate_min: 960
+  estimate_basis: "cli"
+  issue: null
+  pr: null
+  internal: true
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: "README.md#status"
+  time_source: null
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T09:04:02Z"
+  notes: []
+  sessions: []
+  spent_min: 0
+  session_count: 0

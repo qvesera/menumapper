@@ -67,7 +67,7 @@ const MESSAGES: Record<string, string> = {
   invalid_cuisine: 'Cuisine is too long (max 40 characters).',
   invalid_currency: 'Currency must be a 3-letter code.',
   invalid_tax_rate: 'Tax rate must be between 0 and 50%.',
-  too_many_venues: 'You already added 5 places in the last 24 hours — try again later.',
+  too_many_venues: 'You already added 5 places in the last 24 hours, try again later.',
   invalid_kind: 'Pick a place type from the list.',
   invalid_price_band: 'Pick a price band from the list.',
   invalid_city: 'City is too long (max 80 characters).',

@@ -28,14 +28,14 @@ const MESSAGES: Record<string, string> = {
   auth_required: 'Sign in first.',
   venue_not_found: 'Venue not found.',
   invalid_name: 'Enter a dish name (max 120 characters).',
-  invalid_price: 'That price looks wrong — use 320 or 320.50.',
+  invalid_price: 'That price looks wrong: use 320 or 320.50.',
   invalid_dietary: 'Pick veg or non-veg.',
   invalid_description: 'Details are too long (max 300 characters).',
   invalid_image_path: 'Those images belong to someone else.',
   too_many_images: 'At most 5 images.',
-  rate_limited: 'Too many actions in the last hour — try again later.',
+  rate_limited: 'Too many actions in the last hour, try again later.',
   proposal_not_found: 'That dish suggestion no longer exists.',
-  cannot_vote_own_proposal: 'You added this — other diners confirm it.',
+  cannot_vote_own_proposal: 'You added this: other diners confirm it.',
   not_allowed: 'You can only change your own suggestion.',
   invalid_vote: 'Unknown vote.',
   invalid_category: 'Pick a category from the list.',
@@ -61,7 +61,7 @@ export function proposalProgressLabel(proposal: Pick<DishProposal, 'status' | 'c
     return `Disputed by ${proposal.dispute_count} diner${proposal.dispute_count === 1 ? '' : 's'}`;
   }
   const need = Math.max(0, CONFIRM_THRESHOLD - proposal.confirm_count);
-  return `${proposal.confirm_count}/${CONFIRM_THRESHOLD} confirmations — needs ${need} more`;
+  return `${proposal.confirm_count}/${CONFIRM_THRESHOLD} confirmations: needs ${need} more`;
 }
 
 export const communityApi = {

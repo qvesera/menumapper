@@ -6,7 +6,7 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' });
 
 export const metadata: Metadata = {
-  title: 'DishLog — Menu Checklist & Shared Table',
+  title: 'DishLog: Menu Checklist & Shared Table',
   description: 'Discover venue menus, check off dishes, rate and note them, and split a shared table bill.',
   manifest: '/manifest.json',
   icons: [
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     { rel: 'icon', type: 'image/png', sizes: '512x512', url: '/icons/icon-512.png' },
   ],
   openGraph: {
-    title: 'DishLog — Menu Checklist & Shared Table',
+    title: 'DishLog: Menu Checklist & Shared Table',
     description: 'Discover venue menus, check off dishes, rate and note them, and split a shared table bill.',
     type: 'website',
   },

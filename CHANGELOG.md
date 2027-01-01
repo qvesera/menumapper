@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to DishLog are documented in this file. One canonical file: the
+`## [Unreleased]` section at the top is where every user-facing change lands the
+moment it ships.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Changed
+
+- Copy, page titles and seed messages use a comma, colon, middle dot or hyphen where they used an em dash, so the interface reads in the same voice everywhere
+
+## [0.1.0] - 2026-12-31
+
+First working build. The phases below shipped together as the v1 line; nothing in
+it is simulated, every flow reads and writes the real Supabase project.
+
+### Added
+
+- **Foundation**: Next.js 16 app shell, CI, Supabase migrations and typed schema, auth through magic link, password and Google, row level security, PWA shell, `/api/health`, and JSON export/import.
+- **Diner core**: venue discovery and search, menu browse with filter and sort, check/rate/note/tags per dish, flags, community menu verification, derived Picks, real dish history, and a read-only offline cache.
+- **Shared table**: create or join a table by 6-character code, link and QR, guest device ids, realtime cart, quantity and split edits with version conflicts, and a server-side bill snapshot (tax, service, largest-remainder rounding, per-member reconcile) with price and menu snapshots.
+- **Owner console**: venue list and per-venue console with a draft to publish menu workflow (clone published, edit categories, dishes, price, veg flag and availability, archive the old version, clear stale flags), a diner report queue, and verification counts.
+- **Scan pipeline**: private `scan-images` bucket with per-folder uploads, `scan_jobs` RPCs with rate limiting, a provider adapter (manual by default, vision behind env), and an owner Scans tab.
+- **Community dishes**: diners propose a dish, other diners confirm or dispute it (3 confirmations with no dispute verifies it), and places can be added without ownership.
+- **Taxonomy**: curated `venue_kinds`, `cuisines` and `dish_categories` lookup tables, `venue_cuisines`, city and price band on venues, and `category_slug` on dishes, categories and proposals, mirrored in `lib/taxonomy.ts`.
+- **Stable dish identity**: `venue_dishes` is "dish at a venue", so menu snapshots, community proposals and diner logs all key on it and republishing a menu keeps every log and rating.
+- **Social layer**: profiles with handle, bio, visibility and follow approval, follow requests, blocks, log likes, profile favourites, content reports, a feed of accepted follows, and per-dish rating averages, all enforced by RLS.
+- **Test accounts**: `npm run seed:test-users` creates four confirmed accounts with roles on the sample venue and prints fresh sign-in links.
+
+### Changed
+
+- Offline mode is read-only: cached pages render while mutations are disabled behind a banner.
+
+[Unreleased]: https://github.com/qvesera/menumapper/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/qvesera/menumapper/releases/tag/v0.1.0

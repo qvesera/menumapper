@@ -88,7 +88,7 @@ export function AddPlaceSheet({ signedIn }: { signedIn: boolean }) {
           <div>
             <h2 className="text-base font-extrabold tracking-tight text-[#231B16]">Add a place</h2>
             <p className="text-[11px] text-[#6E6259] mt-1">
-              Anyone can add a place. Ownership claim &amp; verification ships in a later phase —
+              Anyone can add a place. Ownership claim &amp; verification ships in a later phase, 
               for now diners add dishes and other diners confirm them.
             </p>
           </div>

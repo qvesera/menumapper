@@ -38,7 +38,7 @@ export function TableJoin({ code, viewer }: TableJoinProps) {
           role="status"
           className="bg-[#231B16] px-3 py-1.5 text-center text-[11px] font-semibold text-white"
         >
-          Offline — table changes disabled
+          Offline: table changes disabled
         </div>
       )}
 

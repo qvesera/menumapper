@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   checks:
     runs-on: ubuntu-latest
@@ -22,3 +26,31 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # Repo gates: writing style, changelog, migration rules, and the task ledger.
+  # Pure python3, no gh: the ledger is a file in the repo, so git is all it needs.
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Writing style (no em dash)
+        run: python3 scripts/no_em_dash.py --check
+      - name: Changelog format and version sync
+        run: python3 scripts/changelog.py validate
+      - name: Ledger is canonical and internally consistent
+        run: python3 scripts/tasks.py validate
+      - name: Ledger engine selftest
+        run: python3 scripts/tasks.py selftest
+      # The two checks below compare against the base branch, so they only mean
+      # something on a PR (`origin/<base>` exists because fetch-depth is 0).
+      - name: Migration rules
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/migrations.py verify --base origin/${{ github.base_ref }}
+      - name: Every commit names a tracked task in review/done
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/tasks.py validate-commits --base origin/${{ github.base_ref }}
+      - name: Merging the base keeps the ledger sane (id collisions, reverts)
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/tasks.py validate-merge --base origin/${{ github.base_ref }}

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Acceptance — social layer: profiles, follows (pending/accept), visibility RLS,
+// Acceptance: social layer: profiles, follows (pending/accept), visibility RLS,
 // blocks, likes, favourites, reports, and rating a verified community dish.
 //
 //   node scripts/check-social.mjs
@@ -28,7 +28,7 @@ if (!BASE || !ANON) {
 
 let fails = 0;
 const check = (name, ok, detail = '') => {
-  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `, ${detail}` : ''}`);
   if (!ok) fails += 1;
 };
 

@@ -6,7 +6,7 @@ export default defineConfig([
   {
     rules: {
       // Mount-time localStorage reads (guest device id, remembered table) intentionally
-      // hydrate state inside an effect — safe, one-shot, guarded by typeof window.
+      // hydrate state inside an effect: safe, one-shot, guarded by typeof window.
       'react-hooks/set-state-in-effect': 'warn',
     },
   },

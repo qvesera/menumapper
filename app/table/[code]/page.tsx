@@ -3,7 +3,7 @@ import { BackendNotice } from '@/components/BackendNotice';
 import { TableJoin } from '@/components/TableJoin';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Shared table — DishLog' };
+export const metadata = { title: 'Shared table · DishLog' };
 
 export default async function TablePage({ params }: { params: Promise<{ code: string }> }) {
   const { code: rawCode } = await params;

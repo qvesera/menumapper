@@ -92,7 +92,7 @@ export interface DishLog {
   venueId: string;
   /** Legacy per-version dish row id (may lag behind republishes). */
   dishId: string | null;
-  /** Stable dish identity (venue_dishes.id) — the key for logs. */
+  /** Stable dish identity (venue_dishes.id): the key for logs. */
   venueDishId: string;
   rating: number | null;
   tags: string[];

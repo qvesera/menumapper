@@ -61,7 +61,7 @@ export function CommunityDishes({
       return;
     }
     if (!online) {
-      onToast('Offline — voting needs a connection');
+      onToast('Offline: voting needs a connection');
       return;
     }
     setBusyId(proposal.id);
@@ -69,10 +69,10 @@ export function CommunityDishes({
       const res = await communityApi.vote(db, proposal.id, value);
       onToast(
         res.status === 'verified'
-          ? 'Confirmed — this dish is now on the community menu'
+          ? 'Confirmed: this dish is now on the community menu'
           : res.status === 'disputed'
             ? 'Marked as disputed'
-            : `Thanks — ${res.confirm_count}/3 confirmations`
+            : `Thanks: ${res.confirm_count}/3 confirmations`
       );
       router.refresh();
     } catch (err) {
@@ -160,7 +160,7 @@ export function CommunityDishes({
                               return;
                             }
                             if (!online) {
-                              onToast('Offline — rating needs a connection');
+                              onToast('Offline: rating needs a connection');
                               return;
                             }
                             onRate(vd, star);

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Acceptance — community dish proposals (users add, other users verify) +
+// Acceptance: community dish proposals (users add, other users verify) +
 // places added without ownership.
 //
 //   node scripts/check-manual-additions.mjs
@@ -30,7 +30,7 @@ if (!BASE || !ANON) {
 
 let fails = 0;
 const check = (name, ok, detail = '') => {
-  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `, ${detail}` : ''}`);
   if (!ok) fails += 1;
 };
 

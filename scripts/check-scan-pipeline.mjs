@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Phase 5 acceptance — scan pipeline (storage upload, scan jobs, review).
+// Phase 5 acceptance: scan pipeline (storage upload, scan jobs, review).
 //
 //   node scripts/check-scan-pipeline.mjs
 //   SUPABASE_SERVICE_ROLE_KEY=... node scripts/check-scan-pipeline.mjs   # cleans up rows/files
@@ -29,7 +29,7 @@ if (!BASE || !ANON) {
 
 let fails = 0;
 const check = (name, ok, detail = '') => {
-  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `, ${detail}` : ''}`);
   if (!ok) fails += 1;
 };
 
@@ -99,7 +99,7 @@ check('diner uploads scan image to own folder', up === 200 || up === 201, `statu
 const upForeign = await uploadImage(diner.token, ownerPath);
 check('diner cannot upload into another folder', upForeign === 403 || upForeign === 400, `status=${upForeign}`);
 
-// owner (reviewer) can sign a URL because the path is referenced by a venue job —
+// owner (reviewer) can sign a URL because the path is referenced by a venue job, 
 // checked after the job exists below.
 
 // --- diner missing-item request ---------------------------------------------

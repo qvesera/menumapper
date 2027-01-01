@@ -79,7 +79,7 @@ export function OwnerConsole({
       await processScanJob(jobId).catch(() => {});
       setScanNote('');
       setScanFiles([]);
-      showToast('Scan queued — review it in the Scans tab');
+      showToast('Scan queued: review it in the Scans tab');
       router.refresh();
     } catch (err) {
       showToast(scanErrorMessage(err));
@@ -90,7 +90,7 @@ export function OwnerConsole({
 
   const cards: { label: string; value: string | number; tone?: 'warn' }[] = [
     { label: 'Published dishes', value: stats?.published_dishes ?? 0 },
-    { label: 'Draft dishes', value: draft ? draft.dishes.length : '—' },
+    { label: 'Draft dishes', value: draft ? draft.dishes.length : '-' },
     { label: 'Open reports', value: openReports, tone: openReports > 0 ? 'warn' : undefined },
     { label: 'Open tables', value: stats?.open_tables ?? 0 },
     { label: 'Pending scans', value: stats?.pending_scans ?? 0 },
@@ -170,7 +170,7 @@ export function OwnerConsole({
               </p>
               <p className="text-[10px] text-[#6E6259]">
                 {verification.accurate} accurate · {verification.changed} changed
-                {stats?.stale ? ' · flagged stale by diners — republish to clear' : ''}
+                {stats?.stale ? ' · flagged stale by diners: republish to clear' : ''}
               </p>
             </div>
 
@@ -195,7 +195,7 @@ export function OwnerConsole({
                 Scan intake
               </h3>
               <p className="text-[11px] text-[#6E6259]">
-                Queue a menu scan for this venue. The OCR pipeline ships in Phase 5 — this records the request.
+                Queue a menu scan for this venue. The OCR pipeline ships in Phase 5, this records the request.
               </p>
               <textarea
                 value={scanNote}

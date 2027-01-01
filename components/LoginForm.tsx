@@ -22,7 +22,7 @@ export function LoginForm({ next = '/venues' }: { next?: string }) {
     try {
       document.cookie = `dishlog_next=${encodeURIComponent(next)}; path=/; max-age=3600; samesite=lax`;
     } catch {
-      // cookies unavailable — the callback falls back to /venues
+      // cookies unavailable: the callback falls back to /venues
     }
   };
 
@@ -45,7 +45,7 @@ export function LoginForm({ next = '/venues' }: { next?: string }) {
       return;
     }
     setStatus('sent');
-    setMessage(`Magic link sent to ${email.trim()}. Open it on any device — it expires in 1 hour.`);
+    setMessage(`Magic link sent to ${email.trim()}. Open it on any device: it expires in 1 hour.`);
   };
 
   const signInWithPassword = async (e: React.FormEvent) => {
@@ -70,7 +70,7 @@ export function LoginForm({ next = '/venues' }: { next?: string }) {
       setMessage(friendlyAuthError(error.message));
       return;
     }
-    // Session cookies are set by the browser client — full reload picks them up.
+    // Session cookies are set by the browser client: full reload picks them up.
     window.location.assign(sanitizeNextPath(next));
   };
 

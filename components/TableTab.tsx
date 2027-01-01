@@ -124,7 +124,7 @@ export function TableTab({
     async (fn: () => Promise<TableState | number>) => {
       if (busy) return;
       if (!online) {
-        onToast('Offline — table changes need a connection');
+        onToast('Offline: table changes need a connection');
         return;
       }
       setBusy(true);
@@ -159,7 +159,7 @@ export function TableTab({
     async (mode: 'create' | 'join') => {
       if (!deviceId) return;
       if (!online) {
-        onToast('Offline — table changes need a connection');
+        onToast('Offline: table changes need a connection');
         return;
       }
       if (mode === 'join' && joinCode.trim().length !== 6) {
@@ -265,7 +265,7 @@ export function TableTab({
         <div>
           <h2 className="text-lg font-extrabold tracking-tight">Shared table</h2>
           <p className="text-[11px] text-[#6E6259] mt-1">
-            Coordinate a cart with the people at your table. Estimate only — no orders or payments.
+            Coordinate a cart with the people at your table. Estimate only, no orders or payments.
           </p>
         </div>
 
@@ -545,7 +545,7 @@ export function TableTab({
           <p className="text-[10px] text-[#6E6259] text-center">
             {bill.sealed
               ? 'Bill snapshot saved when the host closed the table.'
-              : 'Estimate only — no orders or payments. Prices are snapshotted when a dish is added.'}
+              : 'Estimate only: no orders or payments. Prices are snapshotted when a dish is added.'}
           </p>
         </div>
       )}
@@ -692,7 +692,7 @@ export function TableTab({
                 await navigator.clipboard.writeText(shareUrl);
                 onToast('Invite link copied');
               } catch {
-                onToast('Could not copy — select the link above');
+                onToast('Could not copy: select the link above');
               }
             }}
             className="w-full rounded-xl border border-[#EBE4DA] bg-white py-2.5 text-[11px] font-bold text-[#231B16]"

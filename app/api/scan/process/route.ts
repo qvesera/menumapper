@@ -9,7 +9,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 /**
  * Runs the configured scan provider against a queued job and stores the
  * result. Uses the caller's session, so storage/RLS rules apply; the job
- * always lands in review — nothing here touches the published menu.
+ * always lands in review: nothing here touches the published menu.
  */
 export async function POST(request: Request) {
   let scanJobId: unknown;

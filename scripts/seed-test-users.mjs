@@ -5,7 +5,7 @@
 //   SUPABASE_SERVICE_ROLE_KEY=... node scripts/seed-test-users.mjs
 //   SUPABASE_SERVICE_ROLE_KEY=... node scripts/seed-test-users.mjs --base https://menumapper.netlify.app
 //
-// Dev/staging only — it uses the service role key and creates rows in the project
+// Dev/staging only: it uses the service role key and creates rows in the project
 // that .env.local points at. Never run it against a project with real users.
 import { readFileSync } from 'node:fs';
 
@@ -79,7 +79,7 @@ async function upsertUser({ email, password, displayName }) {
 }
 
 async function upsertProfile(id, displayName) {
-  // handle is NOT NULL and checked on the proposed row even for upserts —
+  // handle is NOT NULL and checked on the proposed row even for upserts, 
   // mirror the trigger's deterministic default.
   const handle = `u${id.replace(/-/g, '').slice(0, 10)}`;
   await api(`/rest/v1/profiles`, {
@@ -91,7 +91,7 @@ async function upsertProfile(id, displayName) {
 
 async function venueBySlug(slug) {
   const rows = await api(`/rest/v1/venues?slug=eq.${slug}&select=id,name`);
-  if (!rows?.length) throw new Error(`venue ${slug} not found — push migrations first`);
+  if (!rows?.length) throw new Error(`venue ${slug} not found, push migrations first`);
   return rows[0];
 }
 
@@ -114,7 +114,7 @@ async function upsertLogs(userId, venueId) {
   );
   const versionId = versions?.[0]?.id;
   if (!versionId) {
-    console.warn('  (no published menu version — skipping seeded logs)');
+    console.warn('  (no published menu version: skipping seeded logs)');
     return;
   }
 
@@ -131,7 +131,7 @@ async function upsertLogs(userId, venueId) {
           venue_dish_id: byName.get('Paneer Tikka')?.venue_dish_id ?? null,
           rating: 5,
           tags: ['Must Reorder'],
-          note: 'Smoky and soft — best starter here.',
+          note: 'Smoky and soft: best starter here.',
           source: 'manual',
         },
         {

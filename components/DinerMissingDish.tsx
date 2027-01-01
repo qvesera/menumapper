@@ -22,7 +22,7 @@ interface DinerMissingDishProps {
 }
 
 /** Diner manually adds a dish that is missing from the menu. The request never
- *  changes the live menu — the venue owner reviews it and can approve it into
+ *  changes the live menu: the venue owner reviews it and can approve it into
  *  their draft menu. */
 export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMissingDishProps) {
   const db = useMemo(() => createClient(), []);
@@ -57,7 +57,7 @@ export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMiss
       return;
     }
     if (!online) {
-      onToast('Offline — requests need a connection');
+      onToast('Offline: requests need a connection');
       return;
     }
     const cleanName = name.trim();
@@ -69,7 +69,7 @@ export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMiss
     if (price.trim()) {
       priceMinor = parseRupeesToMinor(price);
       if (priceMinor === null) {
-        onToast('That price looks wrong — use 320 or 320.50');
+        onToast('That price looks wrong: use 320 or 320.50');
         return;
       }
     }
@@ -95,8 +95,8 @@ export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMiss
       setFiles([]);
       onToast(
         result.merged
-          ? 'Thanks — your confirmation was added to that dish'
-          : 'Thanks — 2 more confirmations and it shows on the community menu'
+          ? 'Thanks: your confirmation was added to that dish'
+          : 'Thanks: 2 more confirmations and it shows on the community menu'
       );
     } catch (err) {
       onToast(proposalErrorMessage(err));
@@ -124,7 +124,7 @@ export function DinerMissingDish({ venueId, viewer, online, onToast }: DinerMiss
               Add a missing dish
             </h2>
             <p className="text-[11px] text-[#6E6259] mt-1">
-              Other diners confirm it — 3 confirmations and it appears under Community dishes.
+              Other diners confirm it: 3 confirmations and it appears under Community dishes.
               The menu itself is not changed.
             </p>
           </div>

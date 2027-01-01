@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Phase 4 acceptance — owner console flow against the linked Supabase project.
+// Phase 4 acceptance: owner console flow against the linked Supabase project.
 //
 //   node scripts/check-owner-console.mjs
 //   SUPABASE_SERVICE_ROLE_KEY=... node scripts/check-owner-console.mjs   # also cleans up test rows
@@ -29,7 +29,7 @@ if (!BASE || !ANON) {
 
 let fails = 0;
 const check = (name, ok, detail = '') => {
-  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `, ${detail}` : ''}`);
   if (!ok) fails += 1;
 };
 
@@ -193,7 +193,7 @@ const reportId = reportRes.body?.[0]?.id;
 const resolved = await rpc(owner.token, 'resolve_report', {
   p_report_id: reportId,
   p_status: 'resolved',
-  p_note: 'Checked — fixed in the new menu version',
+  p_note: 'Checked: fixed in the new menu version',
 });
 check('owner resolves the report', resolved.ok && resolved.body?.status === 'resolved', JSON.stringify(resolved.body));
 

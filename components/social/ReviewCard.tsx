@@ -67,7 +67,7 @@ export function ReviewCard({ log, viewerId, showVisibility }: ReviewCardProps) {
     setBusy(true);
     try {
       await socialApi.report(db, { logId: log.id, reason: 'other' });
-      onToast('Reported — thanks');
+      onToast('Reported: thanks');
     } catch (err) {
       onToast(socialErrorMessage(err));
     } finally {

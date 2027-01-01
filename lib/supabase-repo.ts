@@ -84,7 +84,7 @@ function mapLog(r: Row): DishLog {
 
 /**
  * Postgres-backed repo. Uses the request-scoped client, so RLS (auth.uid())
- * is what enforces ownership — never pass someone else's user id.
+ * is what enforces ownership: never pass someone else's user id.
  */
 export class SupabaseRepo implements Repo {
   constructor(private db: SupabaseClient) {}

@@ -9,14 +9,14 @@ v1 roadmap: `~/.local/share/kilo/plans/1798713860232-dishlog-v1-roadmap.md`
 
 | Phase | State |
 |---|---|
-| 0 — contracts / schema / acceptance | schema in `supabase/migrations`, decisions in plan docs |
-| 1 — foundation | repo, CI, migrations, typed schema, auth (magic link + Google), RLS, PWA shell, health endpoint, JSON export/import |
-| 2 — diner core | discovery + search, menu browse/filter/sort, check/rate/note/tags, flags, community menu verification, derived Picks + real History, read-only offline cache |
-| 3 — shared table | create/join via 6-char code + link/QR, guest device ids, realtime broadcast cart, qty/split edits with version conflicts, server-side bill snapshot (tax/service, largest-remainder, per-member reconcile), price/menu snapshots, check-off writes the caller's log, host close/expire |
-| 4 — owner console | `/owner` venue list + `/owner/[slug]`; draft→publish menu workflow (clone published, edit categories/dishes/price/veg/availability, archive old version, clear stale flag), diner report queue resolve/dismiss, verification + counts dashboard, scan intake stub |
-| 5 — scan pipeline | private `scan-images` bucket (5 MB, jpeg/png/webp, own-folder uploads, member read via job); `scan_jobs` RPCs (owner menu scan, 10/hr rate limit, path ownership); provider adapter (`manual` default, OpenAI-compatible vision behind env); `/api/scan/process`; owner **Scans** tab; **community dishes**: diners propose a dish, other diners confirm/dispute (3 → verified), places added without ownership |
-| 6 — harden | unit tests in place; e2e/a11y/perf/security passes pending. Pulled forward: stable `venue_dishes` identity, social layer (profiles, follow/approve, visibility, likes, feed, blocks, reports) |
-| 7 — rollout / ops | not started |
+| 0: contracts / schema / acceptance | schema in `supabase/migrations`, decisions in plan docs |
+| 1: foundation | repo, CI, migrations, typed schema, auth (magic link + Google), RLS, PWA shell, health endpoint, JSON export/import |
+| 2: diner core | discovery + search, menu browse/filter/sort, check/rate/note/tags, flags, community menu verification, derived Picks + real History, read-only offline cache |
+| 3: shared table | create/join via 6-char code + link/QR, guest device ids, realtime broadcast cart, qty/split edits with version conflicts, server-side bill snapshot (tax/service, largest-remainder, per-member reconcile), price/menu snapshots, check-off writes the caller's log, host close/expire |
+| 4: owner console | `/owner` venue list + `/owner/[slug]`; draft→publish menu workflow (clone published, edit categories/dishes/price/veg/availability, archive old version, clear stale flag), diner report queue resolve/dismiss, verification + counts dashboard, scan intake stub |
+| 5: scan pipeline | private `scan-images` bucket (5 MB, jpeg/png/webp, own-folder uploads, member read via job); `scan_jobs` RPCs (owner menu scan, 10/hr rate limit, path ownership); provider adapter (`manual` default, OpenAI-compatible vision behind env); `/api/scan/process`; owner **Scans** tab; **community dishes**: diners propose a dish, other diners confirm/dispute (3 → verified), places added without ownership |
+| 6: harden | unit tests in place; e2e/a11y/perf/security passes pending. Pulled forward: stable `venue_dishes` identity, social layer (profiles, follow/approve, visibility, likes, feed, blocks, reports) |
+| 7: rollout / ops | not started |
 
 No simulated behaviours ship: the POC's fake room code, fake "verified 3 days ago", fake history and simulated friend orders are gone.
 
@@ -26,7 +26,7 @@ Site: <https://menumapper.netlify.app> (Netlify project `menumapper`, repo `qves
 
 - `main` → production deploy at the URL above. Treat it as **staging/testing** until a real production domain exists.
 - Every PR gets a deploy preview at `https://<branch>--menumapper.netlify.app`.
-- Build settings live in `netlify.toml` (Next.js runtime plugin, Node 20, `noindex` + basic security headers — drop the `X-Robots-Tag` line at public launch).
+- Build settings live in `netlify.toml` (Next.js runtime plugin, Node 20, `noindex` + basic security headers: drop the `X-Robots-Tag` line at public launch).
 - Env vars are set in Netlify for all contexts:
   - `NEXT_PUBLIC_SUPABASE_URL=https://ptsduwwizdjizcziypqn.supabase.co`
   - `NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key>` (public by design)
@@ -54,7 +54,7 @@ git push                                              # main → Netlify builds 
 npm run deploy:publish -- --yes                       # promotes the newest ready deploy to the live URL
 ```
 
-`deploy:publish` refuses to run without `--yes` on purpose — publishing is a deliberate step.
+`deploy:publish` refuses to run without `--yes` on purpose: publishing is a deliberate step.
 
 **Auto publishing is off** on the Netlify site: pushes build a deploy but leave
 `menumapper.netlify.app` on the previous one until it is promoted.
@@ -62,9 +62,9 @@ npm run deploy:publish -- --yes                       # promotes the newest read
 Notes / limits:
 
 - Staging currently shares the Supabase project with dev (only the labeled sample venue, no real users). Move to a separate Supabase project or branch database before real diners sign up.
-- **Do not run `supabase config push` with the generated `supabase/config.jsonc`** — it declares local defaults and would rewrite remote Auth settings (OTP length, email confirmations, MFA). Push auth changes with a trimmed config or the dashboard.
+- **Do not run `supabase config push` with the generated `supabase/config.jsonc`**: it declares local defaults and would rewrite remote Auth settings (OTP length, email confirmations, MFA). Push auth changes with a trimmed config or the dashboard.
 - Offline/PWA shell works on HTTPS only; `menumapper.netlify.app` is HTTPS.
-- **Next.js 16 specifics**: `middleware.ts` became `proxy.ts` (`export function proxy`, Node runtime); `cookies()`, `params` and `searchParams` are async and awaited everywhere; `next lint` is gone — linting is ESLint 10 via flat `eslint.config.mjs` (`npm run lint` → `eslint .`); builds use Turbopack by default.
+- **Next.js 16 specifics**: `middleware.ts` became `proxy.ts` (`export function proxy`, Node runtime); `cookies()`, `params` and `searchParams` are async and awaited everywhere; `next lint` is gone: linting is ESLint 10 via flat `eslint.config.mjs` (`npm run lint` → `eslint .`); builds use Turbopack by default.
 
 
 ## Setup
@@ -85,7 +85,7 @@ Without Supabase env vars the app shows a setup notice instead of fake data.
 
 - Sign-in methods: **magic link**, **password** (email + password tab) and **Google** via Supabase Auth (`@supabase/ssr` cookies; middleware refreshes the session).
 - **Magic links are PKCE**: the browser that requests the link stores a verifier cookie, so the email link must be opened in that same browser. Opening it in another browser/device fails with `error=auth` (the login page explains why via `reason=`). Google sign-in has no such limit.
-- Cross-device magic links use the `token_hash` flow: `/auth/confirm` handles `?token_hash=…&type=…` server-side with `verifyOtp`. Templates live in `supabase/templates/` and are declared in `supabase/config.jsonc`. **They cannot be pushed on the free tier with the default email provider** (`entitlement_required: auth.email_templates`) — configure custom SMTP or upgrade, push a trimmed config containing only the `auth.email.template` block, and the cross-device flow starts working with no code change.
+- Cross-device magic links use the `token_hash` flow: `/auth/confirm` handles `?token_hash=…&type=…` server-side with `verifyOtp`. Templates live in `supabase/templates/` and are declared in `supabase/config.jsonc`. **They cannot be pushed on the free tier with the default email provider** (`entitlement_required: auth.email_templates`): configure custom SMTP or upgrade, push a trimmed config containing only the `auth.email.template` block, and the cross-device flow starts working with no code change.
 - Error reasons are surfaced on `/login?error=auth&reason=…` (mapped in `app/login/page.tsx`).
 
 ## Test accounts
@@ -96,7 +96,7 @@ project, wires roles on the sample venue, and prints fresh sign-in links
 
 | Account | Password | Role |
 |---|---|---|
-| `diner@dishlog.test` | `TestDiner123!` | diner — 2 seeded logs at Kora Bistro |
+| `diner@dishlog.test` | `TestDiner123!` | diner: 2 seeded logs at Kora Bistro |
 | `diner2@dishlog.test` | `TestDiner2!` | second diner (needed to reach the 3-voter threshold) |
 | `owner@dishlog.test` | `TestOwner123!` | `venue_members` owner on Kora Bistro |
 | `manager@dishlog.test` | `TestManager123!` | `venue_members` manager on Kora Bistro |
@@ -106,9 +106,9 @@ SUPABASE_SERVICE_ROLE_KEY=... npm run seed:test-users                         # 
 SUPABASE_SERVICE_ROLE_KEY=... npm run seed:test-users -- --base https://menumapper.netlify.app
 ```
 
-Idempotent — safe to re-run for fresh links. There is no platform-wide "super admin"
+Idempotent: safe to re-run for fresh links. There is no platform-wide "super admin"
 role yet; owner membership is the highest privilege in v1 (Phase 4 adds the console
-that consumes it). `SUPABASE_SERVICE_ROLE_KEY` is server-only — never expose it.
+that consumes it). `SUPABASE_SERVICE_ROLE_KEY` is server-only: never expose it.
 
 Supabase's built-in email provider is capped at a couple of mails per hour; the login
 form now explains that instead of showing the raw API error.
@@ -141,21 +141,57 @@ node scripts/check-taxonomy.mjs       # taxonomy seeds ↔ TS parity, place/dish
 node scripts/check-social.mjs         # profiles, follows, visibility RLS, blocks, likes, reports, community dish rating
 ```
 
-CI runs lint, typecheck, tests and build on every push/PR (`.github/workflows/ci.yml`).
+CI runs lint, typecheck, tests and build on every push/PR, plus a `gates` job with
+the repo gates below (`.github/workflows/ci.yml`).
+
+### Repo workflow (task ledger, changelog, gates)
+
+Every unit of work is tracked in `TASKS.yaml` with a timed session, and every
+commit carries a `Task: T-###` trailer stamped by the installed commit hook. The
+full rule is `.clinerules/task-tracking.md`; `AGENTS.md` summarises it.
+
+```bash
+npm run task:status                       # where am I: open session, totals, untracked issues
+npm run task:ready                        # what can I start (the start gate)
+npm run task:add -- --title "..." --type fix --internal
+npm run task:triage T-002 --estimate-min 120 --area menu
+npm run task:start T-002                  # opens the timed session
+npm run task:stop T-002 --note "..."      # closes it, harvests commits and effort
+npm run task:validate                     # ledger structural gate
+npm run task:hooks                        # reinstall the commit hook (npm install does this)
+python3 scripts/changelog.py add fixed "..."   # Unreleased entry
+npm run style:check                       # no em dashes in authored text
+python3 scripts/migrations.py verify --base origin/main   # migration rules
+```
+
+The gates themselves:
+
+```bash
+npm run verify                            # typecheck + lint + vitest + next build
+npm run smoke                             # boots next start on :3311
+npm run style:check                       # no em dash in authored text (python3 scripts/no_em_dash.py --check)
+npm run changelog:validate                # changelog format + package.json sync
+npm run migrations:verify -- --base origin/main
+python3 scripts/tasks.py selftest         # the ledger engine's own checks
+```
+
+Rules live in `.clinerules/` (`task-tracking.md`, `pr-checks.md`, `migrations.md`,
+`writing-style.md`); skill procedures in `.agents/skills/` and workflow runbooks in
+`.agents/workflows/`.
 
 ## Structure
 
-- `app/venues` — venue discovery (search by name/area/cuisine)
-- `app/venue/[slug]` — menu, picks, profile tabs for one venue
-- `app/login`, `app/auth/callback`, `app/auth/signout` — auth (magic link + Google)
-- `app/api/health` — health/feature probe
-- `lib/supabase/{client,server}.ts` — browser + request-scoped clients (`@supabase/ssr`)
-- `lib/supabase-repo.ts` — Postgres repo implementing `Repo`
-- `lib/repo.ts` — `Repo` interface, types, `LocalStorageRepo` (tests/offline reference)
-- `lib/split.ts` — bill maths, largest-remainder rounding (Phase 3 groundwork)
-- `lib/verification.ts` — community menu freshness thresholds
-- `lib/transfer.ts` — JSON export/import with zod validation
-- `supabase/migrations` — schema, RLS policies, seed sample venue
+- `app/venues` venue discovery (search by name/area/cuisine)
+- `app/venue/[slug]` menu, picks, profile tabs for one venue
+- `app/login`, `app/auth/callback`, `app/auth/signout` auth (magic link + Google)
+- `app/api/health` health/feature probe
+- `lib/supabase/{client,server}.ts` browser + request-scoped clients (`@supabase/ssr`)
+- `lib/supabase-repo.ts` postgres repo implementing `Repo`
+- `lib/repo.ts` `Repo` interface, types, `LocalStorageRepo` (tests/offline reference)
+- `lib/split.ts` bill maths, largest-remainder rounding (Phase 3 groundwork)
+- `lib/verification.ts` community menu freshness thresholds
+- `lib/transfer.ts` jSON export/import with zod validation
+- `supabase/migrations` schema, RLS policies, seed sample venue
 
 ## Data rules worth knowing
 
@@ -165,11 +201,11 @@ CI runs lint, typecheck, tests and build on every push/PR (`.github/workflows/ci
 - Sample venue (`is_sample = true`) is labelled in the UI; production venues are owner-entered.
 - **Dish ids are per menu version, but logs no longer depend on them**: `dishes.venue_dish_id` maps every snapshot row onto the stable `venue_dishes` row, and logs/votes/ratings key on `venue_dishes.id`, so a republish keeps history. `npm run seed:test-users` still re-points its seeded logs at the published version.
 - Owner flow: edits happen on a draft (`ensure_menu_draft` clones published), `publish_menu_version` archives the old version, publishes the draft and clears `stale_at`.
-- **Taxonomy (migration 0013)**: curated lookup tables — `venue_kinds`, `cuisines`, `dish_categories` (public read, SQL-curated) + `venue_cuisines` M2M + `venues.city` / `price_band` / `dietary_profile`. `dishes`, per-menu `categories` and `dish_proposals` carry a `category_slug`; `ensure_menu_draft` clones it across versions. `create_venue` takes kind + up to 3 cuisines + city + price band; `propose_dish` takes a category. TS mirror: `lib/taxonomy.ts` (check-taxonomy.mjs asserts DB ↔ TS parity).
-- **Places are added without ownership**: `create_venue` records `created_by` (rate limit 5 places / 24h) and grants nothing — no `venue_members` row. Ownership claim + verification ships in a later phase. Existing owners (seeded fixtures) keep working.
+- **Taxonomy (migration 0013)**: curated lookup tables, `venue_kinds`, `cuisines`, `dish_categories` (public read, SQL-curated) + `venue_cuisines` M2M + `venues.city` / `price_band` / `dietary_profile`. `dishes`, per-menu `categories` and `dish_proposals` carry a `category_slug`; `ensure_menu_draft` clones it across versions. `create_venue` takes kind + up to 3 cuisines + city + price band; `propose_dish` takes a category. TS mirror: `lib/taxonomy.ts` (check-taxonomy.mjs asserts DB ↔ TS parity).
+- **Places are added without ownership**: `create_venue` records `created_by` (rate limit 5 places / 24h) and grants nothing, no `venue_members` row. Ownership claim + verification ships in a later phase. Existing owners (seeded fixtures) keep working.
 - **Community dishes**: any signed-in diner can suggest a dish (`propose_dish`: name, optional price, veg/non-veg, description, ≤5 photos). Other diners vote `confirm` / `dispute` (`vote_dish_proposal`, no self-voting). 3 distinct confirmations with no dispute → `verified`; any dispute → `disputed`. Duplicate names merge into a confirmation vote. Proposer can `withdraw_dish_proposal`. Verified community dishes are **rateable and reviewable** like menu dishes (same log sheet, keyed on `venue_dish_id`); they stay out of the venue's `menu_versions` snapshots, so they can't be checked off in the menu checklist yet.
 - **Ownerless venues** (all user-added places, and the sample venue on a fresh DB): menu editing, publishing, report resolution, scan review and `owner_venue_stats` all raise `not_venue_member`; community votes and dish proposals still work. `reports` and diner scan requests for such venues queue with no consumer until ownership/claim exists.
-- **Stable dish identity (migration 0014)**: `venue_dishes` is "dish at a venue" — menu snapshots (`dishes`), community `dish_proposals` and `user_dish_logs` all point at it. Logs key on `venue_dish_id` (unique per user), so republishing a menu no longer orphans logs/reviews; `dish_id` is legacy/nullable (needed for community dishes, which have no menu-version row).
+- **Stable dish identity (migration 0014)**: `venue_dishes` is "dish at a venue": menu snapshots (`dishes`), community `dish_proposals` and `user_dish_logs` all point at it. Logs key on `venue_dish_id` (unique per user), so republishing a menu no longer orphans logs/reviews; `dish_id` is legacy/nullable (needed for community dishes, which have no menu-version row).
 - **Social layer (authenticated-only, private by default)**: `profiles.handle/bio/city/is_public/require_follow_approval/default_log_visibility`; `follows` (asymmetric, `pending` until accepted for non-public/approval accounts); `blocks`; `log_likes`; `profile_favourites` (≤4); `content_reports`. Log visibility `private|followers|public` enforced by RLS via `can_view_log`; blocks hide profiles/logs both ways. RPCs: `follow_user`, `unfollow_user`, `respond_follow_request`, `block_user`/`unblock_user`, `like_log`/`unlike_log`, `set_favourites`, `report_content`, `get_profile`, `list_connections`, `list_blocks`. Rating aggregates (`venue_dish_ratings`, `log_like_counts`) run with invoker RLS so you only average what you can see.
 - **Social UI**: `/u/[handle]` (stats, favourites, activity, follow/block), `/u/[handle]/connections` (followers/following + pending requests), `/feed` (activity from accepted follows, like/report), `/settings` (handle/bio/city/visibility/approval/blocks), venue page "Recent reviews" + per-dish ★ averages, community dishes are now rateable/reviewable.
 - Offline is read-only: cached pages render, mutations are disabled with a banner.

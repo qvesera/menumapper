@@ -36,7 +36,7 @@ const MESSAGES: Record<string, string> = {
   invalid_image_path: 'Those images belong to someone else.',
   too_many_images: 'At most 5 images per request.',
   note_or_image_required: 'Add a note or a photo.',
-  rate_limited: 'Too many scan requests in the last hour — try again later.',
+  rate_limited: 'Too many scan requests in the last hour, try again later.',
   invalid_kind: 'Unknown scan kind.',
   invalid_status: 'Unknown scan status.',
   not_allowed: 'You cannot touch that scan job.',

@@ -5,7 +5,7 @@ import { getServerData } from '@/lib/data';
 import { BackendNotice } from '@/components/BackendNotice';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Owner console — DishLog' };
+export const metadata = { title: 'Owner console · DishLog' };
 
 type Row = {
   role: string;

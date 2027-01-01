@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Phase 3 acceptance check — two "devices" against the linked Supabase project.
+// Phase 3 acceptance check: two "devices" against the linked Supabase project.
 // Usage: node scripts/check-shared-table.mjs
 // Reads NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY from env or .env.local.
 import { readFileSync } from 'node:fs';
@@ -11,7 +11,7 @@ function loadEnvLocal() {
       if (m && !process.env[m[1]]) process.env[m[1]] = m[2].trim();
     }
   } catch {
-    // no .env.local — rely on the environment
+    // no .env.local: rely on the environment
   }
 }
 loadEnvLocal();
@@ -31,7 +31,7 @@ const deviceB = `dev-${crypto.randomUUID()}`;
 
 let failures = 0;
 function check(name, ok, detail = '') {
-  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `, ${detail}` : ''}`);
   if (!ok) failures += 1;
 }
 

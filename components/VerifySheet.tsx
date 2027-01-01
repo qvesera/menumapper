@@ -30,7 +30,7 @@ export function VerifySheet({ open, counts, myVote, canVote, onVote, onClose }: 
 
         {!canVote && (
           <p className="rounded-xl bg-[#FAF7F2] border border-[#EBE4DA] px-3 py-2 text-[11px] text-[#6E6259]">
-            Check off at least one dish here before voting — votes come from diners who ate at the venue.
+            Check off at least one dish here before voting: votes come from diners who ate at the venue.
           </p>
         )}
 

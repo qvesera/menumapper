@@ -16,7 +16,7 @@ export interface ScanProvider {
   extract(input: { images: { dataUrl: string }[]; note?: string | null }): Promise<ScanExtraction>;
 }
 
-/** Default provider: no vendor configured, so nothing is invented — the job
+/** Default provider: no vendor configured, so nothing is invented, the job
  *  lands in the owner's review queue for manual entry. */
 export const manualProvider: ScanProvider = {
   name: 'manual',

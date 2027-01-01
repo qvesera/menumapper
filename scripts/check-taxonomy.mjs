@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Acceptance — taxonomy (place kinds, cuisines, price bands, dish categories).
+// Acceptance: taxonomy (place kinds, cuisines, price bands, dish categories).
 //
 //   node scripts/check-taxonomy.mjs
 //   SUPABASE_SERVICE_ROLE_KEY=... node scripts/check-taxonomy.mjs   # cleans up test rows
@@ -29,7 +29,7 @@ if (!BASE || !ANON) {
 
 let fails = 0;
 const check = (name, ok, detail = '') => {
-  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `, ${detail}` : ''}`);
   if (!ok) fails += 1;
 };
 

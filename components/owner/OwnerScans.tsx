@@ -62,7 +62,7 @@ export function OwnerScans({ jobs, onToast }: OwnerScansProps) {
       <div>
         <h2 className="text-lg font-extrabold tracking-tight">Scans &amp; requests</h2>
         <p className="text-[11px] text-[#6E6259]">
-          Owner menu scans and diner “missing dish” requests. Approving adds items to your draft —
+          Owner menu scans and diner “missing dish” requests. Approving adds items to your draft, 
           nothing changes for diners until you publish.
         </p>
       </div>

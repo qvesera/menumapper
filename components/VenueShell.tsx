@@ -140,7 +140,7 @@ export function VenueShell({
       return false;
     }
     if (!online) {
-      showToast('Offline — changes are read-only');
+      showToast('Offline: changes are read-only');
       return false;
     }
     return true;
@@ -250,7 +250,7 @@ export function VenueShell({
       try {
         await repo.voteMenuVerification(menu.id, viewer.id, choice);
         setSheet(null);
-        showToast(choice === 'accurate' ? 'Thanks — marked still accurate' : 'Reported as changed');
+        showToast(choice === 'accurate' ? 'Thanks: marked still accurate' : 'Reported as changed');
         router.refresh();
       } catch (err) {
         showToast(errorMessage(err));
@@ -303,7 +303,7 @@ export function VenueShell({
           role="status"
           className="flex items-center justify-center gap-1.5 bg-[#231B16] px-3 py-1.5 text-[11px] font-semibold text-white"
         >
-          <WifiOff className="w-3 h-3" /> Offline — cached menu, changes disabled
+          <WifiOff className="w-3 h-3" /> Offline: cached menu, changes disabled
         </div>
       )}
 

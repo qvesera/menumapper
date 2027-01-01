@@ -52,7 +52,7 @@ export interface Repo {
   getPublishedMenu(venueId: string): Promise<MenuVersion | null>;
   getDish(venueId: string, dishId: string): Promise<Dish | null>;
 
-  // Dish logs (diner personal log) — keyed by stable venueDishId
+  // Dish logs (diner personal log), keyed by stable venueDishId
   listDishLogs(userId: string, venueId?: string): Promise<DishLog[]>;
   getDishLog(userId: string, venueDishId: string): Promise<DishLog | null>;
   upsertDishLog(userId: string, input: DishLogInput): Promise<DishLog>;

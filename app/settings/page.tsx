@@ -5,7 +5,7 @@ import { BackendNotice } from '@/components/BackendNotice';
 import { SettingsForm } from '@/components/SettingsForm';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Settings — DishLog' };
+export const metadata = { title: 'Settings · DishLog' };
 
 export default async function SettingsPage() {
   const data = await getServerData();

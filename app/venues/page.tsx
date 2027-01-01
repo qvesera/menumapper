@@ -4,7 +4,7 @@ import { BackendNotice } from '@/components/BackendNotice';
 import { VenuesBrowser } from '@/components/VenuesBrowser';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Discover venues — DishLog' };
+export const metadata = { title: 'Discover venues · DishLog' };
 
 export default async function VenuesPage() {
   const data = await getServerData();

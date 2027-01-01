@@ -49,7 +49,7 @@ const MESSAGES: Record<string, string> = {
   cannot_follow_self: 'You cannot follow yourself.',
   cannot_block_self: 'You cannot block yourself.',
   blocked: 'You cannot interact with this account.',
-  rate_limited: 'Too many actions in the last hour — try again later.',
+  rate_limited: 'Too many actions in the last hour, try again later.',
   request_not_found: 'That follow request is gone.',
   log_not_found: 'That review no longer exists.',
   not_allowed: 'You cannot do that.',

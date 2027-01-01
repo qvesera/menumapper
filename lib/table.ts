@@ -82,7 +82,7 @@ const MESSAGES: Record<string, string> = {
   dish_unavailable: 'That dish is unavailable.',
   invalid_split_members: 'Split can only include people at this table.',
   auth_required: 'Sign in to save dishes to your log.',
-  invalid_device: 'Device id missing — reload the page.',
+  invalid_device: 'Device id missing: reload the page.',
 };
 
 export function tableErrorMessage(code: string): string {

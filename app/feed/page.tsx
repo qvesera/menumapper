@@ -5,7 +5,7 @@ import { BackendNotice } from '@/components/BackendNotice';
 import { ReviewCard, type ReviewLog } from '@/components/social/ReviewCard';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Feed — DishLog' };
+export const metadata = { title: 'Feed · DishLog' };
 
 export default async function FeedPage() {
   const data = await getServerData();

@@ -160,7 +160,7 @@ export function SettingsForm({
             onChange={(e) => setForm({ ...form, isPublic: e.target.checked })}
             className="accent-[#C85A32]"
           />
-          Public profile — anyone signed in can see my page and public reviews
+          Public profile: anyone signed in can see my page and public reviews
         </label>
 
         <label className="flex items-center gap-2 text-xs font-semibold text-[#231B16]">
