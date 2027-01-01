@@ -1612,32 +1612,32 @@ tasks:
   session_count: 1
 - id: "T-067"
   title: "S3 Shared table: lift table session, room card, cart with inline split chips, split previews, bill card"
-  status: "in-progress"
+  status: "review"
   type: "feat"
   area: "shared-table"
   tier: null
   estimate_min: 600
   estimate_basis: "cli"
   issue: 68
-  pr: null
+  pr: 74
   internal: false
   milestone: null
   blocked_by: ["T-065"]
   parent: "T-064"
   source: null
-  time_source: null
+  time_source: "measured"
   reporter: null
   assignee: "qvesera"
   created_at: "2027-01-01T17:20:15Z"
   notes: []
   sessions:
   - start: "2027-01-01T17:43:06Z"
-    end: null
+    end: "2027-01-01T17:47:54Z"
     measured: true
-    note: ""
-    proof: []
-    effort: null
-  spent_min: 0
+    note: "S3 shared table: provider, room card, inline splits, split previews, bill card, menu + table wiring; verify + smoke green"
+    proof: ["d7d0142", "#74"]
+    effort: {commits: 1, files: 9, insertions: 1077, deletions: 652}
+  spent_min: 5
   session_count: 1
 - id: "T-068"
   title: "S4 Social surfaces: passport, connections, feed cards, settings, picks and venue history"
