@@ -11,10 +11,13 @@ import {
   type DishProposal,
   type ProposalVote,
 } from '@/lib/community';
-import { formatInr } from '@/lib/split';
+import { formatMenuPrice } from '@/lib/split';
 import type { DishLog } from '@/lib/repo';
 import { DISH_CATEGORIES, dishCategoryLabel } from '@/lib/taxonomy';
-import { cn } from '@/components/ui/utils';
+import { Card } from '@/components/ui/surface';
+import { Tag } from '@/components/ui/chip';
+import { Stars } from '@/components/ui/stars';
+import { Button } from '@/components/ui/button';
 
 interface CommunityDishesProps {
   proposals: DishProposal[];
@@ -52,7 +55,7 @@ export function CommunityDishes({
   const verifiedGroups = DISH_CATEGORIES.map((category) => ({
     category,
     items: verified.filter((p) => slugOf(p) === category.slug),
-  })).filter((g) => g.items.length > 0);
+  })).filter((group) => group.items.length > 0);
 
   const vote = async (proposal: DishProposal, value: ProposalVote) => {
     if (busyId) return;
@@ -97,85 +100,62 @@ export function CommunityDishes({
   };
 
   return (
-    <section className="px-4 pb-4 space-y-3">
+    <section className="space-y-3 px-4 pb-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#6E6259]">
-          Community dishes
-        </h3>
-        <span className="text-[10px] text-[#6E6259]">added &amp; verified by diners</span>
+        <h3 className="text-xs font-extrabold uppercase tracking-wider text-ink-muted">Community dishes</h3>
+        <span className="text-[10px] text-ink-muted">added and verified by diners</span>
       </div>
 
       {verifiedGroups.map(({ category, items }) => (
-        <div key={category.slug} className="space-y-1.5">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8C7E73]">
-            {category.label}
-          </p>
+        <div key={category.slug} className="space-y-2">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8C7E73]">{category.label}</p>
           {items.map((p) => {
             const vd = p.venue_dish_id ?? null;
             const myLog = vd ? logByVd.get(vd) : undefined;
-            const myRating = myLog?.rating ?? null;
+            const myRating = myLog?.rating ?? 0;
             const avg = vd ? ratings[vd] : undefined;
             return (
-              <article
-                key={p.id}
-                className="rounded-xl bg-white border border-[#EBE4DA] px-3 py-2.5"
-              >
+              <Card key={p.id}>
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {p.dietary === 'veg' ? (
-                        <span className="veg-mark" aria-label="Vegetarian" />
-                      ) : (
-                        <span className="nonveg-mark" aria-label="Non-vegetarian" />
-                      )}
-                      <span className="text-[13px] font-bold text-[#231B16] truncate">{p.name}</span>
-                      <span className="rounded-full bg-[#E7F3EA] text-[#1E7E45] px-2 py-0.5 text-[9px] font-bold">
-                        Verified · {p.confirm_count}
-                      </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={p.dietary === 'veg' ? 'veg-mark' : 'nonveg-mark'}
+                        aria-label={p.dietary === 'veg' ? 'Vegetarian' : 'Non-vegetarian'}
+                      />
+                      <span className="truncate text-[13px] font-bold text-ink">{p.name}</span>
+                      <Tag tone="verified">Verified · {p.confirm_count}</Tag>
                     </div>
                     {p.description && (
-                      <p className="text-[11px] text-[#6E6259] mt-1 leading-relaxed">{p.description}</p>
+                      <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">{p.description}</p>
                     )}
-                    {avg && (
-                      <p className="text-[10px] font-semibold text-[#A64422] mt-1">
-                        ★ {avg.avg} · {avg.count} rating{avg.count === 1 ? '' : 's'}
+                    {avg && avg.count > 0 && (
+                      <p className="mt-1 text-[10px] font-semibold text-[#A64422]">
+                        ★ {avg.avg.toFixed(1)} · {avg.count} rating{avg.count === 1 ? '' : 's'}
                       </p>
                     )}
                   </div>
-                  <span className="text-[11px] font-bold text-[#A64422] shrink-0">
-                    {formatInr(p.price_minor)}
+                  <span className="shrink-0 text-[11px] font-bold tabular-nums text-[#A64422]">
+                    {formatMenuPrice(p.price_minor)}
                   </span>
                 </div>
                 {vd && (
-                  <div className="flex items-center justify-between gap-2 mt-2">
-                    <div className="flex gap-1" role="group" aria-label={`Rate ${p.name}`}>
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <button
-                          key={star}
-                          type="button"
-                          aria-label={`Rate ${p.name} ${star} stars`}
-                          onClick={() => {
-                            if (!viewerId) {
-                              onToast('Sign in to rate dishes');
-                              return;
-                            }
-                            if (!online) {
-                              onToast('Offline: rating needs a connection');
-                              return;
-                            }
-                            onRate(vd, star);
-                          }}
-                          className={cn(
-                            'w-5 h-5 rounded-full text-[9px] font-bold transition',
-                            myRating && myRating >= star
-                              ? 'bg-[#F5A888] text-white'
-                              : 'bg-[#EBE4DA] text-[#6E6259] hover:bg-[#F5A888]'
-                          )}
-                        >
-                          {star}
-                        </button>
-                      ))}
-                    </div>
+                  <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#F2ECE3] pt-2">
+                    <Stars
+                      value={myRating}
+                      label={`Rate ${p.name}`}
+                      onChange={(star) => {
+                        if (!viewerId) {
+                          onToast('Sign in to rate dishes');
+                          return;
+                        }
+                        if (!online) {
+                          onToast('Offline: rating needs a connection');
+                          return;
+                        }
+                        onRate(vd, star);
+                      }}
+                    />
                     <button
                       type="button"
                       onClick={() => {
@@ -185,20 +165,20 @@ export function CommunityDishes({
                         }
                         onNote(p);
                       }}
-                      className="text-[11px] font-semibold text-[#8C4A32] hover:underline"
+                      className="text-[11px] font-semibold text-accent hover:underline"
                     >
                       {myLog?.note ? 'Edit review' : 'Review'}
                     </button>
                   </div>
                 )}
-              </article>
+              </Card>
             );
           })}
         </div>
       ))}
 
       {pending.length > 0 && (
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <p className="text-[10px] font-bold uppercase tracking-wider text-[#8C7E73]">
             Needs confirmation ({pending.length})
           </p>
@@ -206,80 +186,59 @@ export function CommunityDishes({
             const mine = viewerId === p.proposed_by;
             const canVote = canVoteOnProposal(p, viewerId);
             return (
-              <article key={p.id} className="rounded-xl bg-[#FAF7F2] border border-[#EBE4DA] px-3 py-2.5 space-y-2">
+              <Card key={p.id} className="space-y-2 bg-cream">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 flex-wrap min-w-0">
-                    <span className="text-[12px] font-bold text-[#231B16] truncate">{p.name}</span>
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <span className="truncate text-[12px] font-bold text-ink">{p.name}</span>
                     {p.price_minor > 0 && (
-                      <span className="text-[10px] font-bold text-[#6E6259]">
-                        {formatInr(p.price_minor)}
+                      <span className="text-[10px] font-bold tabular-nums text-ink-muted">
+                        {formatMenuPrice(p.price_minor)}
                       </span>
                     )}
                     {p.description && (
-                      <span className="text-[10px] text-[#6E6259] truncate">“{p.description}”</span>
+                      <span className="truncate text-[10px] text-ink-muted">“{p.description}”</span>
                     )}
                   </div>
-                  <span
-                    className={cn(
-                      'text-[9px] font-bold uppercase rounded-full px-2 py-0.5 shrink-0',
-                      p.status === 'disputed'
-                        ? 'bg-[#F9EBE4] text-[#B83227]'
-                        : 'bg-[#F5EFE6] text-[#785E45]'
-                    )}
-                  >
-                    {p.status}
-                  </span>
+                  <Tag tone={p.status === 'disputed' ? 'accent' : 'neutral'}>{p.status}</Tag>
                 </div>
-
-                <p className="text-[10px] text-[#6E6259]">
+                <p className="text-[10px] text-ink-muted">
                   {dishCategoryLabel(p.category_slug)} · {proposalProgressLabel(p)}
                 </p>
-
                 {mine ? (
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-[#6E6259]">You suggested this</span>
+                    <span className="text-[10px] text-ink-muted">You suggested this</span>
                     <button
                       type="button"
                       disabled={busyId === p.id}
                       onClick={() => void withdraw(p)}
-                      className="text-[10px] font-bold text-[#B83227] underline disabled:opacity-50"
+                      className="text-[10px] font-bold text-danger underline disabled:opacity-50"
                     >
                       Remove
                     </button>
                   </div>
                 ) : canVote ? (
                   <div className="flex gap-2">
-                    <button
-                      type="button"
+                    <Button
+                      size="sm"
+                      variant={p.my_vote === 'confirm' ? 'secondary' : 'primary'}
                       disabled={busyId === p.id || p.my_vote === 'confirm'}
                       onClick={() => void vote(p, 'confirm')}
-                      className={cn(
-                        'rounded-lg px-3 py-1.5 text-[10px] font-bold disabled:opacity-60',
-                        p.my_vote === 'confirm'
-                          ? 'bg-[#E7F3EA] text-[#1E7E45]'
-                          : 'bg-[#C85A32] text-white'
-                      )}
                     >
                       {p.my_vote === 'confirm' ? 'You confirmed' : 'Confirm it exists'}
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant={p.my_vote === 'dispute' ? 'danger' : 'secondary'}
                       disabled={busyId === p.id || p.my_vote === 'dispute'}
                       onClick={() => void vote(p, 'dispute')}
-                      className={cn(
-                        'rounded-lg border px-3 py-1.5 text-[10px] font-bold disabled:opacity-60',
-                        p.my_vote === 'dispute'
-                          ? 'border-[#B83227] bg-[#F9EBE4] text-[#B83227]'
-                          : 'border-[#EBE4DA] bg-white text-[#231B16]'
-                      )}
                     >
                       {p.my_vote === 'dispute' ? 'You disputed' : 'Not there / wrong'}
-                    </button>
+                    </Button>
                   </div>
                 ) : (
-                  <p className="text-[10px] text-[#6E6259]">Sign in to verify this dish.</p>
+                  <p className="text-[10px] text-ink-muted">Sign in to verify this dish.</p>
                 )}
-              </article>
+              </Card>
             );
           })}
         </div>
@@ -287,4 +246,3 @@ export function CommunityDishes({
     </section>
   );
 }
-

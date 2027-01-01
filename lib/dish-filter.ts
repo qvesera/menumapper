@@ -1,4 +1,4 @@
-import type { Dish } from './repo';
+import type { Dish, DishLog } from './repo';
 
 export type SortKey = 'name' | 'price' | 'position';
 export type SortDir = 'asc' | 'desc';
@@ -67,6 +67,87 @@ export function computeProgress(dishes: Dish[], triedIds: Set<string>) {
   const total = dishes.length;
   const tried = dishes.filter((d) => triedIds.has(d.id)).length;
   return { total, tried, percent: total === 0 ? 0 : Math.round((tried / total) * 100) };
+}
+
+/** POC menu chips: All, Tried, To Try, 4 stars and up, Veg, Non-Veg. */
+export type MenuChip = 'all' | 'tried' | 'untried' | 'top' | 'veg' | 'nonveg';
+export type MenuSort = 'menu' | 'rating' | 'price_asc' | 'price_desc';
+
+export interface MenuFilter {
+  chip: MenuChip;
+  sort: MenuSort;
+  query: string;
+}
+
+export const DEFAULT_MENU_FILTER: MenuFilter = { chip: 'all', sort: 'menu', query: '' };
+
+export interface MenuChipCounts {
+  all: number;
+  tried: number;
+  untried: number;
+  top: number;
+  veg: number;
+  nonveg: number;
+}
+
+export function menuChipCounts(
+  dishes: Dish[],
+  logs: Map<string, DishLog>
+): MenuChipCounts {
+  let tried = 0;
+  let top = 0;
+  let veg = 0;
+  let nonveg = 0;
+  for (const dish of dishes) {
+    const log = logs.get(dish.id);
+    if (log) tried += 1;
+    if ((log?.rating ?? 0) >= 4) top += 1;
+    if (dish.dietary === 'veg') veg += 1;
+    else nonveg += 1;
+  }
+  return { all: dishes.length, tried, untried: dishes.length - tried, top, veg, nonveg };
+}
+
+/** POC menu filtering: chips + free text over name, description, tags and note. */
+export function filterMenu(
+  dishes: Dish[],
+  logs: Map<string, DishLog>,
+  filter: MenuFilter
+): Dish[] {
+  const q = filter.query.trim().toLowerCase();
+  const out = dishes.filter((dish) => {
+    const log = logs.get(dish.id);
+    if (filter.chip === 'tried' && !log) return false;
+    if (filter.chip === 'untried' && log) return false;
+    if (filter.chip === 'top' && (log?.rating ?? 0) < 4) return false;
+    if (filter.chip === 'veg' && dish.dietary !== 'veg') return false;
+    if (filter.chip === 'nonveg' && dish.dietary !== 'nonveg') return false;
+    if (!q) return true;
+    const hay = [dish.name, dish.desc, ...(log?.tags ?? []), log?.note ?? ''].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+
+  const ratingOf = (dish: Dish) => logs.get(dish.id)?.rating ?? 0;
+  if (filter.sort === 'rating') {
+    return [...out].sort((a, b) => ratingOf(b) - ratingOf(a) || a.position - b.position);
+  }
+  if (filter.sort === 'price_asc') {
+    return [...out].sort((a, b) => a.priceMinor - b.priceMinor || a.position - b.position);
+  }
+  if (filter.sort === 'price_desc') {
+    return [...out].sort((a, b) => b.priceMinor - a.priceMinor || a.position - b.position);
+  }
+  return [...out].sort((a, b) => a.position - b.position);
+}
+
+/** Average of the viewer's 1-5 ratings on this menu, one decimal, or null. */
+export function averageRating(dishes: Dish[], logs: Map<string, DishLog>): number | null {
+  const ratings = dishes
+    .map((dish) => logs.get(dish.id)?.rating)
+    .filter((rating): rating is number => typeof rating === 'number' && rating > 0);
+  if (ratings.length === 0) return null;
+  const mean = ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length;
+  return Math.round(mean * 10) / 10;
 }
 
 export function slugify(text: string): string {

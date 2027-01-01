@@ -1,149 +1,91 @@
 'use client';
 
 import { useMemo } from 'react';
-import { Star, TextQuote, Clock } from 'lucide-react';
-import type { Dish } from '@/lib/repo';
-import type { DishLog } from '@/lib/repo';
-import { cn } from '@/components/ui/utils';
+import type { Dish, DishLog } from '@/lib/repo';
+import { Card, StatCard } from '@/components/ui/surface';
+import { Stars } from '@/components/ui/stars';
+import { Tag } from '@/components/ui/chip';
+import { formatMenuPrice } from '@/lib/split';
 
 interface PicksTabProps {
   dishes: Dish[];
   dishLogs: Map<string, DishLog>;
-  triedIds: Set<string>;
+  triedIds?: Set<string>;
 }
 
-export function PicksTab({ dishes, dishLogs, triedIds }: PicksTabProps) {
-  const rated = useMemo(
+/** POC picks view: three stat cards and the rated and noted dish list. */
+export function PicksTab({ dishes, dishLogs }: PicksTabProps) {
+  const entries = useMemo(
     () =>
       Array.from(dishLogs.entries())
-        .filter(([, log]) => log.rating)
         .map(([dishId, log]) => ({ dish: dishes.find((d) => d.id === dishId), log }))
-        .filter((x) => x.dish)
+        .filter((entry): entry is { dish: Dish; log: DishLog } => Boolean(entry.dish))
         .sort((a, b) => (b.log.rating ?? 0) - (a.log.rating ?? 0)),
     [dishes, dishLogs]
   );
 
-  const noted = useMemo(
-    () =>
-      Array.from(dishLogs.entries())
-        .filter(([, log]) => log.note.trim().length > 0)
-        .map(([dishId, log]) => ({ dish: dishes.find((d) => d.id === dishId), log }))
-        .filter((x) => x.dish),
-    [dishes, dishLogs]
-  );
-
-  const avgRating =
-    rated.length > 0
-      ? Math.round(
-          (rated.reduce((a, { log }) => a + (log.rating ?? 0), 0) / rated.length) *
-            10
-        ) / 10
-      : 0;
+  const tried = entries.length;
+  const rated = entries.filter((entry) => (entry.log.rating ?? 0) > 0);
+  const avg = rated.length
+    ? rated.reduce((sum, entry) => sum + (entry.log.rating ?? 0), 0) / rated.length
+    : null;
+  const reorder = entries.filter((entry) => entry.log.tags.includes('Must Reorder')).length;
 
   return (
-    <section className="px-4 py-6 space-y-6">
-      <h2 className="text-xl font-extrabold tracking-tight">Picks</h2>
-
-      <div className="grid grid-cols-2 gap-3">
-        <div className="px-4 py-4 rounded-xl bg-white border border-[#EBE4DA]">
-          <div className="flex items-center gap-2">
-            <Star className="w-5 h-5 text-[#F5A888]" />
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[#6E6259]">
-              Average rating
-            </span>
-          </div>
-          <div className="mt-2 text-2xl font-extrabold text-[#231B16]">
-            {avgRating.toFixed(1)}
-          </div>
-          <p className="text-[11px] text-[#6E6259] mt-1">
-            {rated.length} rated dish{rated.length !== 1 ? 's' : ''}
-          </p>
-        </div>
-        <div className="px-4 py-4 rounded-xl bg-white border border-[#EBE4DA]">
-          <div className="flex items-center gap-2">
-            <Clock className="w-5 h-5 text-[#C85A32]" />
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[#6E6259]">
-              Tried
-            </span>
-          </div>
-          <div className="mt-2 text-2xl font-extrabold text-[#231B16]">
-            {triedIds.size}
-          </div>
-          <p className="text-[11px] text-[#6E6259] mt-1">
-            of {dishes.length} dishes
-          </p>
-        </div>
+    <section className="space-y-3.5 px-4 pt-3.5">
+      <div className="grid grid-cols-3 gap-2.5">
+        <StatCard label="Dishes Tried" value={`${tried}/${dishes.length}`} tone="accent" />
+        <StatCard label="Avg Rating" value={avg === null ? '-' : `${avg.toFixed(1)}★`} />
+        <StatCard label="Must Reorder" value={reorder} tone="verified" />
       </div>
 
-      {rated.length > 0 && (
-        <section className="space-y-2">
-          <div className="flex items-center gap-2">
-            <Star className="w-4 h-4 text-[#F5A888]" />
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#6E6259]">
-              Top rated
-            </h3>
-          </div>
-          <div className="space-y-1.5">
-            {rated.slice(0, 5).map(({ dish, log }) => (
-              <div
-                key={dish!.id}
-                className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#EBE4DA]"
-              >
-                <div className="flex-1 min-w-0">
-                  <span className="text-[12px] font-bold text-[#231B16] truncate">
-                    {dish!.name}
-                  </span>
-                  <div className="flex gap-1 mt-0.5">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <span
-                        key={s}
-                        className={cn(
-                          'w-3 h-3 rounded-full transition',
-                          s <= (log.rating ?? 0)
-                            ? 'bg-[#F5A888]'
-                            : 'bg-[#EBE4DA]'
-                        )}
-                      />
+      <Card>
+        <div className="mb-2.5 flex items-center justify-between">
+          <h3 className="text-sm font-bold text-ink">Your rated &amp; noted dishes</h3>
+          <span className="text-[11px] font-semibold tabular-nums text-ink-muted">
+            {tried} logged
+          </span>
+        </div>
+        {entries.length === 0 ? (
+          <p className="py-4 text-center text-xs text-ink-muted">
+            Check off a few dishes from the menu to build your personal food log.
+          </p>
+        ) : (
+          <div className="space-y-2.5">
+            {entries.map(({ dish, log }) => (
+              <div key={dish.id} className="rounded-xl border border-line bg-cream p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <span
+                      className={dish.dietary === 'veg' ? 'veg-mark' : 'nonveg-mark'}
+                      aria-label={dish.dietary === 'veg' ? 'Vegetarian' : 'Non-vegetarian'}
+                    />
+                    <p className="truncate text-xs font-bold text-ink">{dish.name}</p>
+                  </div>
+                  {log.rating ? (
+                    <Stars value={log.rating} />
+                  ) : (
+                    <span className="text-[10px] font-semibold text-ink-muted">Unrated</span>
+                  )}
+                </div>
+                {log.note && <p className="mt-1.5 text-[11px] text-[#5B4F46]">“{log.note}”</p>}
+                {log.tags.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {log.tags.map((tag) => (
+                      <Tag key={tag} tone="accent">
+                        {tag}
+                      </Tag>
                     ))}
                   </div>
-                </div>
-                <span className="text-xs font-bold text-[#A64422]">
-                  {log.rating}
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {noted.length > 0 && (
-        <section className="space-y-2">
-          <div className="flex items-center gap-2">
-            <TextQuote className="w-4 h-4 text-[#C85A32]" />
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#6E6259]">
-              Your notes
-            </h3>
-          </div>
-          <div className="space-y-2">
-            {noted.map(({ dish, log }) => (
-              <div key={dish!.id} className="px-3 py-2.5 rounded-xl bg-white border border-[#EBE4DA]">
-                <span className="text-[12px] font-bold text-[#231B16] block truncate">
-                  {dish!.name}
-                </span>
-                <p className="text-[11px] text-[#5B4F46] mt-1 line-clamp-2">
-                  ‘{log.note}’
+                )}
+                <p className="mt-2 text-[10px] tabular-nums text-[#8C7E73]">
+                  {formatMenuPrice(dish.priceMinor)}
                 </p>
               </div>
             ))}
           </div>
-        </section>
-      )}
-
-      {rated.length === 0 && noted.length === 0 && (
-        <div className="text-center py-12 text-[#6E6259] text-sm">
-          No picks yet. Check off and rate dishes in the Menu.
-        </div>
-      )}
+        )}
+      </Card>
     </section>
   );
 }
