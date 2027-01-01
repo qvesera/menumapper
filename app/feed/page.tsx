@@ -3,6 +3,9 @@ import { redirect } from 'next/navigation';
 import { getServerData } from '@/lib/data';
 import { BackendNotice } from '@/components/BackendNotice';
 import { ReviewCard, type ReviewLog } from '@/components/social/ReviewCard';
+import { AppBar, AppShell } from '@/components/ui/app-shell';
+import { EmptyState } from '@/components/ui/surface';
+import { buttonClass } from '@/components/ui/button';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Feed · DishLog' };
@@ -13,7 +16,6 @@ export default async function FeedPage() {
   if (!data.user) redirect('/login?next=/feed');
 
   const me = data.user.id;
-  const profile = await data.repo.getProfile(me);
 
   const { data: followRows } = await data.db
     .from('follows')
@@ -24,7 +26,6 @@ export default async function FeedPage() {
 
   let logs: ReviewLog[] = [];
   if (followeeIds.length > 0) {
-    // RLS limits rows to what the viewer may see (public + followers-only for accepted follows).
     const { data: logRows } = await data.db
       .from('user_dish_logs')
       .select(
@@ -66,45 +67,25 @@ export default async function FeedPage() {
   }
 
   return (
-    <main className="app-shell min-h-screen flex flex-col">
-      <header className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#EBE4DA] bg-[#FAF7F2]">
-        <span className="text-[12px] font-extrabold tracking-tight text-[#231B16]">DishLog · Feed</span>
-        <div className="flex items-center gap-3 text-[11px] font-bold">
-          <Link href="/venues" className="text-[#6E6259] hover:underline">
-            Venues
-          </Link>
-          {profile && (
-            <Link href={`/u/${profile.handle}`} className="text-[#8C4A32] hover:underline">
-              @{profile.handle}
-            </Link>
-          )}
-          <Link href="/settings" className="text-[#6E6259] hover:underline">
-            Settings
-          </Link>
-        </div>
-      </header>
-
-      <div className="flex-1 px-4 py-5 space-y-4 pb-24">
+    <AppShell header={<AppBar brand title="Feed" />}>
+      <div className="space-y-3 px-4 py-4">
+        <p className="text-[11px] text-ink-muted">Reviews from people you follow.</p>
         {followeeIds.length === 0 ? (
-          <div className="rounded-xl bg-[#FAF7F2] border border-[#EBE4DA] px-4 py-6 text-center space-y-2">
-            <p className="text-xs font-bold text-[#231B16]">Your feed is empty</p>
-            <p className="text-[11px] text-[#6E6259]">
-              Open a venue, check off a dish, then find other diners from the venue page to follow.
-            </p>
-            <Link href="/venues" className="inline-block text-[11px] font-bold text-[#8C4A32] underline">
-              Discover venues
-            </Link>
-          </div>
+          <EmptyState
+            title="Your feed is empty"
+            body="Check off a dish at a venue, then follow other diners from their passport or the venue page."
+            action={
+              <Link href="/venues" className={buttonClass('primary', 'sm')}>
+                Discover venues
+              </Link>
+            }
+          />
         ) : logs.length === 0 ? (
-          <p className="text-center text-xs text-[#6E6259] py-8">
-            Nothing new from people you follow yet.
-          </p>
+          <EmptyState title="Nothing new yet" body="The people you follow have not logged a dish recently." />
         ) : (
-          logs.map((log) => (
-            <ReviewCard key={log.id} log={log} viewerId={me} />
-          ))
+          logs.map((log) => <ReviewCard key={log.id} log={log} viewerId={me} />)
         )}
       </div>
-    </main>
+    </AppShell>
   );
 }

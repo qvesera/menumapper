@@ -3,6 +3,9 @@ import { redirect } from 'next/navigation';
 import { getServerData } from '@/lib/data';
 import { BackendNotice } from '@/components/BackendNotice';
 import { RequestActions } from '@/components/social/FollowControls';
+import { AppBar, AppShell } from '@/components/ui/app-shell';
+import { Avatar } from '@/components/ui/avatar';
+import { Card } from '@/components/ui/surface';
 import type { ConnectionUser } from '@/lib/social';
 
 export const dynamic = 'force-dynamic';
@@ -10,20 +13,23 @@ export const dynamic = 'force-dynamic';
 function UserList({ title, users }: { title: string; users: ConnectionUser[] }) {
   return (
     <section className="space-y-2">
-      <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#6E6259]">
+      <h2 className="text-xs font-extrabold uppercase tracking-wider text-ink-muted">
         {title} ({users.length})
       </h2>
       {users.length === 0 ? (
-        <p className="text-[11px] text-[#6E6259]">Nobody yet.</p>
+        <p className="text-[11px] text-ink-muted">Nobody yet.</p>
       ) : (
-        users.map((u) => (
-          <Link
-            key={u.handle}
-            href={`/u/${u.handle}`}
-            className="block rounded-xl bg-white border border-[#EBE4DA] px-3 py-2.5 hover:border-[#C85A32]/50"
-          >
-            <span className="text-xs font-bold text-[#231B16]">{u.display_name}</span>
-            <span className="text-[11px] font-semibold text-[#6E6259]"> @{u.handle}</span>
+        users.map((user) => (
+          <Link key={user.handle} href={`/u/${user.handle}`} className="block">
+            <Card className="py-2.5 transition-colors duration-150 hover:border-accent/50">
+              <div className="flex items-center gap-2.5">
+                <Avatar name={user.display_name} seed={user.handle} size="sm" />
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-bold text-ink">{user.display_name}</p>
+                  <p className="truncate text-[11px] text-ink-muted">@{user.handle}</p>
+                </div>
+              </div>
+            </Card>
           </Link>
         ))
       )}
@@ -47,15 +53,10 @@ export default async function ConnectionsPage({ params }: { params: Promise<{ ha
   } | null;
 
   return (
-    <main className="app-shell min-h-screen flex flex-col">
-      <header className="flex items-center gap-2 px-4 py-3 border-b border-[#EBE4DA] bg-[#FAF7F2]">
-        <Link href={`/u/${handle}`} className="text-[12px] font-extrabold tracking-tight text-[#231B16]">
-          ← @{handle}
-        </Link>
-      </header>
-      <div className="flex-1 px-4 py-5 space-y-6 pb-24">
+    <AppShell header={<AppBar backHref={`/u/${handle}`} backLabel={`Back to @${handle}`} title={`@${handle}`} brand />}>
+      <div className="space-y-5 px-4 py-4">
         {conn === null ? (
-          <p className="text-xs text-[#6E6259]">This profile is private or does not exist.</p>
+          <p className="text-xs text-ink-muted">This profile is private or does not exist.</p>
         ) : (
           <>
             <RequestActions requests={conn.requests} />
@@ -64,6 +65,6 @@ export default async function ConnectionsPage({ params }: { params: Promise<{ ha
           </>
         )}
       </div>
-    </main>
+    </AppShell>
   );
 }

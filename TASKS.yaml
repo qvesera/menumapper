@@ -1612,7 +1612,7 @@ tasks:
   session_count: 1
 - id: "T-067"
   title: "S3 Shared table: lift table session, room card, cart with inline split chips, split previews, bill card"
-  status: "review"
+  status: "done"
   type: "feat"
   area: "shared-table"
   tier: null
@@ -1641,7 +1641,7 @@ tasks:
   session_count: 1
 - id: "T-068"
   title: "S4 Social surfaces: passport, connections, feed cards, settings, picks and venue history"
-  status: "blocked"
+  status: "in-progress"
   type: "feat"
   area: "social"
   tier: null
@@ -1659,9 +1659,15 @@ tasks:
   assignee: "qvesera"
   created_at: "2027-01-01T17:20:16Z"
   notes: []
-  sessions: []
+  sessions:
+  - start: "2027-01-01T17:49:35Z"
+    end: null
+    measured: true
+    note: ""
+    proof: []
+    effort: null
   spent_min: 0
-  session_count: 0
+  session_count: 1
 - id: "T-069"
   title: "S5 Entry and owner: discover, add place, claim strip, table join, login, backend notice, owner console"
   status: "blocked"
