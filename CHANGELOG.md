@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Copy, page titles and seed messages use a comma, colon, middle dot or hyphen where they used an em dash, so the interface reads in the same voice everywhere
 
+### Added
+
+- Own this place? on the venue page: a signed-in diner who runs a place added by the community can claim it with a contact and a proof note, the claim is reviewed by an operator, and once approved the account becomes the owner with the owner console unlocked and a Verified owner badge on the venue page
+
 ## [0.1.0] - 2026-12-31
 
 First working build. The phases below shipped together as the v1 line; nothing in
