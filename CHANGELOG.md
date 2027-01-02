@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dark theme follows the system setting: the palette moved into CSS variables, so screens, sheets, chips and toasts switch with prefers-color-scheme and the light theme looks the same as before
 - Empty states on connections and the venue history tab use the shared empty state card with a next step instead of a bare line of text
 - Switching bottom nav tabs no longer refetches the page: the client router cache keeps a dynamic route for 30 seconds, so Discover, Table, Feed, Passport and Settings reopen instantly instead of flashing the loading skeleton, and a mutation still calls router.refresh()
+- Bottom nav holds four slots in a new order (Feed, Discover, Table, Passport) and Settings left the bar: it opens from a gear in the passport header, and the Settings page points back to the passport
 
 ### Added
 

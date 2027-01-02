@@ -14,16 +14,19 @@ export async function expectShell(page: Page) {
 }
 
 /**
- * The five bottom-nav slots must sit on one row, left to right. This is the
- * check that catches a stylesheet missing `grid-cols-5`, which stacks them.
+ * The four bottom-nav slots must sit on one row, left to right, in the order
+ * feed, discover, table, passport. This is the check that catches a stylesheet
+ * missing `grid-cols-4`, which stacks them.
  */
 export async function expectBottomNavHorizontal(page: Page) {
   const nav = page.getByRole('navigation', { name: 'Primary' });
   await expect(nav).toBeVisible();
   const links = nav.getByRole('link');
-  await expect(links).toHaveCount(5);
+  await expect(links).toHaveCount(4);
+  const labels = await links.allTextContents();
+  expect(labels.map((l) => l.trim())).toEqual(['Feed', 'Discover', 'Table', 'Passport']);
   const boxes = [];
-  for (let i = 0; i < 5; i += 1) {
+  for (let i = 0; i < 4; i += 1) {
     const box = await links.nth(i).boundingBox();
     expect(box, `nav slot ${i} has a box`).not.toBeNull();
     boxes.push(box!);

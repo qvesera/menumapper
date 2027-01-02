@@ -8,7 +8,8 @@ describe('bottom nav active slot', () => {
     expect(activeNavId('/feed')).toBe('feed');
     expect(activeNavId('/table')).toBe('table');
     expect(activeNavId('/passport')).toBe('passport');
-    expect(activeNavId('/settings')).toBe('settings');
+    // Settings is not a slot: it belongs to the passport page.
+    expect(activeNavId('/settings')).toBe('passport');
   });
 
   it('keeps the slot active on nested routes and query strings', () => {
@@ -17,7 +18,7 @@ describe('bottom nav active slot', () => {
     expect(activeNavId('/u/banana')).toBe('passport');
     expect(activeNavId('/u/banana/connections')).toBe('passport');
     expect(activeNavId('/feed?filter=liked')).toBe('feed');
-    expect(activeNavId('/settings/')).toBe('settings');
+    expect(activeNavId('/settings/')).toBe('passport');
   });
 
   it('returns null where the nav is hidden', () => {
@@ -27,10 +28,15 @@ describe('bottom nav active slot', () => {
     expect(activeNavId('/')).toBeNull();
   });
 
-  it('has five unique destinations', () => {
-    expect(NAV_DESTINATIONS).toHaveLength(5);
-    expect(new Set(NAV_DESTINATIONS.map((d) => d.href)).size).toBe(5);
-    expect(new Set(NAV_DESTINATIONS.map((d) => d.id)).size).toBe(5);
+  it('has four unique destinations in the order feed, discover, table, passport', () => {
+    expect(NAV_DESTINATIONS.map((d) => d.label)).toEqual([
+      'Feed',
+      'Discover',
+      'Table',
+      'Passport',
+    ]);
+    expect(new Set(NAV_DESTINATIONS.map((d) => d.href)).size).toBe(4);
+    expect(new Set(NAV_DESTINATIONS.map((d) => d.id)).size).toBe(4);
   });
 });
 
