@@ -18,7 +18,7 @@ export function ProgressBar({
       aria-valuenow={percent}
       aria-valuemin={0}
       aria-valuemax={100}
-      className={cn('h-2 w-full overflow-hidden rounded-full bg-[#F1EAE1]', className)}
+      className={cn('h-2 w-full overflow-hidden rounded-full bg-strip', className)}
     >
       <div
         className="h-full rounded-full bg-accent transition-[width] duration-300"

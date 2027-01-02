@@ -35,16 +35,16 @@ export function FlagSheet({ dish, onSubmit, onClose }: FlagSheetProps) {
         }}
       >
         <div>
-          <h2 className="text-base font-extrabold tracking-tight text-[#231B16]">
+          <h2 className="text-base font-extrabold tracking-tight text-ink">
             Flag “{dish.name}”
           </h2>
-          <p className="text-[11px] text-[#6E6259] mt-1">
+          <p className="text-[11px] text-ink-muted mt-1">
             Sent to the venue owner for review. Never changes the live menu directly.
           </p>
         </div>
 
         <fieldset>
-          <legend className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]">
+          <legend className="text-[11px] font-extrabold uppercase tracking-wider text-ink-muted">
             What is wrong?
           </legend>
           <div className="mt-2 space-y-1.5">
@@ -58,8 +58,8 @@ export function FlagSheet({ dish, onSubmit, onClose }: FlagSheetProps) {
                 className={cn(
                   'w-full text-left px-3 py-2.5 rounded-xl border text-xs font-semibold transition',
                   type === t.id
-                    ? 'bg-[#F9EBE4] border-[#C85A32] text-[#A64422]'
-                    : 'bg-white border-[#EBE4DA] text-[#231B16] hover:bg-[#FAF7F2]'
+                    ? 'bg-accent-soft border-accent text-accent-dark'
+                    : 'bg-card border-line text-ink hover:bg-cream'
                 )}
               >
                 {t.label}
@@ -71,7 +71,7 @@ export function FlagSheet({ dish, onSubmit, onClose }: FlagSheetProps) {
         <div>
           <label
             htmlFor="flagNote"
-            className="block text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]"
+            className="block text-[11px] font-extrabold uppercase tracking-wider text-ink-muted"
           >
             Details (optional)
           </label>
@@ -81,13 +81,13 @@ export function FlagSheet({ dish, onSubmit, onClose }: FlagSheetProps) {
             onChange={(e) => setNote(e.target.value)}
             rows={3}
             maxLength={500}
-            className="mt-2 w-full rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
+            className="mt-2 w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
           />
         </div>
 
         <button
           type="submit"
-          className="w-full rounded-xl bg-[#C85A32] py-3 text-xs font-bold text-white shadow-sm active:scale-95"
+          className="w-full rounded-xl bg-accent py-3 text-xs font-bold text-white shadow-sm active:scale-95"
         >
           Send flag
         </button>

@@ -5,19 +5,28 @@ import { BackendNotice } from '@/components/BackendNotice';
 import { RequestActions } from '@/components/social/FollowControls';
 import { AppBar, AppShell } from '@/components/ui/app-shell';
 import { Avatar } from '@/components/ui/avatar';
-import { Card } from '@/components/ui/surface';
+import { buttonClass } from '@/components/ui/button';
+import { Card, EmptyState } from '@/components/ui/surface';
 import type { ConnectionUser } from '@/lib/social';
 
 export const dynamic = 'force-dynamic';
 
-function UserList({ title, users }: { title: string; users: ConnectionUser[] }) {
+function UserList({
+  title,
+  users,
+  emptyBody,
+}: {
+  title: string;
+  users: ConnectionUser[];
+  emptyBody: string;
+}) {
   return (
     <section className="space-y-2">
       <h2 className="text-xs font-extrabold uppercase tracking-wider text-ink-muted">
         {title} ({users.length})
       </h2>
       {users.length === 0 ? (
-        <p className="text-[11px] text-ink-muted">Nobody yet.</p>
+        <EmptyState title="Nobody here yet" body={emptyBody} />
       ) : (
         users.map((user) => (
           <Link key={user.handle} href={`/u/${user.handle}`} className="block">
@@ -56,12 +65,28 @@ export default async function ConnectionsPage({ params }: { params: Promise<{ ha
     <AppShell header={<AppBar backHref={`/u/${handle}`} backLabel={`Back to @${handle}`} title={`@${handle}`} brand />}>
       <div className="space-y-5 px-4 py-4">
         {conn === null ? (
-          <p className="text-xs text-ink-muted">This profile is private or does not exist.</p>
+          <EmptyState
+            title={`@${handle} is private or does not exist`}
+            body="Once the profile is public, the people it follows and its followers show up here."
+            action={
+              <Link href="/venues" className={`${buttonClass('secondary', 'sm')}`}>
+                Discover venues
+              </Link>
+            }
+          />
         ) : (
           <>
             <RequestActions requests={conn.requests} />
-            <UserList title="Followers" users={conn.followers} />
-            <UserList title="Following" users={conn.following} />
+            <UserList
+              title="Followers"
+              users={conn.followers}
+              emptyBody="Diners who follow this account show up here."
+            />
+            <UserList
+              title="Following"
+              users={conn.following}
+              emptyBody="Accounts this diner follows show up here."
+            />
           </>
         )}
       </div>

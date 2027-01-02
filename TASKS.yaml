@@ -683,27 +683,33 @@ tasks:
   session_count: 0
 - id: "T-030"
   title: "Share cards and deep links for a menu, a review, a shared table"
-  status: "backlog"
+  status: "review"
   type: "feat"
   area: "social"
   tier: null
   estimate_min: 360
   estimate_basis: "cli"
   issue: 28
-  pr: null
+  pr: 82
   internal: false
   milestone: null
   blocked_by: []
   parent: null
   source: "roadmap:deferred"
-  time_source: null
+  time_source: "measured"
   reporter: null
   assignee: "qvesera"
   created_at: "2027-01-01T12:29:48Z"
-  notes: []
-  sessions: []
-  spent_min: 0
-  session_count: 0
+  notes: ["2027-01-01T21:10:57Z · branch feat/ui-polish-share-cards pushed, PR blocked: GitHub API rate limit exceeded, open with gh pr create then attach-pr", "2027-01-01T21:20:40Z · pr-metadata 82 applied by hand over the REST API (labels enhancement, size:m, category:social, category:ui, status:review; assignee qvesera) because gh pr view hit the GraphQL rate limit; re-run pr-metadata 82 later to confirm it is a no-op"]
+  sessions:
+  - start: "2027-01-01T20:51:43Z"
+    end: "2027-01-01T21:08:58Z"
+    measured: true
+    note: "share payload lib with tests, ShareButton on the venue cover and review cards, table invite share path, review deep links by anchor, generateMetadata for venue, passport and table code, root opengraph-image, metadataBase from NEXT_PUBLIC_SITE_URL, getServerData cached per request"
+    proof: ["749d60c"]
+    effort: {commits: 1, files: 15, insertions: 490, deletions: 7}
+  spent_min: 17
+  session_count: 1
 - id: "T-031"
   title: "Owner analytics and insights (views, saves, popular dishes, verification trend)"
   status: "backlog"
@@ -1699,27 +1705,33 @@ tasks:
   session_count: 1
 - id: "T-070"
   title: "S6 UI polish follow-up: dark theme, share cards, skeleton and empty states"
-  status: "triaged"
+  status: "review"
   type: "feat"
   area: "ui"
   tier: null
   estimate_min: 360
   estimate_basis: "cli"
   issue: 71
-  pr: null
+  pr: 82
   internal: false
   milestone: null
   blocked_by: ["T-065", "T-066", "T-067", "T-068", "T-069"]
   parent: null
   source: null
-  time_source: null
+  time_source: "measured"
   reporter: null
   assignee: "qvesera"
   created_at: "2027-01-01T17:20:16Z"
-  notes: []
-  sessions: []
-  spent_min: 0
-  session_count: 0
+  notes: ["2027-01-01T21:10:57Z · branch feat/ui-polish-share-cards pushed, PR blocked: GitHub API rate limit exceeded, open with gh pr create then attach-pr", "2027-01-01T21:20:40Z · pr-metadata 82 applied by hand over the REST API (labels enhancement, size:m, category:social, category:ui, status:review; assignee qvesera) because gh pr view hit the GraphQL rate limit; re-run pr-metadata 82 later to confirm it is a no-op"]
+  sessions:
+  - start: "2027-01-01T20:38:31Z"
+    end: "2027-01-01T20:51:41Z"
+    measured: true
+    note: "dark theme via CSS variable channels and a prefers-color-scheme block, hard-coded hex utilities swept onto tokens, skeleton primitive plus loading files for Discover, venue and the shared table (signed-in routes keep their redirect), empty states on connections and venue history; share cards are T-030 on this same branch"
+    proof: ["f046691", "95c0b3d"]
+    effort: {commits: 2, files: 44, insertions: 494, deletions: 227}
+  spent_min: 13
+  session_count: 1
 - id: "T-071"
   title: "Playwright e2e and visual tests; fix the service worker serving stale stylesheets"
   status: "review"
@@ -1777,4 +1789,149 @@ tasks:
     proof: ["e680ce2", "#81"]
     effort: {commits: 1, files: 22, insertions: 1867, deletions: 598}
   spent_min: 36
+  session_count: 1
+- id: "T-073"
+  title: "Dark mode contrast: passport hero card, active filter chip, table room card and pill picks use bg-ink text-white, which turns into white text on a near-white card when ink flips in dark mode"
+  status: "review"
+  type: "fix"
+  area: "ui"
+  tier: null
+  estimate_min: 120
+  estimate_basis: "type-default"
+  issue: 83
+  pr: 82
+  internal: false
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: "gh#83"
+  time_source: "measured"
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T21:45:04Z"
+  notes: []
+  sessions:
+  - start: "2027-01-01T21:45:04Z"
+    end: "2027-01-01T21:49:08Z"
+    measured: true
+    note: "hero and hero-ink tokens so the passport card, table room card, active chip, split picker pill and dish table toggle stay dark with light text in both themes"
+    proof: ["1ceb0ee"]
+    effort: {commits: 1, files: 8, insertions: 20, deletions: 5}
+  spent_min: 4
+  session_count: 1
+- id: "T-074"
+  title: "Discover kind chip rail scrolls vertically instead of horizontally: the 44px tap target of a chip overflows the 31px scroll row, so a swipe pan the rail up and down"
+  status: "review"
+  type: "fix"
+  area: "ui"
+  tier: null
+  estimate_min: 120
+  estimate_basis: "type-default"
+  issue: 84
+  pr: 82
+  internal: false
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: "gh#84"
+  time_source: "measured"
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T21:49:11Z"
+  notes: []
+  sessions:
+  - start: "2027-01-01T21:49:11Z"
+    end: "2027-01-01T21:52:28Z"
+    measured: true
+    note: "chip rail is 44px with overflow-y-hidden and touch-pan-x on Discover and the venue menu, plus expectHorizontalRail in tests/helpers.ts and its call in the Discover spec"
+    proof: ["cae2936"]
+    effort: {commits: 1, files: 5, insertions: 34, deletions: 3}
+  spent_min: 3
+  session_count: 1
+- id: "T-075"
+  title: "Selected state is invisible in dark mode: the active chip, the split picker pill, the dish table toggle and the segmented control use a dark surface that the card and strip tokens barely distinguish"
+  status: "review"
+  type: "fix"
+  area: "ui"
+  tier: null
+  estimate_min: 120
+  estimate_basis: "type-default"
+  issue: 85
+  pr: 82
+  internal: false
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: "gh#85"
+  time_source: "measured"
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-01T21:52:32Z"
+  notes: []
+  sessions:
+  - start: "2027-01-01T21:52:32Z"
+    end: "2027-01-01T22:04:14Z"
+    measured: true
+    note: "selected and selected-ink tokens that invert with the theme, active chip, split picker pill and dish toggle on them, segmented control inverts under prefers-color-scheme, Discover spec gains a dark contrast assertion and a colour normaliser, discover and venue-menu screenshot baselines re-shot"
+    proof: ["5e87cec", "#82"]
+    effort: {commits: 1, files: 12, insertions: 91, deletions: 9}
+  spent_min: 12
+  session_count: 1
+- id: "T-076"
+  title: "Bottom nav tab switches refetch and flash the loading skeleton: keep a short client cache so a revisit renders from cache"
+  status: "review"
+  type: "feat"
+  area: "performance"
+  tier: null
+  estimate_min: 90
+  estimate_basis: "cli"
+  issue: null
+  pr: 82
+  internal: true
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: null
+  time_source: "measured"
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-02T06:35:04Z"
+  notes: []
+  sessions:
+  - start: "2027-01-02T06:35:11Z"
+    end: "2027-01-02T06:43:48Z"
+    measured: true
+    note: "experimental.staleTimes dynamic 30 static 300 in next.config.js, changelog and README, Discover spec gains a cache test that ignores prefetch requests; measured 1,2,1,1,1 to 1,1,0,0,0 RSC per switch"
+    proof: ["3764514"]
+    effort: {commits: 1, files: 4, insertions: 46, deletions: 0}
+  spent_min: 9
+  session_count: 1
+- id: "T-077"
+  title: "Discover: search people by handle and display name so a diner can find and follow friends"
+  status: "review"
+  type: "feat"
+  area: "social"
+  tier: null
+  estimate_min: 120
+  estimate_basis: "cli"
+  issue: null
+  pr: 82
+  internal: true
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: null
+  time_source: "measured"
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-02T06:43:48Z"
+  notes: []
+  sessions:
+  - start: "2027-01-02T06:43:48Z"
+    end: "2027-01-02T07:01:18Z"
+    measured: true
+    note: "lib/people.ts with normalize, handle test, filter builder and merge plus 10 tests, socialApi.searchPeople over a fuzzy public query and get_profile, PeopleSearch on Discover with debounce and request guard, tests/e2e/people.spec.ts, live checks: exact handle resolves the private owner account as private profile, partial handle and display name match own public row, guest sees the sign-in prompt"
+    proof: ["65d8450", "c96adda", "#82"]
+    effort: {commits: 2, files: 9, insertions: 423, deletions: 0}
+  spent_min: 18
   session_count: 1

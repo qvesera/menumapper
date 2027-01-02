@@ -17,6 +17,7 @@ import { VenueHistoryTab } from '@/components/VenueHistoryTab';
 import { DinerMissingDish } from '@/components/DinerMissingDish';
 import { CommunityDishes } from '@/components/CommunityDishes';
 import { OwnPlaceButton } from '@/components/OwnPlaceButton';
+import { ShareButton } from '@/components/ShareButton';
 import { RateNoteSheet, type RateTarget } from '@/components/RateNoteSheet';
 import { FlagSheet, type ReportType } from '@/components/FlagSheet';
 import {
@@ -388,12 +389,22 @@ function VenueScreen({
           <div className="absolute left-0 right-0 top-0 flex items-center justify-between px-4 pt-3.5">
             <Link
               href="/venues"
-              className="flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 shadow-sm backdrop-blur"
+              className="flex items-center gap-1.5 rounded-full bg-card/90 px-2.5 py-1 shadow-sm backdrop-blur"
             >
               <NotebookPen className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               <span className="text-[11px] font-bold tracking-tight text-ink">DishLog</span>
             </Link>
             <div className="flex items-center gap-2">
+              <ShareButton
+                target={{
+                  kind: 'venue',
+                  slug: venue.slug,
+                  name: venue.name,
+                  detail: placeLocation(venue.area, venue.city),
+                }}
+                label={`Share ${venue.name}`}
+                onToast={showToast}
+              />
               <button
                 type="button"
                 onClick={() => {
@@ -415,7 +426,7 @@ function VenueScreen({
               ) : (
                 <Link
                   href={`/login?next=/venue/${venue.slug}`}
-                  className="rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-bold text-ink backdrop-blur"
+                  className="rounded-full bg-card/90 px-3 py-1.5 text-[11px] font-bold text-ink backdrop-blur"
                 >
                   Sign in
                 </Link>
@@ -443,7 +454,7 @@ function VenueScreen({
                 </span>
               ))}
               {venue.isSample && (
-                <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold">
+                <span className="rounded-full bg-card/20 px-2 py-0.5 text-[10px] font-semibold">
                   Sample data
                 </span>
               )}
@@ -451,10 +462,10 @@ function VenueScreen({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 border-b border-[#E7DDD0] bg-strip px-4 py-2">
+        <div className="flex items-center justify-between gap-2 border-b border-line bg-strip px-4 py-2">
           <div className="flex min-w-0 items-center gap-1.5">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-verified" aria-hidden="true" />
-            <p className="truncate text-[11px] font-medium text-[#4E4239]">
+            <p className="truncate text-[11px] font-medium text-ink-muted">
               {freshnessLabel(verification.freshness, verification)}
               {myVote ? ` · ${voteLabel(myVote)}` : ''}
             </p>
@@ -464,7 +475,7 @@ function VenueScreen({
               id="btnVerifyYes"
               type="button"
               onClick={() => void vote('accurate')}
-              className="rounded-full border border-[#DCD2C4] bg-white px-2.5 py-0.5 text-[10px] font-semibold text-verified transition-colors duration-150 hover:bg-[#ECF7F0]"
+              className="rounded-full border border-line bg-card px-2.5 py-0.5 text-[10px] font-semibold text-verified transition-colors duration-150 hover:bg-[var(--success-bg)]"
             >
               Still accurate?
             </button>
@@ -472,7 +483,7 @@ function VenueScreen({
               id="btnVerifyFlag"
               type="button"
               onClick={() => void vote('changed')}
-              className="rounded-full border border-[#DCD2C4] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#8C4A32] transition-colors duration-150 hover:bg-accent-soft"
+              className="rounded-full border border-line bg-card px-2 py-0.5 text-[10px] font-semibold text-accent-dark transition-colors duration-150 hover:bg-accent-soft"
             >
               Changed
             </button>
@@ -588,7 +599,7 @@ function VenueScreen({
                         {review.rating ? <Stars value={review.rating} /> : null}
                       </div>
                       {review.note && (
-                        <p className="text-[11px] leading-relaxed text-[#5B4F46]">“{review.note}”</p>
+                        <p className="text-[11px] leading-relaxed text-ink-muted">“{review.note}”</p>
                       )}
                       {review.likes > 0 && <p className="text-[10px] text-ink-muted">♥ {review.likes}</p>}
                     </Card>

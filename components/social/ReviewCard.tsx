@@ -8,6 +8,7 @@ import { format } from 'date-fns';
 import { createClient } from '@/lib/supabase/client';
 import { socialApi, socialErrorMessage } from '@/lib/social';
 import { Card } from '@/components/ui/surface';
+import { ShareButton } from '@/components/ShareButton';
 import { Avatar } from '@/components/ui/avatar';
 import { Stars } from '@/components/ui/stars';
 import { Tag } from '@/components/ui/chip';
@@ -80,7 +81,7 @@ export function ReviewCard({ log, viewerId, showVisibility }: ReviewCardProps) {
   };
 
   return (
-    <Card className="space-y-2 py-2.5">
+    <Card id={`log-${log.id}`} className="space-y-2 py-2.5">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <Avatar name={log.authorName} seed={log.authorHandle ?? log.authorId} size="sm" />
@@ -118,9 +119,9 @@ export function ReviewCard({ log, viewerId, showVisibility }: ReviewCardProps) {
         {showVisibility && log.visibility && <Tag>{log.visibility}</Tag>}
       </div>
 
-      {log.note && <p className="text-[11px] leading-relaxed text-[#5B4F46]">“{log.note}”</p>}
+      {log.note && <p className="text-[11px] leading-relaxed text-ink-muted">“{log.note}”</p>}
 
-      <div className="flex items-center gap-3 border-t border-[#F4EEE6] pt-1.5">
+      <div className="flex items-center gap-3 border-t border-line pt-1.5">
         <button
           type="button"
           disabled={busy}
@@ -131,15 +132,30 @@ export function ReviewCard({ log, viewerId, showVisibility }: ReviewCardProps) {
             log.likedByMe ? 'text-danger' : 'text-ink-muted hover:text-danger'
           )}
         >
-          <Heart className={cn('h-3 w-3', log.likedByMe && 'fill-[#B83227]')} aria-hidden="true" />
+          <Heart className={cn('h-3 w-3', log.likedByMe && 'fill-danger')} aria-hidden="true" />
           {log.likes > 0 ? log.likes : 'Like'}
         </button>
+        {log.authorHandle && (
+          <ShareButton
+            target={{
+              kind: 'review',
+              handle: log.authorHandle,
+              logId: log.id,
+              dishName: log.dishName,
+              venueName: log.venueName,
+            }}
+            label={`Share ${log.authorName}'s review of ${log.dishName}`}
+            tone="plain"
+            className="tap-target h-6 w-6"
+            onToast={setMsg}
+          />
+        )}
         {viewerId && viewerId !== log.authorId && (
           <button
             type="button"
             disabled={busy}
             onClick={() => void report()}
-            className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#8C7E73] transition-colors duration-150 hover:text-danger disabled:opacity-50"
+            className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink-muted transition-colors duration-150 hover:text-danger disabled:opacity-50"
           >
             <Flag className="h-3 w-3" aria-hidden="true" /> Report
           </button>

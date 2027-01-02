@@ -106,14 +106,14 @@ export function OwnerReports({ reports, dishNames, onToast }: OwnerReportsProps)
                   {!isOpen && <Tag tone={report.status === 'resolved' ? 'verified' : 'neutral'}>{report.status}</Tag>}
                 </div>
 
-                {report.note && <p className="text-[11px] leading-relaxed text-[#5B4F46]">“{report.note}”</p>}
+                {report.note && <p className="text-[11px] leading-relaxed text-ink-muted">“{report.note}”</p>}
 
                 {report.resolution_note && (
                   <p className="text-[10px] text-ink-muted">Your note: {report.resolution_note}</p>
                 )}
 
                 {isOpen && (
-                  <div className="flex gap-2 border-t border-[#F2ECE3] pt-2">
+                  <div className="flex gap-2 border-t border-line pt-2">
                     <Button
                       size="sm"
                       disabled={busyId === report.id}
@@ -169,7 +169,7 @@ export function OwnerReports({ reports, dishNames, onToast }: OwnerReportsProps)
               rows={2}
               maxLength={300}
               placeholder="e.g. Confirmed with the kitchen, updating the draft"
-              className="mt-1.5 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
             />
           </div>
           <div className="flex gap-2">

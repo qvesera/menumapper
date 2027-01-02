@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { PEOPLE_MIN_QUERY, PEOPLE_SEARCH_LIMIT, isHandleTerm, mergePeople, normalizePeopleQuery, peopleFilter, type PersonResult } from './people';
 
 export interface PublicProfile {
   id: string;
@@ -72,6 +73,11 @@ async function rpc<T>(db: SupabaseClient, fn: string, args: Record<string, unkno
   return data as T;
 }
 
+/** `get_profile` and `list_blocks`, named so the search below can call them. */
+const getProfile = (db: SupabaseClient, handle: string) =>
+  rpc<ProfileResponse | null>(db, 'get_profile', { p_handle: handle });
+const listBlocks = (db: SupabaseClient) => rpc<ConnectionUser[]>(db, 'list_blocks', {});
+
 export const socialApi = {
   follow: (db: SupabaseClient, handle: string) =>
     rpc<'accepted' | 'pending'>(db, 'follow_user', { p_handle: handle }),
@@ -106,4 +112,61 @@ export const socialApi = {
     } | null>(db, 'list_connections', { p_handle: handle }),
   listBlocks: (db: SupabaseClient) =>
     rpc<ConnectionUser[]>(db, 'list_blocks', {}),
+  getProfile,
+  /**
+   * Discover's people search: an RLS-filtered fuzzy match over public profiles
+   * plus an exact handle lookup that also resolves private accounts, with
+   * blocked handles dropped in both directions. Nothing here widens what RLS
+   * and `get_profile` already allow.
+   */
+  searchPeople: async (
+    db: SupabaseClient,
+    rawQuery: string,
+    limit = PEOPLE_SEARCH_LIMIT
+  ): Promise<PersonResult[]> => {
+    const term = normalizePeopleQuery(rawQuery);
+    if (term.length < PEOPLE_MIN_QUERY) return [];
+    const filter = peopleFilter(term);
+
+    const [fuzzyRows, exactPerson, blocked] = await Promise.all([
+      filter
+        ? db
+            .from('profiles')
+            .select('handle, display_name, city')
+            .or(filter)
+            .order('handle')
+            .limit(limit)
+            .then(({ data, error }) => {
+              if (error) throw new Error(error.message);
+              return (data ?? []) as { handle: string; display_name: string | null; city: string | null }[];
+            })
+        : Promise.resolve([]),
+      isHandleTerm(term) ? getProfile(db, term) : Promise.resolve(null),
+      listBlocks(db),
+    ]);
+
+    const blockedHandles = new Set(blocked.map((row) => row.handle));
+    const fuzzy: PersonResult[] = fuzzyRows
+      .filter((row) => !blockedHandles.has(row.handle))
+      .map((row) => ({
+        handle: row.handle,
+        display_name: row.display_name,
+        city: row.city,
+        is_private: false,
+      }));
+
+    let exact: PersonResult | null = null;
+    if (exactPerson && !blockedHandles.has(term)) {
+      exact = exactPerson.hidden
+        ? { handle: exactPerson.handle ?? term, display_name: null, city: null, is_private: true }
+        : {
+            handle: exactPerson.profile?.handle ?? term,
+            display_name: exactPerson.profile?.display_name ?? null,
+            city: exactPerson.profile?.city ?? null,
+            is_private: false,
+          };
+    }
+
+    return mergePeople(fuzzy, exact).slice(0, limit);
+  },
 };

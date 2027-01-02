@@ -1,7 +1,11 @@
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
+import type { Metadata } from 'next';
 import { getServerData } from '@/lib/data';
 import { BackendNotice } from '@/components/BackendNotice';
 import { VenueShell } from '@/components/VenueShell';
+import { placeLocation } from '@/lib/place';
+import { cuisineLabel, kindLabel } from '@/lib/taxonomy';
 import type { VerificationCounts } from '@/lib/types';
 import type { DishProposal } from '@/lib/community';
 import type { VenueClaim } from '@/lib/claims';
@@ -14,13 +18,50 @@ const EMPTY_COUNTS: VerificationCounts = {
   freshness: 'unverified',
 };
 
+/** Shared by the page and its metadata so the venue is read once per request. */
+const loadVenue = cache(async (slug: string) => {
+  const data = await getServerData();
+  if (!data) return null;
+  return data.repo.getVenue(slug);
+});
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const venue = await loadVenue(slug);
+  if (!venue) return { title: 'Venue · DishLog' };
+
+  const detail = [
+    placeLocation(venue.area, venue.city),
+    (venue.cuisines ?? []).map(cuisineLabel).filter(Boolean).join(', ') || venue.cuisine,
+    kindLabel(venue.kindSlug),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const description = `${venue.name}${detail ? `, ${detail}` : ''}. Menu, dish check-offs, ratings and picks on DishLog.`;
+
+  return {
+    title: `${venue.name} · DishLog`,
+    description,
+    openGraph: {
+      title: `${venue.name} · DishLog`,
+      description,
+      siteName: 'DishLog',
+      type: 'website',
+    },
+  };
+}
+
 export default async function VenuePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const data = await getServerData();
   if (!data) return <BackendNotice />;
   const { repo, user } = data;
 
-  const venue = await repo.getVenue(slug);
+  const venue = await loadVenue(slug);
   if (!venue) notFound();
 
   const menu = await repo.getPublishedMenu(venue.id);

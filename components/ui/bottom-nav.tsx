@@ -22,7 +22,7 @@ export function BottomNav({ tableBadge = 0 }: { tableBadge?: number }) {
   return (
     <nav
       aria-label="Primary"
-      className="bottom-nav fixed bottom-0 left-1/2 z-40 w-full max-w-[440px] -translate-x-1/2 border-t border-[#E8E0D5] bg-white/95 px-2 pt-2 shadow-nav backdrop-blur"
+      className="bottom-nav fixed bottom-0 left-1/2 z-40 w-full max-w-[440px] -translate-x-1/2 border-t border-line bg-card/95 px-2 pt-2 shadow-nav backdrop-blur"
     >
       <ul className="grid grid-cols-5 gap-1">
         {NAV_DESTINATIONS.map((destination) => {

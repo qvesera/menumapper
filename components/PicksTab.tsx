@@ -68,7 +68,7 @@ export function PicksTab({ dishes, dishLogs }: PicksTabProps) {
                     <span className="text-[10px] font-semibold text-ink-muted">Unrated</span>
                   )}
                 </div>
-                {log.note && <p className="mt-1.5 text-[11px] text-[#5B4F46]">“{log.note}”</p>}
+                {log.note && <p className="mt-1.5 text-[11px] text-ink-muted">“{log.note}”</p>}
                 {log.tags.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1">
                     {log.tags.map((tag) => (
@@ -78,7 +78,7 @@ export function PicksTab({ dishes, dishLogs }: PicksTabProps) {
                     ))}
                   </div>
                 )}
-                <p className="mt-2 text-[10px] tabular-nums text-[#8C7E73]">
+                <p className="mt-2 text-[10px] tabular-nums text-ink-muted">
                   {formatMenuPrice(dish.priceMinor)}
                 </p>
               </div>

@@ -28,7 +28,7 @@ export function Stars({ value, max = 5, onChange, label = 'Rating', size = 'sm',
           <Star
             key={star}
             aria-hidden="true"
-            className={cn(SIZES[size], star <= value ? 'fill-star text-star' : 'text-[#D3C8BA]')}
+            className={cn(SIZES[size], star <= value ? 'fill-star text-star' : 'text-line')}
           />
         ))}
       </span>
@@ -48,7 +48,7 @@ export function Stars({ value, max = 5, onChange, label = 'Rating', size = 'sm',
         >
           <Star
             aria-hidden="true"
-            className={cn(SIZES[size], star <= value ? 'fill-star text-star' : 'text-[#D3C8BA]')}
+            className={cn(SIZES[size], star <= value ? 'fill-star text-star' : 'text-line')}
           />
         </button>
       ))}

@@ -108,7 +108,7 @@ export function CommunityDishes({
 
       {verifiedGroups.map(({ category, items }) => (
         <div key={category.slug} className="space-y-2">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8C7E73]">{category.label}</p>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">{category.label}</p>
           {items.map((p) => {
             const vd = p.venue_dish_id ?? null;
             const myLog = vd ? logByVd.get(vd) : undefined;
@@ -130,17 +130,17 @@ export function CommunityDishes({
                       <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">{p.description}</p>
                     )}
                     {avg && avg.count > 0 && (
-                      <p className="mt-1 text-[10px] font-semibold text-[#A64422]">
+                      <p className="mt-1 text-[10px] font-semibold text-accent-dark">
                         ★ {avg.avg.toFixed(1)} · {avg.count} rating{avg.count === 1 ? '' : 's'}
                       </p>
                     )}
                   </div>
-                  <span className="shrink-0 text-[11px] font-bold tabular-nums text-[#A64422]">
+                  <span className="shrink-0 text-[11px] font-bold tabular-nums text-accent-dark">
                     {formatMenuPrice(p.price_minor)}
                   </span>
                 </div>
                 {vd && (
-                  <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#F2ECE3] pt-2">
+                  <div className="mt-2 flex items-center justify-between gap-2 border-t border-line pt-2">
                     <Stars
                       value={myRating}
                       label={`Rate ${p.name}`}
@@ -179,7 +179,7 @@ export function CommunityDishes({
 
       {pending.length > 0 && (
         <div className="space-y-2">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8C7E73]">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
             Needs confirmation ({pending.length})
           </p>
           {pending.map((p) => {

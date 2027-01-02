@@ -18,17 +18,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Social surfaces rebuilt: passport view with visited place accordion and filters, redesigned feed and review cards, connections list, and sectioned settings with visibility controls
 - Discover, login, claim strip and owner console rebuilt on the app shell: kind chips, filter sheet and tried counts on Discover; sectioned owner console with segmented views and stat cards
 - Owner console redesigned: attention-first overview, reports and scans inboxes, sheet-based dish editor with explicit save, publish confirmation sheet, and category and dish reordering
+- Dark theme follows the system setting: the palette moved into CSS variables, so screens, sheets, chips and toasts switch with prefers-color-scheme and the light theme looks the same as before
+- Empty states on connections and the venue history tab use the shared empty state card with a next step instead of a bare line of text
+- Switching bottom nav tabs no longer refetches the page: the client router cache keeps a dynamic route for 30 seconds, so Discover, Table, Feed, Passport and Settings reopen instantly instead of flashing the loading skeleton, and a mutation still calls router.refresh()
 
 ### Added
 
 - Own this place? on the venue page: a signed-in diner who runs a place added by the community can claim it with a contact and a proof note, the claim is reviewed by an operator, and once approved the account becomes the owner with the owner console unlocked and a Verified owner badge on the venue page
 - Playwright end-to-end and visual test suite: layout and token assertions, dish sheet and table flows, service worker reload check and committed screenshot baselines
 - Owner console demo fixtures script and Playwright owner functional and visual tests
+- Skeleton placeholders while a screen loads on Discover, a venue and the shared table, each announced to screen readers as loading; the signed-in screens keep their server redirect instead, because a loading file would turn that redirect into a streamed page
+- Share sheets on a venue, a review and a shared table: phones get the native share sheet, other browsers copy the link, and the link opens straight at the menu, the diner's passport log or the table join
+- Link previews name what is shared: a venue card carries the name, area, cuisine and kind, a passport carries the display name and stats, a table carries the room code, and every route falls back to a DishLog preview image
+- Discover can find people by username or display name: typing a handle opens that diner's passport, an exact handle also finds a private account (marked private profile, so the follow request control is reachable), guests are told to sign in, and blocked accounts stay out of the results
 
 ### Fixed
 
 - Service worker no longer serves stale stylesheets: network-first for pages and assets, cache name bumped and registration skipped in dev
 - Venue location line no longer repeats the city when the area already names it
+- Dark theme contrast on the surfaces that stay dark on purpose: the passport hero card, the active filter chip, the table room card and the table toggle on a dish card use a dedicated hero surface token, so their text no longer washes out when the ink token flips
+- Discover and venue menu filter chips scroll sideways only: the chip rail is now tall enough for the 44px tap target and hides vertical overflow, so a swipe pans the chips instead of the row
+- Selected state reads in dark mode: the active filter chip, the split picker pill, the dish table toggle and the segmented control now invert to a light pill with dark text instead of using a dark surface that the background barely separated
 
 ## [0.1.0] - 2026-12-31
 

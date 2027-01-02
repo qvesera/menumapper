@@ -129,7 +129,7 @@ export function DinerMissingDish({
           <button
             type="button"
             onClick={() => setInternalOpen(true)}
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-accent py-2.5 text-[11px] font-bold text-[#8C4A32]"
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-accent py-2.5 text-[11px] font-bold text-accent-dark"
           >
             <UtensilsCrossed className="h-3.5 w-3.5" aria-hidden="true" /> Add a dish that&apos;s missing
           </button>
@@ -139,10 +139,10 @@ export function DinerMissingDish({
       <Sheet open={open} onClose={close} label="Add a missing dish">
         <form onSubmit={submit} className="pt-6 space-y-4">
           <div>
-            <h2 className="text-base font-extrabold tracking-tight text-[#231B16]">
+            <h2 className="text-base font-extrabold tracking-tight text-ink">
               Add a missing dish
             </h2>
-            <p className="text-[11px] text-[#6E6259] mt-1">
+            <p className="text-[11px] text-ink-muted mt-1">
               Other diners confirm it: 3 confirmations and it appears under Community dishes.
               The menu itself is not changed.
             </p>
@@ -151,7 +151,7 @@ export function DinerMissingDish({
           <div>
             <label
               htmlFor="missingDishName"
-              className="block text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]"
+              className="block text-[11px] font-extrabold uppercase tracking-wider text-ink-muted"
             >
               Dish name
             </label>
@@ -162,7 +162,7 @@ export function DinerMissingDish({
               maxLength={120}
               required
               placeholder="e.g. Kulcha"
-              className="mt-2 w-full rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
+              className="mt-2 w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
 
@@ -170,7 +170,7 @@ export function DinerMissingDish({
             <div className="flex-1">
               <label
                 htmlFor="missingDishPrice"
-                className="block text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]"
+                className="block text-[11px] font-extrabold uppercase tracking-wider text-ink-muted"
               >
                 Price (₹, optional)
               </label>
@@ -180,11 +180,11 @@ export function DinerMissingDish({
                 onChange={(e) => setPrice(e.target.value)}
                 inputMode="decimal"
                 placeholder="60"
-                className="mt-2 w-full rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
+                className="mt-2 w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
               />
             </div>
             <fieldset>
-              <legend className="block text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]">
+              <legend className="block text-[11px] font-extrabold uppercase tracking-wider text-ink-muted">
                 Type
               </legend>
               <div className="mt-2 flex gap-2" role="radiogroup" aria-label="Veg or non-veg">
@@ -198,8 +198,8 @@ export function DinerMissingDish({
                     className={cn(
                       'rounded-xl border px-3 py-2 text-[11px] font-bold transition',
                       dietary === option
-                        ? 'bg-[#C85A32] text-white border-[#C85A32]'
-                        : 'bg-white text-[#6E6259] border-[#EBE4DA]'
+                        ? 'bg-accent text-white border-accent'
+                        : 'bg-card text-ink-muted border-line'
                     )}
                   >
                     {option === 'veg' ? 'Veg' : 'Non-veg'}
@@ -212,7 +212,7 @@ export function DinerMissingDish({
           <div>
             <label
               htmlFor="missingDishCategory"
-              className="block text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]"
+              className="block text-[11px] font-extrabold uppercase tracking-wider text-ink-muted"
             >
               Category
             </label>
@@ -220,7 +220,7 @@ export function DinerMissingDish({
               id="missingDishCategory"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
+              className="mt-2 w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
             >
               {DISH_CATEGORIES.map((c) => (
                 <option key={c.slug} value={c.slug}>
@@ -233,7 +233,7 @@ export function DinerMissingDish({
           <div>
             <label
               htmlFor="missingDishNote"
-              className="block text-[11px] font-extrabold uppercase tracking-wider text-[#6E6259]"
+              className="block text-[11px] font-extrabold uppercase tracking-wider text-ink-muted"
             >
               Note (optional)
             </label>
@@ -244,7 +244,7 @@ export function DinerMissingDish({
               rows={2}
               maxLength={300}
               placeholder="Where it is on the menu, portion size…"
-              className="mt-2 w-full rounded-xl border border-[#EBE4DA] bg-white px-3 py-2 text-sm text-[#231B16] focus:outline-none focus:ring-2 focus:ring-[#C85A32]"
+              className="mt-2 w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
 
@@ -252,7 +252,7 @@ export function DinerMissingDish({
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="w-full rounded-xl border border-[#EBE4DA] bg-white py-2.5 text-[11px] font-bold text-[#231B16]"
+              className="w-full rounded-xl border border-line bg-card py-2.5 text-[11px] font-bold text-ink"
             >
               {files.length > 0
                 ? `${files.length} photo${files.length === 1 ? '' : 's'} attached`
@@ -272,7 +272,7 @@ export function DinerMissingDish({
                 e.target.value = '';
               }}
             />
-            <p className="text-[10px] text-[#6E6259]">
+            <p className="text-[10px] text-ink-muted">
               JPEG/PNG/WebP, up to 5 MB each, {MAX_SCAN_IMAGES} max.
             </p>
           </div>
@@ -280,7 +280,7 @@ export function DinerMissingDish({
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-[#C85A32] py-3 text-xs font-bold text-white shadow-sm active:scale-95 disabled:opacity-60"
+            className="w-full rounded-xl bg-accent py-3 text-xs font-bold text-white shadow-sm active:scale-95 disabled:opacity-60"
           >
             {busy ? 'Sending…' : 'Submit dish'}
           </button>

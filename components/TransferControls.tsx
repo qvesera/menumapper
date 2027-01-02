@@ -83,14 +83,14 @@ export function TransferControls({ dishes, dishLogs, viewerId, online, onToast }
 
   return (
     <div className="space-y-2">
-      <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#6E6259]">
+      <h3 className="text-xs font-extrabold uppercase tracking-wider text-ink-muted">
         Your data
       </h3>
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
           onClick={handleExport}
-          className="flex items-center justify-center gap-1.5 rounded-xl border border-[#EBE4DA] bg-white py-2.5 text-[11px] font-bold text-[#231B16] hover:bg-[#FAF7F2]"
+          className="flex items-center justify-center gap-1.5 rounded-xl border border-line bg-card py-2.5 text-[11px] font-bold text-ink hover:bg-cream"
         >
           <Download className="w-3.5 h-3.5" /> Export JSON
         </button>
@@ -98,7 +98,7 @@ export function TransferControls({ dishes, dishLogs, viewerId, online, onToast }
           type="button"
           disabled={!online}
           onClick={() => fileRef.current?.click()}
-          className="flex items-center justify-center gap-1.5 rounded-xl border border-[#EBE4DA] bg-white py-2.5 text-[11px] font-bold text-[#231B16] hover:bg-[#FAF7F2] disabled:opacity-50"
+          className="flex items-center justify-center gap-1.5 rounded-xl border border-line bg-card py-2.5 text-[11px] font-bold text-ink hover:bg-cream disabled:opacity-50"
         >
           <Upload className="w-3.5 h-3.5" /> Import JSON
         </button>
@@ -118,8 +118,8 @@ export function TransferControls({ dishes, dishLogs, viewerId, online, onToast }
       />
 
       {pending && (
-        <div className="rounded-xl border border-[#EBE4DA] bg-[#FAF7F2] p-3 space-y-2">
-          <p className="text-[11px] font-semibold text-[#231B16]">
+        <div className="rounded-xl border border-line bg-cream p-3 space-y-2">
+          <p className="text-[11px] font-semibold text-ink">
             Found {pending.summary.total} log{pending.summary.total === 1 ? '' : 's'}.
             {pending.summary.unknown > 0 &&
               ` ${pending.summary.unknown} reference dishes not on this menu and will be skipped.`}
@@ -129,14 +129,14 @@ export function TransferControls({ dishes, dishLogs, viewerId, online, onToast }
               type="button"
               disabled={busy || pending.summary.known === 0 || !online}
               onClick={applyImport}
-              className="flex-1 rounded-xl bg-[#C85A32] py-2.5 text-[11px] font-bold text-white disabled:opacity-50"
+              className="flex-1 rounded-xl bg-accent py-2.5 text-[11px] font-bold text-white disabled:opacity-50"
             >
               {busy ? 'Importing…' : `Import ${pending.summary.known} log${pending.summary.known === 1 ? '' : 's'}`}
             </button>
             <button
               type="button"
               onClick={() => setPending(null)}
-              className="rounded-xl border border-[#EBE4DA] bg-white px-3 py-2.5 text-[11px] font-bold text-[#231B16]"
+              className="rounded-xl border border-line bg-card px-3 py-2.5 text-[11px] font-bold text-ink"
             >
               Cancel
             </button>

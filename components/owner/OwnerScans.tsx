@@ -127,10 +127,10 @@ export function OwnerScans({ jobs, venueId, viewerId, onToast }: OwnerScansProps
           <Tag tone={status.tone}>{status.label}</Tag>
         </div>
 
-        {job.review_note && <p className="text-[11px] text-[#5B4F46]">“{job.review_note}”</p>}
+        {job.review_note && <p className="text-[11px] text-ink-muted">“{job.review_note}”</p>}
 
         {items.length > 0 && (
-          <ul className="space-y-1 rounded-xl border border-line bg-white px-3 py-2">
+          <ul className="space-y-1 rounded-xl border border-line bg-card px-3 py-2">
             {items.slice(0, 5).map((item, index) => (
               <li key={index} className="flex items-center justify-between gap-2 text-[11px]">
                 <span className="truncate font-semibold text-ink">{item.name}</span>
@@ -154,7 +154,7 @@ export function OwnerScans({ jobs, venueId, viewerId, onToast }: OwnerScansProps
         )}
 
         {isPending ? (
-          <div className="flex gap-2 border-t border-[#F2ECE3] pt-2">
+          <div className="flex gap-2 border-t border-line pt-2">
             <Button
               size="sm"
               disabled={busyId === job.id}
@@ -240,7 +240,7 @@ export function OwnerScans({ jobs, venueId, viewerId, onToast }: OwnerScansProps
               rows={2}
               maxLength={300}
               placeholder="e.g. New printed menu from this week"
-              className="mt-1.5 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
             />
           </div>
           <label className="block">
@@ -264,7 +264,7 @@ export function OwnerScans({ jobs, venueId, viewerId, onToast }: OwnerScansProps
                 e.target.value = '';
               }}
             />
-            <span className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-accent py-2.5 text-[11px] font-bold text-[#8C4A32]">
+            <span className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-accent py-2.5 text-[11px] font-bold text-accent-dark">
               <Camera className="h-3.5 w-3.5" aria-hidden="true" />
               {files.length > 0
                 ? `${files.length} photo${files.length === 1 ? '' : 's'} attached`

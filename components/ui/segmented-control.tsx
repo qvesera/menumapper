@@ -34,12 +34,21 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(segment.id)}
             className={cn(
               'tap-target rounded-lg py-1.5 text-[11px] font-bold transition-[transform,background-color,color,box-shadow] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
-              active ? 'bg-white text-accent shadow-sm' : 'text-ink-muted hover:text-ink'
+              active
+                ? 'bg-card text-accent shadow-sm dark:bg-selected dark:text-selected-ink'
+                : 'text-ink-muted hover:text-ink'
             )}
           >
             {segment.label}
             {segment.count !== undefined && (
-              <span className="ml-1 tabular-nums text-ink-muted">{segment.count}</span>
+              <span
+                className={cn(
+                  'ml-1 tabular-nums',
+                  active ? 'text-ink-muted dark:text-selected-ink/70' : 'text-ink-muted'
+                )}
+              >
+                {segment.count}
+              </span>
             )}
           </button>
         );

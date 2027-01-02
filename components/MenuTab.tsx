@@ -118,7 +118,7 @@ export function MenuTab({
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8C7E73]"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
             aria-hidden="true"
           />
           <input
@@ -128,7 +128,7 @@ export function MenuTab({
             onChange={onSearch}
             placeholder="Search dishes, tags or notes…"
             aria-label="Search dishes"
-            className="w-full rounded-xl border border-[#E5DDD2] bg-white py-2 pl-9 pr-3 text-xs text-ink placeholder:text-[#9B8E83] focus:border-accent focus:outline-none"
+            className="w-full rounded-xl border border-line bg-card py-2 pl-9 pr-3 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
           />
         </div>
         <select
@@ -136,7 +136,7 @@ export function MenuTab({
           aria-label="Sort menu"
           value={filter.sort}
           onChange={onSort}
-          className="rounded-xl border border-[#E5DDD2] bg-white px-2.5 py-2 text-[11px] font-semibold text-[#3C312B] focus:border-accent focus:outline-none"
+          className="rounded-xl border border-line bg-card px-2.5 py-2 text-[11px] font-semibold text-ink-muted focus:border-accent focus:outline-none"
         >
           {SORTS.map((sort) => (
             <option key={sort.id} value={sort.id}>
@@ -146,7 +146,7 @@ export function MenuTab({
         </select>
       </div>
 
-      <div className="no-scrollbar -mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1">
+      <div className="no-scrollbar -mx-4 -my-2 flex touch-pan-x items-center gap-1.5 overflow-x-auto overflow-y-hidden px-4 py-2">
         {CHIPS.map((chip) => (
           <Chip
             key={chip.id}
@@ -181,7 +181,7 @@ export function MenuTab({
                 <h2 className="text-xs font-extrabold uppercase tracking-wider text-ink-muted">
                   {category.name}
                 </h2>
-                <span className="text-[10px] font-semibold tabular-nums text-[#9A8C80]">
+                <span className="text-[10px] font-semibold tabular-nums text-ink-muted">
                   {groupDishes.length} item{groupDishes.length === 1 ? '' : 's'}
                 </span>
               </div>

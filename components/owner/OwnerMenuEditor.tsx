@@ -395,7 +395,7 @@ export function OwnerMenuEditor({
                 if (slug) setNewCategoryName(dishCategoryLabel(slug));
                 else if (newCategoryName === dishCategoryLabel(newCategoryType)) setNewCategoryName('');
               }}
-              className="mt-1.5 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
             >
               <option value="">Custom category</option>
               {DISH_CATEGORIES.map((category) => (
@@ -415,7 +415,7 @@ export function OwnerMenuEditor({
               onChange={(e) => setNewCategoryName(e.target.value)}
               maxLength={80}
               placeholder="e.g. Wood-Fired Mains"
-              className="mt-1.5 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
             />
           </div>
           <Button type="submit" className="w-full" disabled={busy || !newCategoryName.trim()}>

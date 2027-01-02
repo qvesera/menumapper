@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { cache } from 'react';
+import type { Metadata } from 'next';
 import { getServerData } from '@/lib/data';
 import { BackendNotice } from '@/components/BackendNotice';
 import { FollowControls } from '@/components/social/FollowControls';
@@ -12,6 +14,50 @@ import type { ProfileResponse } from '@/lib/social';
 
 export const dynamic = 'force-dynamic';
 
+/** Shared by the page and its metadata so the profile RPC runs once per request. */
+const loadProfile = cache(async (handle: string) => {
+  const data = await getServerData();
+  if (!data) return { data: null, info: null };
+  const { data: profileData } = await data.db.rpc('get_profile', { p_handle: handle });
+  return { data, info: (profileData ?? null) as ProfileResponse | null };
+});
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ handle: string }>;
+}): Promise<Metadata> {
+  const { handle: raw } = await params;
+  const handle = raw.toLowerCase();
+  const { info } = await loadProfile(handle);
+
+  // Hidden and missing profiles get a neutral card: the share link is public,
+  // so the preview must not leak whether the handle exists or who is behind it.
+  if (!info || info.hidden || !info.profile) {
+    return { title: `@${handle} · DishLog`, description: 'A diner passport on DishLog.' };
+  }
+
+  const p = info.profile;
+  const s = info.stats;
+  const bits = [
+    p.bio,
+    s ? `${s.dishes} dishes at ${s.venues} places` : null,
+    p.city,
+  ].filter(Boolean);
+  const description = bits.length ? bits.join(' · ') : 'A diner passport on DishLog.';
+
+  return {
+    title: `${p.display_name} (@${p.handle}) · DishLog`,
+    description,
+    openGraph: {
+      title: `${p.display_name} (@${p.handle}) · DishLog`,
+      description,
+      siteName: 'DishLog',
+      type: 'profile',
+    },
+  };
+}
+
 export default async function ProfilePage({ params }: { params: Promise<{ handle: string }> }) {
   const { handle: raw } = await params;
   const handle = raw.toLowerCase();
@@ -20,8 +66,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ handle
   if (!data) return <BackendNotice />;
   if (!data.user) redirect(`/login?next=/u/${handle}`);
 
-  const { data: profileData } = await data.db.rpc('get_profile', { p_handle: handle });
-  const info = (profileData ?? null) as ProfileResponse | null;
+  const { info } = await loadProfile(handle);
 
   if (!info) {
     return (
