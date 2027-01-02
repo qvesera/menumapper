@@ -1937,7 +1937,7 @@ tasks:
   session_count: 1
 - id: "T-078"
   title: "Bottom nav: Feed, Discover, Table, Passport in that order, and Settings moves off the bar onto the passport page"
-  status: "in-progress"
+  status: "triaged"
   type: "feat"
   area: "ui"
   tier: null
@@ -1950,17 +1950,17 @@ tasks:
   blocked_by: []
   parent: null
   source: null
-  time_source: null
+  time_source: "measured"
   reporter: null
   assignee: "qvesera"
   created_at: "2027-01-02T08:45:24Z"
   notes: []
   sessions:
   - start: "2027-01-02T08:45:24Z"
-    end: null
+    end: "2027-01-02T08:48:42Z"
     measured: true
-    note: ""
-    proof: []
-    effort: null
-  spent_min: 0
+    note: "nav destinations are feed, discover, table, passport, settings matcher folded into passport, grid-cols-4 bar, gear link to /settings in both passport headers, settings page back link, e2e helper asserts count and order, unit test covers order and /settings, four screenshot baselines re-shot"
+    proof: ["e63f16b", "9d22368"]
+    effort: {commits: 2, files: 14, insertions: 117, deletions: 41}
+  spent_min: 3
   session_count: 1
