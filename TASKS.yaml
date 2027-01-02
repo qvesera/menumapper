@@ -1879,14 +1879,14 @@ tasks:
   session_count: 1
 - id: "T-076"
   title: "Bottom nav tab switches refetch and flash the loading skeleton: keep a short client cache so a revisit renders from cache"
-  status: "triaged"
+  status: "review"
   type: "feat"
   area: "performance"
   tier: null
   estimate_min: 90
   estimate_basis: "cli"
   issue: null
-  pr: null
+  pr: 82
   internal: true
   milestone: null
   blocked_by: []
@@ -1905,4 +1905,33 @@ tasks:
     proof: ["3764514"]
     effort: {commits: 1, files: 4, insertions: 46, deletions: 0}
   spent_min: 9
+  session_count: 1
+- id: "T-077"
+  title: "Discover: search people by handle and display name so a diner can find and follow friends"
+  status: "review"
+  type: "feat"
+  area: "social"
+  tier: null
+  estimate_min: 120
+  estimate_basis: "cli"
+  issue: null
+  pr: 82
+  internal: true
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: null
+  time_source: "measured"
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-02T06:43:48Z"
+  notes: []
+  sessions:
+  - start: "2027-01-02T06:43:48Z"
+    end: "2027-01-02T07:01:18Z"
+    measured: true
+    note: "lib/people.ts with normalize, handle test, filter builder and merge plus 10 tests, socialApi.searchPeople over a fuzzy public query and get_profile, PeopleSearch on Discover with debounce and request guard, tests/e2e/people.spec.ts, live checks: exact handle resolves the private owner account as private profile, partial handle and display name match own public row, guest sees the sign-in prompt"
+    proof: ["65d8450", "c96adda", "#82"]
+    effort: {commits: 2, files: 9, insertions: 423, deletions: 0}
+  spent_min: 18
   session_count: 1
