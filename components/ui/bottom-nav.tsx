@@ -2,19 +2,18 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookmarkCheck, Compass, Rss, Settings, Users, type LucideIcon } from 'lucide-react';
+import { BookmarkCheck, Compass, Rss, Users, type LucideIcon } from 'lucide-react';
 import { NAV_DESTINATIONS, activeNavId, type NavId } from '@/lib/nav';
 import { cn } from '@/components/ui/utils';
 
 const ICONS: Record<NavId, LucideIcon> = {
-  discover: Compass,
   feed: Rss,
+  discover: Compass,
   table: Users,
   passport: BookmarkCheck,
-  settings: Settings,
 };
 
-/** Fixed five-slot app bar. The active slot is derived from the pathname. */
+/** Fixed four-slot app bar. The active slot is derived from the pathname. */
 export function BottomNav({ tableBadge = 0 }: { tableBadge?: number }) {
   const pathname = usePathname() ?? '';
   const active = activeNavId(pathname);
@@ -24,7 +23,7 @@ export function BottomNav({ tableBadge = 0 }: { tableBadge?: number }) {
       aria-label="Primary"
       className="bottom-nav fixed bottom-0 left-1/2 z-40 w-full max-w-[440px] -translate-x-1/2 border-t border-line bg-card/95 px-2 pt-2 shadow-nav backdrop-blur"
     >
-      <ul className="grid grid-cols-5 gap-1">
+      <ul className="grid grid-cols-4 gap-1">
         {NAV_DESTINATIONS.map((destination) => {
           const Icon = ICONS[destination.id];
           const isActive = active === destination.id;

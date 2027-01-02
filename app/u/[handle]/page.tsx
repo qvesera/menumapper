@@ -6,9 +6,10 @@ import { getServerData } from '@/lib/data';
 import { BackendNotice } from '@/components/BackendNotice';
 import { FollowControls } from '@/components/social/FollowControls';
 import { PassportView, type PassportFavourite } from '@/components/PassportView';
+import { Settings as SettingsIcon } from 'lucide-react';
 import { AppBar, AppShell } from '@/components/ui/app-shell';
 import { Avatar } from '@/components/ui/avatar';
-import { buttonClass } from '@/components/ui/button';
+import { buttonClass, iconButtonClass } from '@/components/ui/button';
 import type { ReviewLog } from '@/components/social/ReviewCard';
 import type { ProfileResponse } from '@/lib/social';
 
@@ -88,7 +89,15 @@ export default async function ProfilePage({ params }: { params: Promise<{ handle
           <AppBar
             brand
             title={`@${info.handle ?? handle}`}
-            right={<FollowControls handle={handle} follow={null} blocked={false} isSelf={false} />}
+            right={
+              <div className="flex items-center gap-1.5">
+                <FollowControls handle={handle} follow={null} blocked={false} isSelf={false} />
+                {/* Settings is not a bottom-nav slot any more: it lives here. */}
+                <Link href="/settings" aria-label="Settings" className={iconButtonClass('plain')}>
+                  <SettingsIcon className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+            }
           />
         }
       >
@@ -162,7 +171,15 @@ export default async function ProfilePage({ params }: { params: Promise<{ handle
         <AppBar
           brand
           title={`@${p.handle}`}
-          right={<FollowControls handle={p.handle} follow={v.follow} blocked={v.blocked} isSelf={v.is_self} />}
+          right={
+            <div className="flex items-center gap-1.5">
+              <FollowControls handle={p.handle} follow={v.follow} blocked={v.blocked} isSelf={v.is_self} />
+              {/* Settings is not a bottom-nav slot any more: it lives here. */}
+              <Link href="/settings" aria-label="Settings" className={iconButtonClass('plain')}>
+                <SettingsIcon className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          }
         />
       }
     >

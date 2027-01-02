@@ -22,7 +22,11 @@ export default async function SettingsPage() {
   const blocks = (blocksData ?? []) as { handle: string; display_name: string }[];
 
   return (
-    <AppShell header={<AppBar brand title="Settings" />}>
+    <AppShell
+      header={
+        <AppBar brand backHref="/passport" backLabel="Back to passport" title="Settings" />
+      }
+    >
       <div className="space-y-4 px-4 py-4">
         <h1 className="text-lg font-extrabold tracking-tight text-ink">Settings</h1>
 

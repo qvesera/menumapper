@@ -683,7 +683,7 @@ tasks:
   session_count: 0
 - id: "T-030"
   title: "Share cards and deep links for a menu, a review, a shared table"
-  status: "review"
+  status: "done"
   type: "feat"
   area: "social"
   tier: null
@@ -1705,7 +1705,7 @@ tasks:
   session_count: 1
 - id: "T-070"
   title: "S6 UI polish follow-up: dark theme, share cards, skeleton and empty states"
-  status: "review"
+  status: "done"
   type: "feat"
   area: "ui"
   tier: null
@@ -1734,7 +1734,7 @@ tasks:
   session_count: 1
 - id: "T-071"
   title: "Playwright e2e and visual tests; fix the service worker serving stale stylesheets"
-  status: "review"
+  status: "done"
   type: "fix"
   area: "testing"
   tier: null
@@ -1763,7 +1763,7 @@ tasks:
   session_count: 1
 - id: "T-072"
   title: "Owner console redesign: attention-first overview, sheet-based menu editor, reports and scans inboxes"
-  status: "review"
+  status: "done"
   type: "feat"
   area: "owner"
   tier: null
@@ -1792,7 +1792,7 @@ tasks:
   session_count: 1
 - id: "T-073"
   title: "Dark mode contrast: passport hero card, active filter chip, table room card and pill picks use bg-ink text-white, which turns into white text on a near-white card when ink flips in dark mode"
-  status: "review"
+  status: "done"
   type: "fix"
   area: "ui"
   tier: null
@@ -1821,7 +1821,7 @@ tasks:
   session_count: 1
 - id: "T-074"
   title: "Discover kind chip rail scrolls vertically instead of horizontally: the 44px tap target of a chip overflows the 31px scroll row, so a swipe pan the rail up and down"
-  status: "review"
+  status: "done"
   type: "fix"
   area: "ui"
   tier: null
@@ -1850,7 +1850,7 @@ tasks:
   session_count: 1
 - id: "T-075"
   title: "Selected state is invisible in dark mode: the active chip, the split picker pill, the dish table toggle and the segmented control use a dark surface that the card and strip tokens barely distinguish"
-  status: "review"
+  status: "done"
   type: "fix"
   area: "ui"
   tier: null
@@ -1879,7 +1879,7 @@ tasks:
   session_count: 1
 - id: "T-076"
   title: "Bottom nav tab switches refetch and flash the loading skeleton: keep a short client cache so a revisit renders from cache"
-  status: "review"
+  status: "done"
   type: "feat"
   area: "performance"
   tier: null
@@ -1908,7 +1908,7 @@ tasks:
   session_count: 1
 - id: "T-077"
   title: "Discover: search people by handle and display name so a diner can find and follow friends"
-  status: "review"
+  status: "done"
   type: "feat"
   area: "social"
   tier: null
@@ -1934,4 +1934,33 @@ tasks:
     proof: ["65d8450", "c96adda", "#82"]
     effort: {commits: 2, files: 9, insertions: 423, deletions: 0}
   spent_min: 18
+  session_count: 1
+- id: "T-078"
+  title: "Bottom nav: Feed, Discover, Table, Passport in that order, and Settings moves off the bar onto the passport page"
+  status: "review"
+  type: "feat"
+  area: "ui"
+  tier: null
+  estimate_min: 60
+  estimate_basis: "cli"
+  issue: null
+  pr: 86
+  internal: true
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: null
+  time_source: "measured"
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-02T08:45:24Z"
+  notes: []
+  sessions:
+  - start: "2027-01-02T08:45:24Z"
+    end: "2027-01-02T08:48:42Z"
+    measured: true
+    note: "nav destinations are feed, discover, table, passport, settings matcher folded into passport, grid-cols-4 bar, gear link to /settings in both passport headers, settings page back link, e2e helper asserts count and order, unit test covers order and /settings, four screenshot baselines re-shot"
+    proof: ["e63f16b", "9d22368"]
+    effort: {commits: 2, files: 14, insertions: 117, deletions: 41}
+  spent_min: 3
   session_count: 1

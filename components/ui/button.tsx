@@ -50,16 +50,21 @@ export interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEl
   tone?: 'light' | 'plain';
 }
 
+/** Class string for a link that must look like an icon button (e.g. a gear). */
+export function iconButtonClass(tone: 'light' | 'plain' = 'light', className?: string): string {
+  return cn(
+    'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-[transform,background-color,color] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-50',
+    tone === 'light' ? 'bg-card/90 text-ink shadow-sm backdrop-blur' : 'text-ink hover:bg-accent-soft',
+    className
+  );
+}
+
 export function IconButton({ label, tone = 'light', className, type = 'button', ...rest }: IconButtonProps) {
   return (
     <button
       type={type}
       aria-label={label}
-      className={cn(
-        'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-[transform,background-color,color] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-50',
-        tone === 'light' ? 'bg-card/90 text-ink shadow-sm backdrop-blur' : 'text-ink hover:bg-accent-soft',
-        className
-      )}
+      className={iconButtonClass(tone, className)}
       {...rest}
     />
   );

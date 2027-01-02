@@ -35,7 +35,11 @@ test.describe('Signed-in flow', () => {
     await page.goto('/feed');
     await expect(page.getByRole('heading', { name: 'Feed' }).first()).toBeVisible();
 
-    await page.goto('/settings');
+    // Settings is no longer a nav slot: it opens from the passport page.
+    await page.goto('/passport');
+    await expect(page).toHaveURL(/\/u\/u[a-z0-9]+/);
+    await page.getByRole('link', { name: 'Settings' }).click();
+    await expect(page).toHaveURL(/\/settings$/);
     await expect(page.getByRole('heading', { name: 'Settings' }).first()).toBeVisible();
     await expect(page.getByText('Privacy', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Save profile' })).toBeVisible();
