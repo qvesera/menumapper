@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Skeleton placeholders while a screen loads on Discover, a venue and the shared table, each announced to screen readers as loading; the signed-in screens keep their server redirect instead, because a loading file would turn that redirect into a streamed page
 - Share sheets on a venue, a review and a shared table: phones get the native share sheet, other browsers copy the link, and the link opens straight at the menu, the diner's passport log or the table join
 - Link previews name what is shared: a venue card carries the name, area, cuisine and kind, a passport carries the display name and stats, a table carries the room code, and every route falls back to a DishLog preview image
+- Discover can find people by username or display name: typing a handle opens that diner's passport, an exact handle also finds a private account (marked private profile, so the follow request control is reachable), guests are told to sign in, and blocked accounts stay out of the results
 
 ### Fixed
 

@@ -7,6 +7,7 @@ import type { Venue } from '@/lib/repo';
 import { initialsFor } from '@/lib/avatar';
 import { placeLocation } from '@/lib/place';
 import { AddPlaceSheet } from '@/components/AddPlaceSheet';
+import { PeopleSearch } from '@/components/PeopleSearch';
 import { Card, EmptyState } from '@/components/ui/surface';
 import { Chip } from '@/components/ui/chip';
 import { Button } from '@/components/ui/button';
@@ -88,6 +89,8 @@ export function VenuesBrowser({
           </Chip>
         ))}
       </div>
+
+      <PeopleSearch signedIn={signedIn} />
 
       <div className="flex items-center justify-between gap-2">
         <p className="text-[11px] text-ink-muted">
