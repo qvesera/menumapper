@@ -59,6 +59,40 @@ test.describe('Discover', () => {
     expect(contrastRatio(otherBg, railBg)).toBeLessThan(contrastRatio(chipBg, railBg));
   });
 
+  test('revisiting a tab renders from cache instead of refetching it', async ({ page }) => {
+    await page.goto('/venues');
+    const navigations: string[] = [];
+    page.on('request', (request) => {
+      if (!request.url().includes('_rsc=')) return;
+      const headers = request.headers();
+      // Prefetches (which Next fires for links in view) are not navigations.
+      if (headers['next-router-prefetch'] || headers['next-router-segment-prefetch']) return;
+      navigations.push(new URL(request.url()).pathname);
+    });
+
+    const nav = page.getByRole('navigation', { name: 'Primary' });
+    const legs: { label: string; url: string }[] = [
+      { label: 'Table', url: '**/table' },
+      { label: 'Discover', url: '**/venues' },
+    ];
+    // The first round trip populates the client cache (staleTimes.dynamic in
+    // next.config.js). After that a switch must not hit the server at all.
+    for (const leg of legs) {
+      await nav.getByRole('link', { name: leg.label }).click();
+      await page.waitForURL(leg.url);
+      await page.waitForLoadState('networkidle');
+    }
+
+    const before = navigations.length;
+    for (const leg of legs) {
+      await nav.getByRole('link', { name: leg.label }).click();
+      await page.waitForURL(leg.url);
+      await page.waitForLoadState('networkidle');
+    }
+
+    expect(navigations.length, `cached tab switches fetched: ${navigations.join(', ')}`).toBe(before);
+  });
+
   test('search and the filter sheet narrow the list', async ({ page }) => {
     await page.goto('/venues');
     await page.getByLabel('Search venues').fill('kora');

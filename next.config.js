@@ -9,6 +9,16 @@ const securityHeaders = [
 
 const nextConfig = {
   reactStrictMode: true,
+  experimental: {
+    /**
+     * Every tab route is `force-dynamic`, and since Next 15 the client router
+     * cache keeps dynamic segments for 0 seconds, so the bottom nav refetched the
+     * page it had just left and flashed the loading skeleton. 30 seconds of
+     * reuse makes a tab switch instant; anything that changes data calls
+     * router.refresh(), which bypasses this cache.
+     */
+    staleTimes: { dynamic: 30, static: 300 },
+  },
   async redirects() {
     return [{ source: '/', destination: '/venues', permanent: false }];
   },
