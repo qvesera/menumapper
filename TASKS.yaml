@@ -1877,3 +1877,32 @@ tasks:
     effort: {commits: 1, files: 12, insertions: 91, deletions: 9}
   spent_min: 12
   session_count: 1
+- id: "T-076"
+  title: "Bottom nav tab switches refetch and flash the loading skeleton: keep a short client cache so a revisit renders from cache"
+  status: "triaged"
+  type: "feat"
+  area: "performance"
+  tier: null
+  estimate_min: 90
+  estimate_basis: "cli"
+  issue: null
+  pr: null
+  internal: true
+  milestone: null
+  blocked_by: []
+  parent: null
+  source: null
+  time_source: "measured"
+  reporter: null
+  assignee: "qvesera"
+  created_at: "2027-01-02T06:35:04Z"
+  notes: []
+  sessions:
+  - start: "2027-01-02T06:35:11Z"
+    end: "2027-01-02T06:43:48Z"
+    measured: true
+    note: "experimental.staleTimes dynamic 30 static 300 in next.config.js, changelog and README, Discover spec gains a cache test that ignores prefetch requests; measured 1,2,1,1,1 to 1,1,0,0,0 RSC per switch"
+    proof: ["3764514"]
+    effort: {commits: 1, files: 4, insertions: 46, deletions: 0}
+  spent_min: 9
+  session_count: 1
