@@ -1937,14 +1937,14 @@ tasks:
   session_count: 1
 - id: "T-078"
   title: "Bottom nav: Feed, Discover, Table, Passport in that order, and Settings moves off the bar onto the passport page"
-  status: "triaged"
+  status: "review"
   type: "feat"
   area: "ui"
   tier: null
   estimate_min: 60
   estimate_basis: "cli"
   issue: null
-  pr: null
+  pr: 86
   internal: true
   milestone: null
   blocked_by: []
